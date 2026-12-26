@@ -9,8 +9,8 @@ namespace Pandao\Extensions\Multiresorts\Maps;
  */
 final class MapConfig
 {
-    public const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-    public const OSM_CREDIT = '© OpenStreetMap';
+    public const OSM_TILES = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+    public const OSM_CREDIT = '© OpenStreetMap © CARTO';
     public const OSM_CREDIT_URL = 'https://www.openstreetmap.org/copyright';
 
     /**
