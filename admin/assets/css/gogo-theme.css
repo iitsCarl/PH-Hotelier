@@ -3207,3 +3207,163 @@ html.dark .gogo-seg-btn.is-active {
     border-color: var(--gogo-primary);
     color: #ffffff;
 }
+
+/* ============================================================================
+   Gogo Confirm Modal (replaces native browser confirm() popups)
+   ============================================================================ */
+.gogo-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 160ms ease;
+}
+
+.gogo-confirm-overlay[hidden] {
+    display: none !important;
+}
+
+.gogo-confirm-overlay.is-open {
+    opacity: 1;
+}
+
+.gogo-confirm-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 1.75rem 1.65rem 1.5rem;
+    border-radius: 1.25rem;
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24), 0 4px 12px rgba(15, 23, 42, 0.08);
+    text-align: center;
+    transform: translateY(10px) scale(0.96);
+    transition: transform 190ms cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.gogo-confirm-overlay.is-open .gogo-confirm-card {
+    transform: translateY(0) scale(1);
+}
+
+.gogo-confirm-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 1rem;
+    border-radius: 9999px;
+    background: rgba(var(--gogo-primary-rgb, 114, 57, 234), 0.12);
+    color: var(--gogo-primary, #7239ea);
+    font-size: 1.5rem;
+}
+
+.gogo-confirm-overlay.is-danger .gogo-confirm-icon {
+    background: rgba(220, 53, 69, 0.12);
+    color: #dc3545;
+}
+
+.gogo-confirm-title {
+    margin: 0 0 0.45rem;
+    font-size: 1.22rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.gogo-confirm-msg {
+    margin: 0 0 1.45rem;
+    font-size: 0.96rem;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+.gogo-confirm-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+}
+
+.gogo-confirm-btn {
+    min-width: 118px;
+    height: 42px;
+    padding: 0 1.3rem;
+    border-radius: 9999px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+}
+
+.gogo-confirm-btn:active {
+    transform: scale(0.97);
+}
+
+.gogo-confirm-btn--cancel {
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+}
+
+.gogo-confirm-btn--cancel:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.gogo-confirm-btn--ok {
+    border: 0;
+    background: var(--gogo-primary, #7239ea);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(var(--gogo-primary-rgb, 114, 57, 234), 0.28);
+}
+
+.gogo-confirm-btn--ok:hover {
+    filter: brightness(0.93);
+    transform: translateY(-1px);
+}
+
+.gogo-confirm-overlay.is-danger .gogo-confirm-btn--ok {
+    background: #dc3545;
+    box-shadow: 0 6px 16px rgba(220, 53, 69, 0.28);
+}
+
+.gogo-confirm-overlay.is-danger .gogo-confirm-btn--ok:hover {
+    background: #b42318;
+    filter: none;
+}
+
+/* Dark mode */
+html.dark .gogo-confirm-overlay {
+    background: rgba(2, 6, 23, 0.68);
+}
+
+html.dark .gogo-confirm-card {
+    background: #1f2430;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.52);
+}
+
+html.dark .gogo-confirm-title {
+    color: #f1f5f9;
+}
+
+html.dark .gogo-confirm-msg {
+    color: #94a3b8;
+}
+
+html.dark .gogo-confirm-btn--cancel {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #e2e8f0;
+}
+
+html.dark .gogo-confirm-btn--cancel:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}

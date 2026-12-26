@@ -220,7 +220,7 @@ $amount = static function ($value) use ($format, $imported) {
                                                     </td>
                                                     <td class="text-end">
                                                         <?php if ($canEdit && $payment['provider_ref'] === null): ?>
-                                                            <form method="post" action="" class="d-inline" onsubmit="return confirm(<?php echo $e(json_encode($text('MR_CONFIRM_PAYMENT_DELETE', 'Delete this payment?'))); ?>);">
+                                                            <form method="post" action="" class="d-inline" data-gogo-confirm="<?php echo $e($text('MR_CONFIRM_PAYMENT_DELETE', 'Delete this payment?')); ?>">
                                                                 <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
                                                                 <input type="hidden" name="do" value="delete_payment">
                                                                 <input type="hidden" name="payment" value="<?php echo (int) $payment['id']; ?>">
@@ -309,7 +309,7 @@ $amount = static function ($value) use ($format, $imported) {
                                         <button type="submit" name="status" value="<?php echo BookingStatus::CONFIRMED; ?>" class="btn btn-outline-success"><i class="fa-light fa-fw fa-check"></i> <?php echo $e($text('MR_CONFIRM_WITHOUT_PAYMENT', 'Confirm without waiting for the payment')); ?></button>
                                     <?php endif; ?>
                                     <?php if (in_array(BookingStatus::CANCELLED, $nextStatuses, true)): ?>
-                                        <button type="submit" name="status" value="<?php echo BookingStatus::CANCELLED; ?>" class="btn btn-outline-danger" onclick="return confirm(<?php echo $e(json_encode($text('MR_CONFIRM_CANCEL', 'Cancel this booking? Its rooms will be for sale again.'))); ?>);"><i class="fa-light fa-fw fa-ban"></i> <?php echo $e($status === BookingStatus::PENDING ? $text('MR_REFUSE_REQUEST', 'Refuse the request') : $text('MR_CANCEL_BOOKING', 'Cancel the booking')); ?></button>
+                                        <button type="submit" name="status" value="<?php echo BookingStatus::CANCELLED; ?>" class="btn btn-outline-danger" data-gogo-confirm="<?php echo $e($text('MR_CONFIRM_CANCEL', 'Cancel this booking? Its rooms will be for sale again.')); ?>"><i class="fa-light fa-fw fa-ban"></i> <?php echo $e($status === BookingStatus::PENDING ? $text('MR_REFUSE_REQUEST', 'Refuse the request') : $text('MR_CANCEL_BOOKING', 'Cancel the booking')); ?></button>
                                     <?php endif; ?>
                                     <div class="form-check mt-1">
                                         <input class="form-check-input" type="checkbox" name="notify" value="1" id="mr-notify" checked>
@@ -335,7 +335,7 @@ $amount = static function ($value) use ($format, $imported) {
                                     <a class="btn btn-sm btn-outline-secondary" href="module=hotel&amp;view=calendars&amp;hotel=<?php echo (int) $booking['id_hotel']; ?>#calendar-<?php echo (int) $bookingOrigin['id']; ?>"><i class="fa-light fa-sliders"></i> <?php echo $e($text('MR_HOTEL_CALENDARS', 'Calendars')); ?></a>
                                 </div>
                                 <?php if ($canEdit && $status !== BookingStatus::CANCELLED): ?>
-                                    <form method="post" action="" class="mt-3" onsubmit="return confirm(<?php echo $e(json_encode($text('MR_ICAL_IGNORE_CONFIRM', 'The room will be for sale again on your site while the platform keeps this stay. Continue?'))); ?>);">
+                                    <form method="post" action="" class="mt-3" data-gogo-confirm="<?php echo $e($text('MR_ICAL_IGNORE_CONFIRM', 'The room will be for sale again on your site while the platform keeps this stay. Continue?')); ?>">
                                         <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
                                         <input type="hidden" name="do" value="ignore">
                                         <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-light fa-eye-slash"></i> <?php echo $e($text('MR_ICAL_IGNORE', 'Do not block these nights')); ?></button>
