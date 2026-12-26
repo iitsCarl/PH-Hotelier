@@ -5495,3 +5495,35 @@ select[data-mr-loc-select][hidden] {
     color: #f59e2d;
     margin-right: 0.25rem;
 }
+
+/* Xendit brand logo styling in checkout and booking confirmation */
+.mr-payment-option__icon--xendit {
+    width: auto !important;
+    min-width: 72px;
+    height: 40px !important;
+    padding: 0 0.65rem;
+    border-radius: 0.6rem;
+    background: #ffffff;
+    border: 1px solid #e6ebf4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mr-xendit-logo {
+    display: block;
+    width: auto;
+    object-fit: contain;
+}
+
+.mr-xendit-logo--card {
+    height: 24px;
+}
+
+.mr-xendit-logo--state {
+    height: 28px;
+}
+
+.mr-payment-state__xendit {
+    margin-bottom: 0.65rem !important;
+}

@@ -1,5 +1,6 @@
 <?php
 
+use Pandao\Common\Utils\HtmlUtils;
 use Pandao\Extensions\Multiresorts\Payments\PaymentMethod;
 use Pandao\Extensions\Multiresorts\ViewHelper;
 
@@ -25,7 +26,13 @@ $paymentRupees = $paymentRupees ?? null;
             : ($online && $due > 0 ? sprintf($t('MR_PAY_AND_BOOK', 'Pay %s and book'), strip_tags(ViewHelper::cents($due))) : $t('MR_CONFIRM_BOOKING', 'Confirm my booking') . ' · ' . strip_tags(ViewHelper::cents($quote->total))); ?>
         <label class="mr-payment-option<?php echo $method === $paymentSelected ? ' is-selected' : ''; ?>">
             <input class="form-check-input" type="radio" name="payment" value="<?php echo $e($method); ?>" data-button="<?php echo $e($button); ?>"<?php echo $method === $paymentSelected ? ' checked' : ''; ?>>
-            <span class="mr-payment-option__icon" aria-hidden="true"><i class="fa-light <?php echo $e($methodIcons[$method] ?? 'fa-check'); ?>"></i></span>
+            <?php if ($method === PaymentMethod::XENDIT): ?>
+                <span class="mr-payment-option__icon mr-payment-option__icon--xendit" aria-hidden="true">
+                    <img class="mr-xendit-logo mr-xendit-logo--card" src="<?php echo HtmlUtils::url(Pandao\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'images/xendit-logo.svg')); ?>" alt="Xendit">
+                </span>
+            <?php else: ?>
+                <span class="mr-payment-option__icon" aria-hidden="true"><i class="fa-light <?php echo $e($methodIcons[$method] ?? 'fa-check'); ?>"></i></span>
+            <?php endif; ?>
             <span class="mr-payment-option__body">
                 <strong><?php echo $e($t('MR_PAYMENT_' . strtoupper($method), $method)); ?></strong>
                 <small><?php echo $e($t('MR_PAYMENT_' . strtoupper($method) . '_NOTE', '')); ?></small>

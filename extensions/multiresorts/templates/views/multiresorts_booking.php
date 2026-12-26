@@ -216,7 +216,14 @@ $steps = [
                         // Left to pay at the hotel: the prepayment still awaited is asked apart.
                         $awaited = in_array($status, [BookingStatus::AWAITING_PAYMENT, BookingStatus::PENDING], true) ? $payment['due'] : 0; ?>
                         <div class="mr-payment-state<?php echo $status === BookingStatus::AWAITING_PAYMENT ? ' is-due' : ''; ?>">
-                            <h3 class="h6"><i class="fa-light <?php echo $e($methodIcons[$method] ?? 'fa-hotel'); ?>" aria-hidden="true"></i> <?php echo $e($t('MR_PAYMENT_' . strtoupper($method), $method)); ?></h3>
+                            <?php if ($method === PaymentMethod::XENDIT): ?>
+                                <h3 class="h6 mr-payment-state__xendit">
+                                    <img class="mr-xendit-logo mr-xendit-logo--state" src="<?php echo HtmlUtils::url(UrlUtils::extensionAsset('multiresorts', 'images/xendit-logo.svg')); ?>" alt="Xendit">
+                                    <span class="visually-hidden"><?php echo $e($t('MR_PAYMENT_XENDIT', 'Xendit')); ?></span>
+                                </h3>
+                            <?php else: ?>
+                                <h3 class="h6"><i class="fa-light <?php echo $e($methodIcons[$method] ?? 'fa-hotel'); ?>" aria-hidden="true"></i> <?php echo $e($t('MR_PAYMENT_' . strtoupper($method), $method)); ?></h3>
+                            <?php endif; ?>
                             <?php if ($status !== BookingStatus::CANCELLED): ?>
                                 <?php if ($status === BookingStatus::PENDING && $awaited > 0): ?>
                                     <p class="mb-1"><?php echo $e(sprintf($t('MR_DEPOSIT_AFTER_ACCEPTANCE', 'Prepayment of %s asked once the hotel accepts'), strip_tags(ViewHelper::cents($awaited)))); ?></p>
