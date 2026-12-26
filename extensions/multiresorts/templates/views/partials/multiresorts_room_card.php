@@ -62,7 +62,29 @@ $maxUnits = $roomQuote !== null ? min($roomQuote->availableUnits, \Pandao\Extens
             <div class="mr-room-card__photo mr-room-card__photo--empty"><i class="fa-light fa-bed" aria-hidden="true"></i></div>
         <?php endif; ?>
         <div class="mr-room-card__info">
-            <h3 class="mr-room-card__title"><?php echo HtmlUtils::escape($room->title); ?></h3>
+            <?php
+            $roomModalPayload = [
+                'title' => (string) $room->title,
+                'subtitle' => (string) $room->subtitle,
+                'maxPeople' => (int) $room->maxPeople,
+                'size' => $room->size !== null ? (int) $room->size : null,
+                'price' => $room->price > 0 ? strip_tags(ViewHelper::price($room->price)) : '',
+                'photos' => array_map(static function (array $p): string {
+                    return HtmlUtils::url($p['big']);
+                }, $roomPhotos),
+                'description' => trim(strip_tags($roomText)) !== '' ? $roomText : ($room->descr !== '' ? '<p>' . HtmlUtils::escape($room->descr) . '</p>' : ''),
+                'facilities' => array_map(static function ($f): array {
+                    return [
+                        'name' => (string) $f->name,
+                        'icon' => $f->icon !== '' ? HtmlUtils::classNames($f->icon) : 'check'
+                    ];
+                }, $room->facilities),
+                'hasDates' => ($roomRow !== null)
+            ]; ?>
+            <script type="application/json" data-mr-room-data><?php echo (string) json_encode($roomModalPayload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?></script>
+            <h3 class="mr-room-card__title">
+                <button type="button" class="mr-room-card__title-btn" data-mr-room-open><?php echo HtmlUtils::escape($room->title); ?></button>
+            </h3>
             <?php if ($room->subtitle !== ''): ?>
                 <p class="mr-room-card__subtitle"><?php echo HtmlUtils::escape($room->subtitle); ?></p>
             <?php endif; ?>

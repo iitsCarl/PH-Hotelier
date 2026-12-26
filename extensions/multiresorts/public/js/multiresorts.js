@@ -1961,3 +1961,221 @@
         syncDropdowns(document);
     }
 })();
+
+/* Room Quick-View Modal (opens when clicking any room title) */
+(function () {
+    'use strict';
+
+    var overlay = null;
+    var activePhotos = [];
+    var activeIndex = 0;
+
+    function ensureModal() {
+        if (overlay) {
+            return overlay;
+        }
+        overlay = document.createElement('div');
+        overlay.id = 'mr-room-modal';
+        overlay.className = 'mr-room-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-labelledby', 'mr-room-modal-title');
+        overlay.hidden = true;
+
+        overlay.innerHTML = ''
+            + '<div class="mr-room-modal__dialog">'
+            + '  <button type="button" class="mr-room-modal__close" data-mr-modal-close aria-label="Close">&times;</button>'
+            + '  <div class="mr-room-modal__media" data-mr-modal-media>'
+            + '    <img class="mr-room-modal__img" data-mr-modal-img alt="">'
+            + '    <button type="button" class="mr-room-modal__nav mr-room-modal__nav--prev" data-mr-modal-prev aria-label="Previous photo">&#8249;</button>'
+            + '    <button type="button" class="mr-room-modal__nav mr-room-modal__nav--next" data-mr-modal-next aria-label="Next photo">&#8250;</button>'
+            + '    <div class="mr-room-modal__thumbs" data-mr-modal-thumbs></div>'
+            + '  </div>'
+            + '  <div class="mr-room-modal__body">'
+            + '    <h2 class="mr-room-modal__title" id="mr-room-modal-title" data-mr-modal-title></h2>'
+            + '    <p class="mr-room-modal__subtitle" data-mr-modal-subtitle></p>'
+            + '    <div class="mr-room-modal__chips" data-mr-modal-chips></div>'
+            + '    <div class="mr-room-modal__desc" data-mr-modal-desc></div>'
+            + '    <div class="mr-room-modal__amenities" data-mr-modal-amenities-wrap>'
+            + '      <h3 class="mr-room-modal__sec-title">Amenities &amp; Facilities</h3>'
+            + '      <ul class="mr-room-modal__facilities" data-mr-modal-facilities></ul>'
+            + '    </div>'
+            + '    <div class="mr-room-modal__footer">'
+            + '      <div class="mr-room-modal__price" data-mr-modal-price-wrap>'
+            + '        <small>From</small>'
+            + '        <strong data-mr-modal-price></strong>'
+            + '        <small>per night</small>'
+            + '      </div>'
+            + '      <button type="button" class="mr-room-modal__cta" data-mr-modal-cta>Select dates to book</button>'
+            + '    </div>'
+            + '  </div>'
+            + '</div>';
+
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener('click', function (event) {
+            if (event.target === overlay || event.target.closest('[data-mr-modal-close]')) {
+                closeModal();
+            }
+        });
+        overlay.querySelector('[data-mr-modal-prev]').addEventListener('click', function () {
+            showPhoto(activeIndex - 1);
+        });
+        overlay.querySelector('[data-mr-modal-next]').addEventListener('click', function () {
+            showPhoto(activeIndex + 1);
+        });
+        overlay.querySelector('[data-mr-modal-cta]').addEventListener('click', function () {
+            closeModal();
+            var searchBar = document.querySelector('[data-mr-search]');
+            if (searchBar) {
+                searchBar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                var dateInput = searchBar.querySelector('.mr-field__range, [data-mr-arrival]');
+                if (dateInput) {
+                    window.setTimeout(function () {
+                        dateInput.focus();
+                    }, 350);
+                }
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (!overlay || overlay.hidden) {
+                return;
+            }
+            if (event.key === 'Escape') {
+                closeModal();
+            } else if (event.key === 'ArrowLeft' && activePhotos.length > 1) {
+                showPhoto(activeIndex - 1);
+            } else if (event.key === 'ArrowRight' && activePhotos.length > 1) {
+                showPhoto(activeIndex + 1);
+            }
+        });
+
+        return overlay;
+    }
+
+    function showPhoto(idx) {
+        if (!overlay || !activePhotos.length) {
+            return;
+        }
+        activeIndex = (idx + activePhotos.length) % activePhotos.length;
+        var img = overlay.querySelector('[data-mr-modal-img]');
+        img.src = activePhotos[activeIndex];
+        overlay.querySelectorAll('.mr-room-modal__thumb').forEach(function (thumb, i) {
+            thumb.classList.toggle('is-active', i === activeIndex);
+        });
+    }
+
+    function openModal(data) {
+        var modal = ensureModal();
+        modal.querySelector('[data-mr-modal-title]').textContent = data.title || '';
+
+        var sub = modal.querySelector('[data-mr-modal-subtitle]');
+        sub.textContent = data.subtitle || '';
+        sub.hidden = !data.subtitle;
+
+        var chips = modal.querySelector('[data-mr-modal-chips]');
+        chips.innerHTML = '';
+        if (data.maxPeople > 0) {
+            var c1 = document.createElement('span');
+            c1.className = 'mr-room-modal__chip';
+            c1.innerHTML = '<i class="fa-light fa-user-group" aria-hidden="true"></i> Up to ' + parseInt(data.maxPeople, 10) + ' guests';
+            chips.appendChild(c1);
+        }
+        if (data.size) {
+            var c2 = document.createElement('span');
+            c2.className = 'mr-room-modal__chip';
+            c2.innerHTML = '<i class="fa-light fa-ruler-combined" aria-hidden="true"></i> ' + parseInt(data.size, 10) + ' m²';
+            chips.appendChild(c2);
+        }
+
+        var desc = modal.querySelector('[data-mr-modal-desc]');
+        desc.innerHTML = data.description || '';
+        desc.hidden = !data.description;
+
+        var facWrap = modal.querySelector('[data-mr-modal-amenities-wrap]');
+        var facList = modal.querySelector('[data-mr-modal-facilities]');
+        facList.innerHTML = '';
+        var facs = Array.isArray(data.facilities) ? data.facilities : [];
+        facs.forEach(function (f) {
+            var li = document.createElement('li');
+            li.className = 'mr-room-modal__facility';
+            var iconSpan = document.createElement('span');
+            iconSpan.className = 'mr-room-modal__facility-icon';
+            iconSpan.innerHTML = '<i class="fa-light fa-fw fa-' + String(f.icon || 'check').replace(/[^a-z0-9_-]/gi, '') + '" aria-hidden="true"></i>';
+            var labelSpan = document.createElement('span');
+            labelSpan.textContent = f.name || '';
+            li.appendChild(iconSpan);
+            li.appendChild(labelSpan);
+            facList.appendChild(li);
+        });
+        facWrap.hidden = facs.length === 0;
+
+        var media = modal.querySelector('[data-mr-modal-media]');
+        var thumbs = modal.querySelector('[data-mr-modal-thumbs]');
+        activePhotos = Array.isArray(data.photos) ? data.photos.filter(Boolean) : [];
+        media.hidden = activePhotos.length === 0;
+        thumbs.innerHTML = '';
+        if (activePhotos.length > 0) {
+            modal.querySelector('[data-mr-modal-img]').alt = data.title || '';
+            modal.querySelector('[data-mr-modal-prev]').hidden = activePhotos.length < 2;
+            modal.querySelector('[data-mr-modal-next]').hidden = activePhotos.length < 2;
+            if (activePhotos.length > 1) {
+                activePhotos.forEach(function (src, idx) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'mr-room-modal__thumb';
+                    btn.setAttribute('aria-label', 'Photo ' + (idx + 1));
+                    var tImg = document.createElement('img');
+                    tImg.src = src;
+                    tImg.alt = '';
+                    btn.appendChild(tImg);
+                    btn.addEventListener('click', function () { showPhoto(idx); });
+                    thumbs.appendChild(btn);
+                });
+            }
+            showPhoto(0);
+        }
+
+        var priceWrap = modal.querySelector('[data-mr-modal-price-wrap]');
+        priceWrap.hidden = !data.price;
+        modal.querySelector('[data-mr-modal-price]').textContent = data.price || '';
+
+        var cta = modal.querySelector('[data-mr-modal-cta]');
+        cta.textContent = data.hasDates ? 'Close & choose rate' : 'Select dates to book';
+
+        document.body.style.overflow = 'hidden';
+        modal.hidden = false;
+        window.requestAnimationFrame(function () {
+            modal.classList.add('is-open');
+        });
+    }
+
+    function closeModal() {
+        if (!overlay || overlay.hidden) {
+            return;
+        }
+        overlay.classList.remove('is-open');
+        document.body.style.overflow = '';
+        window.setTimeout(function () {
+            overlay.hidden = true;
+        }, 180);
+    }
+
+    document.addEventListener('click', function (event) {
+        var trigger = event.target.closest ? event.target.closest('[data-mr-room-open]') : null;
+        if (!trigger) {
+            return;
+        }
+        var card = trigger.closest('[data-mr-room]');
+        var dataEl = card ? card.querySelector('script[data-mr-room-data]') : null;
+        if (!dataEl) {
+            return;
+        }
+        event.preventDefault();
+        try {
+            var data = JSON.parse(dataEl.textContent || '{}');
+            openModal(data);
+        } catch (e) {}
+    });
+})();
