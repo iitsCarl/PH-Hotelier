@@ -29,9 +29,7 @@
             "service",
             "coupon",
             "hotel_activity",
-            "hotel_activity_session",
-            "[MR_MENU_TOOLS]",
-            "legacy_import"
+            "hotel_activity_session"
         ]
     },
     "edition": "resort"
