@@ -78,7 +78,6 @@ final class SettingsValidator
         ) $errors['db_host'] = $this->text('REQUIRED_FIELD');
         if (!ctype_digit($config['pms_db_port']) || (int) $config['pms_db_port'] < 1 || (int) $config['pms_db_port'] > 65535) $errors['db_port'] = $this->text('REQUIRED_FIELD');
         if ($config['pms_db_user'] === '' || mb_strlen($config['pms_db_user'], 'UTF-8') > 100) $errors['db_user'] = $this->text('REQUIRED_FIELD');
-        if ($config['pms_db_pass'] === '') $errors['db_pass'] = $this->text('REQUIRED_FIELD');
         if ($config['pms_email'] !== '' && !filter_var($config['pms_email'], FILTER_VALIDATE_EMAIL)) $errors['email2'] = $this->text('INVALID_EMAIL');
         if ($config['pms_sender_email'] !== '' && !filter_var($config['pms_sender_email'], FILTER_VALIDATE_EMAIL)) $errors['sender_email'] = $this->text('INVALID_EMAIL');
         if (!in_array($config['pms_smtp_security'], ['', 'ssl', 'tls'], true)) $errors['smtp_security'] = $this->text('REQUIRED_FIELD');

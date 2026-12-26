@@ -7,7 +7,7 @@
         "pandao": "^8.0",
         "php": ">=8.2"
     },
-    "multilingual": true,
+    "multilingual": false,
     "admin": {
         "title": "PH Hotelier",
         "icon": "hotel",

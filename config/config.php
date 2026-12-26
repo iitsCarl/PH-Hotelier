@@ -1,14 +1,14 @@
 <?php
 define('PMS_SITE_TITLE', 'PH Hotelier');
-define('PMS_TIME_ZONE', 'Europe/London');
-define('PMS_DATE_FORMAT', '%F');
-define('PMS_TIME_FORMAT', '%I:%M %P');
-define('PMS_CURRENCY_ENABLED', '0');
+define('PMS_TIME_ZONE', 'Asia/Manila');
+define('PMS_DATE_FORMAT', '%B %e, %Y');
+define('PMS_TIME_FORMAT', '%I:%M%P');
+define('PMS_CURRENCY_ENABLED', 1);
 define('PMS_CURRENCY_POS', 'before'); // "before" or "after"
-define('PMS_LANG_ENABLED', '1');
+define('PMS_LANG_ENABLED', 0);
 define('PMS_ADMIN_LANG_FILE', 'en.ini');
-define('PMS_ENABLE_COOKIES_NOTICE', '1');
-define('PMS_MAINTENANCE_MODE', '0');
+define('PMS_ENABLE_COOKIES_NOTICE', 1);
+define('PMS_MAINTENANCE_MODE', 0);
 define('PMS_MAINTENANCE_MSG', '<h1><i class="fa-light fa-rocket-launch fa-fw"></i> Coming soon...</h1><p>We are sorry, our website is down for maintenance.</p>');
 define('PMS_TEMPLATE', 'default');
 define('PMS_MAIN_COLOR', '#0f2557');
@@ -21,7 +21,7 @@ define('PMS_EMAIL', 'carloziled@gmail.com');
 define('PMS_ADDRESS', 'Santorini 847 00, Greece');
 define('PMS_PHONE', '+44 20 7946 0000');
 define('PMS_MOBILE', '+44 7700 900077');
-define('PMS_CALL_BAR', '0'); // 1: on phones, buttons to call and to write fixed at the bottom of the screen
+define('PMS_CALL_BAR', 0); // 1: on phones, buttons to call and to write fixed at the bottom of the screen
 define('PMS_FAX', '');
 define('PMS_DB_NAME', 'hoteldatafiles');
 define('PMS_DB_HOST', 'localhost');
@@ -30,14 +30,14 @@ define('PMS_DB_USER', 'root');
 define('PMS_DB_PASS', '');
 define('PMS_SENDER_EMAIL', '');
 define('PMS_SENDER_NAME', '');
-define('PMS_USE_SMTP', '0');
+define('PMS_USE_SMTP', 0);
 define('PMS_SMTP_SECURITY', '');
-define('PMS_SMTP_AUTH', '0');
+define('PMS_SMTP_AUTH', 0);
 define('PMS_SMTP_HOST', '');
 define('PMS_SMTP_USER', '');
 define('PMS_SMTP_PASS', '');
 define('PMS_SMTP_PORT', '25');
-define('PMS_SMTP_OAUTH', '0');
+define('PMS_SMTP_OAUTH', 0);
 define('PMS_OAUTH_CLIENT_ID', '');
 define('PMS_OAUTH_TENANT_ID', '');
 define('PMS_OAUTH_CLIENT_SECRET', '');
@@ -48,12 +48,12 @@ define('PMS_ANALYTICS_TOOL', ''); // Audience measurement: "", "google", "matomo
 define('PMS_GA_MEASUREMENT_ID', ''); // G-XXXXXXXXXX
 define('PMS_MATOMO_URL', ''); // https://stats.example.com/
 define('PMS_MATOMO_SITE_ID', '');
-define('PMS_MATOMO_EXEMPT', '0'); // 1: Matomo runs without waiting for consent (anonymous measurement)
+define('PMS_MATOMO_EXEMPT', 0); // 1: Matomo runs without waiting for consent (anonymous measurement)
 define('PMS_ANALYTICS_CODE', ''); // Other tracking codes, held by the cookie banner
 define('PMS_ADMIN_FOLDER', 'admin'); // Fixed: the .htaccess files are the same on every site.
 define('PMS_BASE_PATH', '/'); // Base path of the site, written by the setup, for the command line.
 define('PMS_CAPTCHA_PKEY', ''); // ReCAPTCHA public key
 define('PMS_CAPTCHA_SKEY', ''); // ReCAPTCHA secret key
 define('PMS_CAPTCHA_SCORE', '0.5'); // reCAPTCHA v3: a form scored below it is refused (0.1 to 0.9)
-define('PMS_CAPTCHA_POW', '0'); // 1: the forms ask the browser for a proof of work, without a third party (ProofOfWork)
-define('PMS_SEARCH_ENABLED', '0');
+define('PMS_CAPTCHA_POW', 0); // 1: the forms ask the browser for a proof of work, without a third party (ProofOfWork)
+define('PMS_SEARCH_ENABLED', 0);

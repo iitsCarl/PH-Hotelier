@@ -608,7 +608,7 @@ if ($pastedGoogleId !== '') {
                                     </div>
                                 </div>
                                 <div class="mb-2 row">
-                                    <label class="col-lg-3 col-form-label"><?php echo $adminContext->texts['PASSWORD']; ?> <span class="text-danger">*</span></label>
+                                    <label class="col-lg-3 col-form-label"><?php echo $adminContext->texts['PASSWORD']; ?></label>
                                     <div class="col-lg-9 col-xxl-6">
                                         <input class="form-control" type="password" value="" name="db_pass" autocomplete="new-password" placeholder="<?php echo $escape($adminContext->texts['KEEP_PASSWORD_BLANK'] ?? 'Leave blank to keep the current password'); ?>">
                                         <div class="field-notice text-danger" rel="db_pass"></div>
