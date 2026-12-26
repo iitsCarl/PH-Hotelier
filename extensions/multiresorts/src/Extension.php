@@ -29,6 +29,7 @@ use DevCarl\Extensions\Multiresorts\Controllers\CheckoutXhr;
 use DevCarl\Extensions\Multiresorts\Controllers\CurrencyGuess;
 use DevCarl\Extensions\Multiresorts\Controllers\DestinationsController;
 use DevCarl\Extensions\Multiresorts\Controllers\HotelsController;
+use DevCarl\Extensions\Multiresorts\Controllers\MobileApiController;
 use DevCarl\Extensions\Multiresorts\Controllers\PaymentWebhooks;
 use DevCarl\Extensions\Multiresorts\Controllers\PrivacySection;
 use DevCarl\Extensions\Multiresorts\Controllers\SelectionXhr;
@@ -96,6 +97,26 @@ class Extension extends \DevCarl\Common\Core\Extensions\Extension
             $registry->adminView('hotel', 'taxes', [HotelTaxesScreen::class, 'show'], 'edit');
         }
         $registry->systemRoute(PaymentWebhooks::XENDIT_PATH, ['POST' => [PaymentWebhooks::class, 'xendit']]);
+
+        // REST JSON API for the PH Hotelier Flutter mobile app.
+        $api = MobileApiController::PREFIX;
+        $registry->systemRoute($api . 'bootstrap', ['GET' => [MobileApiController::class, 'bootstrap'], 'OPTIONS' => [MobileApiController::class, 'bootstrap']]);
+        $registry->systemRoute($api . 'hotels', ['GET' => [MobileApiController::class, 'hotels'], 'OPTIONS' => [MobileApiController::class, 'hotels']]);
+        $registry->systemRoute($api . 'hotels/detail', ['GET' => [MobileApiController::class, 'hotelDetail'], 'OPTIONS' => [MobileApiController::class, 'hotelDetail']]);
+        $registry->systemRoute($api . 'rooms', ['GET' => [MobileApiController::class, 'rooms'], 'OPTIONS' => [MobileApiController::class, 'rooms']]);
+        $registry->systemRoute($api . 'availability', ['GET' => [MobileApiController::class, 'availability'], 'OPTIONS' => [MobileApiController::class, 'availability']]);
+        $registry->systemRoute($api . 'services', ['GET' => [MobileApiController::class, 'services'], 'OPTIONS' => [MobileApiController::class, 'services']]);
+        $registry->systemRoute($api . 'activities', ['GET' => [MobileApiController::class, 'activities'], 'OPTIONS' => [MobileApiController::class, 'activities']]);
+        $registry->systemRoute($api . 'quote', ['POST' => [MobileApiController::class, 'quote'], 'OPTIONS' => [MobileApiController::class, 'quote']]);
+        $registry->systemRoute($api . 'bookings', ['POST' => [MobileApiController::class, 'createBooking'], 'OPTIONS' => [MobileApiController::class, 'createBooking']]);
+        $registry->systemRoute($api . 'bookings/lookup', ['GET' => [MobileApiController::class, 'lookupBooking'], 'OPTIONS' => [MobileApiController::class, 'lookupBooking']]);
+        $registry->systemRoute($api . 'bookings/cancel', ['POST' => [MobileApiController::class, 'cancelBooking'], 'OPTIONS' => [MobileApiController::class, 'cancelBooking']]);
+        $registry->systemRoute($api . 'auth/login', ['POST' => [MobileApiController::class, 'login'], 'OPTIONS' => [MobileApiController::class, 'login']]);
+        $registry->systemRoute($api . 'auth/register', ['POST' => [MobileApiController::class, 'register'], 'OPTIONS' => [MobileApiController::class, 'register']]);
+        $registry->systemRoute($api . 'auth/logout', ['POST' => [MobileApiController::class, 'logout'], 'OPTIONS' => [MobileApiController::class, 'logout']]);
+        $registry->systemRoute($api . 'account', ['GET' => [MobileApiController::class, 'account'], 'OPTIONS' => [MobileApiController::class, 'account']]);
+        $registry->systemRoute($api . 'account/profile', ['POST' => [MobileApiController::class, 'updateProfile'], 'OPTIONS' => [MobileApiController::class, 'updateProfile']]);
+        $registry->systemRoute($api . 'reviews', ['POST' => [MobileApiController::class, 'submitReview'], 'OPTIONS' => [MobileApiController::class, 'submitReview']]);
         $registry->cron(PaymentTasks::NAME, [PaymentTasks::class, 'expire'], PaymentTasks::INTERVAL, '[MR_TASK_UNPAID]');
         // Prices shown in the currency of the visitor: the rates of the European Central Bank (module exchange_rate).
         $registry->cron(ExchangeTasks::NAME, [ExchangeTasks::class, 'update'], ExchangeTasks::INTERVAL, '[MR_TASK_RATES]');

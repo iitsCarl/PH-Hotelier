@@ -21,7 +21,7 @@ final class ExtensionRegistry
 
     private const FRONT_KEYS = ['GET', 'POST', 'resolve'];
     private const WIDGET_KEYS = ['label', 'capabilities', 'allowed_slots', 'css', 'js'];
-    private const SYSTEM_METHODS = ['GET', 'HEAD', 'POST'];
+    private const SYSTEM_METHODS = ['GET', 'HEAD', 'POST', 'OPTIONS'];
     private const CORE_MODULE_VIEWS = ['list', 'form', 'preview'];
 
     /** @var string Extension owning the declarations of a scoped registry. */

@@ -1,0 +1,1086 @@
+<?php
+
+namespace DevCarl\Extensions\Multiresorts\Controllers;
+
+use DevCarl\Common\Services\OptionStore;
+use DevCarl\Common\Utils\AuthUtils;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Extensions\Multiresorts\Booking\BookingService;
+use DevCarl\Extensions\Multiresorts\Booking\BookingStatus;
+use DevCarl\Extensions\Multiresorts\Booking\Cart;
+use DevCarl\Extensions\Multiresorts\Booking\CustomerDetails;
+use DevCarl\Extensions\Multiresorts\Booking\GuestCancellation;
+use DevCarl\Extensions\Multiresorts\Booking\SearchService;
+use DevCarl\Extensions\Multiresorts\Edition;
+use DevCarl\Extensions\Multiresorts\Payments\PaymentMethod;
+use DevCarl\Extensions\Multiresorts\Payments\PaymentService;
+use DevCarl\Extensions\Multiresorts\Pricing\Stay;
+use DevCarl\Extensions\Multiresorts\Repositories\AccountRepository;
+use DevCarl\Extensions\Multiresorts\Repositories\ActivityRepository;
+use DevCarl\Extensions\Multiresorts\Repositories\BookingRepository;
+use DevCarl\Extensions\Multiresorts\Repositories\CatalogRepository;
+use DevCarl\Extensions\Multiresorts\Repositories\PaymentRepository;
+use DevCarl\Extensions\Multiresorts\Repositories\PricingRepository;
+use DevCarl\Extensions\Multiresorts\Repositories\ReviewRepository;
+use DevCarl\Extensions\Multiresorts\Settings;
+use DevCarl\Extensions\Multiresorts\ViewHelper;
+
+/**
+ * REST JSON API for the PH Hotelier Flutter mobile app.
+ * Reuses all existing repositories, pricing engine, booking service,
+ * cancellation rules, reviews, accounts, and Xendit payment integration.
+ */
+final class MobileApiController
+{
+    public const PREFIX = 'multiresorts/api/v1/';
+    private const TOKEN_SCOPE = 'mobile_api';
+    private const TOKEN_TTL = 60 * 60 * 24 * 30; // 30 days
+
+    private $db;
+    private $lang;
+
+    public function __construct($db)
+    {
+        $this->db = $db;
+        $langId = defined('PMS_DEFAULT_LANG') ? (int) PMS_DEFAULT_LANG : 2;
+        if (!defined('PMS_LANG_ID') || !defined('PMS_LANG_TAG') || !defined('PMS_LANG_ALIAS')) {
+            $stmt = $db->prepare('SELECT id, tag FROM pm_lang WHERE id = :id LIMIT 1');
+            $langRow = ($stmt && $stmt->execute([':id' => $langId])) ? $stmt->fetch(\PDO::FETCH_ASSOC) : null;
+            if (!$langRow) {
+                $stmt2 = $db->query('SELECT id, tag FROM pm_lang WHERE checked = 1 ORDER BY is_default DESC, id ASC LIMIT 1');
+                $langRow = $stmt2 ? $stmt2->fetch(\PDO::FETCH_ASSOC) : null;
+            }
+            $langId = $langRow ? (int) $langRow['id'] : $langId;
+            $langTag = $langRow ? (string) $langRow['tag'] : 'en';
+            if (!defined('PMS_LANG_ID')) define('PMS_LANG_ID', $langId);
+            if (!defined('PMS_LANG_TAG')) define('PMS_LANG_TAG', $langTag);
+            if (!defined('PMS_LANG_ALIAS')) define('PMS_LANG_ALIAS', '');
+            if (!defined('PMS_DEFAULT_LANG')) define('PMS_DEFAULT_LANG', $langId);
+        }
+        $this->lang = (int) PMS_LANG_ID;
+        \DevCarl\Services\SiteContext::get($db);
+    }
+
+    public function bootstrap(): void
+    {
+        $this->preflight();
+        $catalog = new CatalogRepository($this->db, $this->lang);
+        $activitiesRepo = new ActivityRepository($this->db, $this->lang);
+        $reviewsRepo = new ReviewRepository($this->db);
+
+        $hotels = $catalog->listHotels();
+        $hotelIds = array_map(static fn($h) => (int) $h->id, $hotels);
+        $summaries = $hotelIds !== [] ? $reviewsRepo->summaries($hotelIds) : [];
+        $rooms = $catalog->listRooms();
+        $activities = $activitiesRepo->listActivities();
+        $firstHotel = $hotels[0] ?? null;
+
+        $paymentConfig = $firstHotel !== null
+            ? Settings::payment($this->db, (int) $firstHotel->id)
+            : Settings::payment($this->db, 0);
+
+        $this->json([
+            'ok' => true,
+            'app' => [
+                'name' => defined('PMS_SITE_TITLE') ? (string) PMS_SITE_TITLE : 'PH Hotelier',
+                'mode' => Edition::current(),
+                'isResort' => Edition::isResort(),
+                'currency' => [
+                    'code' => defined('PMS_CURRENCY_CODE') ? (string) PMS_CURRENCY_CODE : 'PHP',
+                    'symbol' => defined('PMS_CURRENCY_SIGN') ? (string) PMS_CURRENCY_SIGN : '₱',
+                ],
+                'timezone' => defined('PMS_TIME_ZONE') ? (string) PMS_TIME_ZONE : 'Asia/Manila',
+                'limits' => $catalog->searchLimits(),
+                'paymentMethods' => $this->paymentMethods($paymentConfig),
+            ],
+            'hotels' => array_values(array_map(fn($h) => $this->serializeHotel($h, $summaries[(int) $h->id] ?? null, false), $hotels)),
+            'rooms' => array_values(array_map(fn($r) => $this->serializeRoom($r), $rooms)),
+            'activities' => array_values(array_map(fn($a) => $this->serializeActivity($a), $activities)),
+            'countries' => ViewHelper::countries(),
+        ]);
+    }
+
+    public function hotels(): void
+    {
+        $this->preflight();
+        $catalog = new CatalogRepository($this->db, $this->lang);
+        $reviewsRepo = new ReviewRepository($this->db);
+        $hotels = $catalog->listHotels();
+        $hotelIds = array_map(static fn($h) => (int) $h->id, $hotels);
+        $summaries = $hotelIds !== [] ? $reviewsRepo->summaries($hotelIds) : [];
+
+        $this->json([
+            'ok' => true,
+            'hotels' => array_values(array_map(fn($h) => $this->serializeHotel($h, $summaries[(int) $h->id] ?? null, false), $hotels)),
+        ]);
+    }
+
+    public function hotelDetail(): void
+    {
+        $this->preflight();
+        $catalog = new CatalogRepository($this->db, $this->lang);
+        $hotelId = (int) ($_GET['id'] ?? 0);
+        $hotel = $hotelId > 0 ? $catalog->findHotelById($hotelId) : $catalog->firstHotel();
+        if ($hotel === null) {
+            $this->json(['ok' => false, 'error' => 'Hotel not found.'], 404);
+            return;
+        }
+        $reviewsRepo = new ReviewRepository($this->db);
+        $pricing = new PricingRepository($this->db, $this->lang);
+        $summaries = $reviewsRepo->summaries([(int) $hotel->id]);
+        $reviews = $reviewsRepo->published((int) $hotel->id, 20, 0);
+        $services = $pricing->services((int) $hotel->id);
+        $paymentConfig = Settings::payment($this->db, (int) $hotel->id);
+
+        $this->json([
+            'ok' => true,
+            'hotel' => $this->serializeHotel($hotel, $summaries[(int) $hotel->id] ?? null, true),
+            'services' => array_values(array_map(fn($s) => $this->serializeService($s), $services)),
+            'reviews' => array_values(array_map(fn($rv) => $this->serializeReview($rv), $reviews)),
+            'paymentMethods' => $this->paymentMethods($paymentConfig),
+        ]);
+    }
+
+    public function rooms(): void
+    {
+        $this->preflight();
+        $catalog = new CatalogRepository($this->db, $this->lang);
+        $hotelId = (int) ($_GET['hotel'] ?? 0);
+        if ($hotelId > 0) {
+            $hotel = $catalog->findHotelById($hotelId);
+            $rooms = $hotel !== null ? $hotel->rooms : [];
+        } else {
+            $rooms = $catalog->listRooms();
+        }
+        $this->json([
+            'ok' => true,
+            'rooms' => array_values(array_map(fn($r) => $this->serializeRoom($r), $rooms)),
+        ]);
+    }
+
+    public function availability(): void
+    {
+        $this->preflight();
+        $catalog = new CatalogRepository($this->db, $this->lang);
+        $hotelId = (int) ($_GET['hotel'] ?? 0);
+        $hotel = $hotelId > 0 ? $catalog->findHotelById($hotelId) : $catalog->firstHotel();
+        if ($hotel === null) {
+            $this->json(['ok' => false, 'error' => 'Hotel not found.'], 404);
+            return;
+        }
+        $arrival = trim((string) ($_GET['arrival'] ?? Stay::addDays(Stay::today(), 1)));
+        $departure = trim((string) ($_GET['departure'] ?? Stay::addDays($arrival, 1)));
+        if (!Stay::isDate($arrival) || !Stay::isDate($departure) || $departure <= $arrival) {
+            $this->json(['ok' => false, 'error' => 'Please select valid check-in and check-out dates.'], 422);
+            return;
+        }
+        $adults = max(1, min(30, (int) ($_GET['adults'] ?? 2)));
+        $agesRaw = trim((string) ($_GET['ages'] ?? ''));
+        $ages = [];
+        if ($agesRaw !== '') {
+            foreach (explode(',', $agesRaw) as $age) {
+                $a = (int) trim($age);
+                if ($a >= 0 && $a <= 17) {
+                    $ages[] = $a;
+                }
+            }
+        }
+        $stay = Stay::create($arrival, $departure, $adults, $ages);
+        $search = new SearchService($this->db, $this->lang);
+        $rows = $search->quoteHotel($stay, (int) $hotel->id, 'Flexible rate');
+
+        $roomMap = [];
+        foreach ($hotel->rooms as $r) {
+            $roomMap[(int) $r->id] = $r;
+        }
+
+        $results = [];
+        foreach ($rows as $roomId => $quote) {
+            $roomObj = $roomMap[(int) $roomId] ?? null;
+            if ($roomObj === null) {
+                continue;
+            }
+            $offers = [];
+            foreach ($quote->offers as $offer) {
+                if (!$offer->available) {
+                    continue;
+                }
+                $offers[] = [
+                    'planId' => (int) $offer->plan->id,
+                    'title' => (string) $offer->plan->title,
+                    'description' => (string) $offer->plan->description,
+                    'mealPlan' => (string) $offer->plan->mealPlan,
+                    'refundable' => (bool) $offer->plan->refundable,
+                    'freeCancellationDays' => $offer->plan->freeCancellationDays,
+                    'roomAmountCents' => (int) $offer->roomAmount,
+                    'vatCents' => (int) $offer->vatAmount,
+                    'totalCents' => (int) $offer->total,
+                    'perNightCents' => (int) round($offer->total / max(1, count($offer->nights))),
+                    'nights' => $offer->nights,
+                ];
+            }
+            usort($offers, static fn($a, $b) => $a['totalCents'] <=> $b['totalCents']);
+
+            $results[] = [
+                'room' => $this->serializeRoom($roomObj),
+                'available' => $quote->isAvailable(),
+                'availableUnits' => (int) $quote->availableUnits,
+                'hostsAll' => $quote->isAvailable() && $adults <= max(1, (int) $roomObj->maxAdults) && ($adults + count($ages)) <= max(1, (int) $roomObj->maxPeople),
+                'reasons' => $quote->reasons,
+                'minStay' => $quote->minStay,
+                'maxStay' => $quote->maxStay,
+                'offers' => $offers,
+            ];
+        }
+
+        $pricing = new PricingRepository($this->db, $this->lang);
+        $this->json([
+            'ok' => true,
+            'hotelId' => (int) $hotel->id,
+            'arrival' => $arrival,
+            'departure' => $departure,
+            'nights' => $stay->nightCount(),
+            'adults' => $adults,
+            'ages' => $ages,
+            'results' => $results,
+            'services' => array_values(array_map(fn($s) => $this->serializeService($s), $pricing->services((int) $hotel->id))),
+        ]);
+    }
+
+    public function services(): void
+    {
+        $this->preflight();
+        $catalog = new CatalogRepository($this->db, $this->lang);
+        $hotelId = (int) ($_GET['hotel'] ?? 0);
+        $hotel = $hotelId > 0 ? $catalog->findHotelById($hotelId) : $catalog->firstHotel();
+        if ($hotel === null) {
+            $this->json(['ok' => false, 'error' => 'Hotel not found.'], 404);
+            return;
+        }
+        $pricing = new PricingRepository($this->db, $this->lang);
+        $this->json([
+            'ok' => true,
+            'services' => array_values(array_map(fn($s) => $this->serializeService($s), $pricing->services((int) $hotel->id))),
+        ]);
+    }
+
+    public function activities(): void
+    {
+        $this->preflight();
+        $repo = new ActivityRepository($this->db, $this->lang);
+        $hotelId = (int) ($_GET['hotel'] ?? 0);
+        $list = $repo->listActivities($hotelId > 0 ? $hotelId : null);
+        $this->json([
+            'ok' => true,
+            'activities' => array_values(array_map(fn($a) => $this->serializeActivity($a), $list)),
+        ]);
+    }
+
+    public function quote(): void
+    {
+        $this->preflight();
+        $body = $this->readJson();
+        $built = $this->buildCart($body);
+        if (!$built['ok']) {
+            $this->json(['ok' => false, 'error' => $built['error']], 422);
+            return;
+        }
+        /** @var Cart $cart */
+        $cart = $built['cart'];
+        $hotel = $built['hotel'];
+        $service = new BookingService($this->db, $this->lang);
+        $quote = $service->quote($cart, Stay::today(), 'Flexible rate');
+        $payment = Settings::payment($this->db, (int) $hotel->id);
+
+        $methods = [];
+        foreach ($this->paymentMethods($payment) as $m) {
+            $dueNow = $payment->amountDue($m['code'], $quote->total, $quote->firstNight());
+            $m['dueNowCents'] = (int) $dueNow;
+            $methods[] = $m;
+        }
+
+        $this->json([
+            'ok' => true,
+            'bookable' => $quote->isBookable(),
+            'nights' => $cart->isActivityOnly() ? 0 : Stay::daysBetween($cart->arrival(), $cart->departure()),
+            'roomsAmountCents' => (int) $quote->roomsAmount,
+            'extrasAmountCents' => (int) $quote->extrasAmount,
+            'activitiesAmountCents' => (int) $quote->activitiesAmount,
+            'discountAmountCents' => (int) $quote->discountAmount,
+            'couponCode' => $quote->coupon !== null ? (string) $quote->coupon->code : '',
+            'couponError' => (string) ($quote->couponError ?? ''),
+            'taxes' => array_values(array_map(static fn($t) => [
+                'name' => (string) $t['tax']->name,
+                'included' => (bool) $t['tax']->isIncluded(),
+                'amountCents' => (int) $t['amount'],
+            ], $quote->taxes)),
+            'totalCents' => (int) $quote->total,
+            'firstNightCents' => (int) $quote->firstNight(),
+            'services' => array_values(array_map(static fn($s) => [
+                'id' => (int) $s['service']->id,
+                'title' => (string) $s['service']->title,
+                'quantity' => (int) $s['quantity'],
+                'mandatory' => (bool) $s['service']->mandatory,
+                'amountCents' => (int) $s['amount'],
+            ], $quote->services)),
+            'paymentMethods' => $methods,
+        ]);
+    }
+
+    public function createBooking(): void
+    {
+        $this->preflight();
+        $body = $this->readJson();
+        $built = $this->buildCart($body);
+        if (!$built['ok']) {
+            $this->json(['ok' => false, 'error' => $built['error']], 422);
+            return;
+        }
+        /** @var Cart $cart */
+        $cart = $built['cart'];
+        $hotel = $built['hotel'];
+
+        $customerData = is_array($body['customer'] ?? null) ? $body['customer'] : [];
+        $customerData['consent'] = '1';
+        $customer = CustomerDetails::fromPost($customerData);
+        if (!$customer->validate(true)) {
+            $this->json(['ok' => false, 'error' => 'Please complete all required guest details.', 'fields' => $customer->errors], 422);
+            return;
+        }
+
+        $method = trim((string) ($body['paymentMethod'] ?? PaymentMethod::ARRIVAL));
+        $paymentConfig = Settings::payment($this->db, (int) $hotel->id);
+        if (!$paymentConfig->offers($method)) {
+            $offered = $this->paymentMethods($paymentConfig);
+            $method = $offered[0]['code'] ?? PaymentMethod::ARRIVAL;
+        }
+
+        $roomTitles = [];
+        foreach ($hotel->rooms as $room) {
+            $roomTitles[(int) $room->id] = (string) $room->title;
+        }
+
+        $user = $this->authUser();
+        $service = new BookingService($this->db, $this->lang);
+        $preview = $service->quote($cart, Stay::today(), 'Flexible rate');
+        if (!$preview->isBookable()) {
+            $this->json(['ok' => false, 'error' => 'One or more selected rooms are no longer available for these dates.'], 409);
+            return;
+        }
+
+        $expectedTotal = isset($body['expectedTotalCents']) ? (int) $body['expectedTotalCents'] : (int) $preview->total;
+        $result = $service->place(
+            $cart,
+            $customer,
+            $hotel,
+            $roomTitles,
+            $expectedTotal,
+            $method,
+            $paymentConfig,
+            $user !== null ? (int) $user['id'] : null,
+            Stay::today(),
+            'Flexible rate'
+        );
+
+        if (!$result->ok || $result->booking === null) {
+            $this->json(['ok' => false, 'error' => $this->friendlyError((string) $result->error)], 409);
+            return;
+        }
+
+        $booking = $result->booking;
+        $paymentUrl = null;
+        if (PaymentMethod::isOnline($method) && (string) $booking['status'] === BookingStatus::AWAITING_PAYMENT) {
+            try {
+                $bookingLink = $this->absoluteUrl('/booking?ref=' . rawurlencode((string) $booking['reference']) . '&key=' . rawurlencode((string) $booking['access_key']));
+                $started = (new PaymentService($this->db))->start($booking, $method, $bookingLink, (string) $hotel->title, 'en');
+                $paymentUrl = $started['url'] ?? null;
+            } catch (\Throwable $e) {
+                error_log('Mobile API payment start failed for ' . $booking['reference'] . ': ' . $e->getMessage());
+            }
+        }
+
+        $this->json([
+            'ok' => true,
+            'booking' => $this->serializeBooking($booking, $hotel),
+            'paymentUrl' => $paymentUrl,
+        ], 201);
+    }
+
+    public function lookupBooking(): void
+    {
+        $this->preflight();
+        $reference = strtoupper(trim((string) ($_GET['reference'] ?? '')));
+        $email = strtolower(trim((string) ($_GET['email'] ?? '')));
+        if ($reference === '' || $email === '') {
+            $this->json(['ok' => false, 'error' => 'Booking reference and email are required.'], 422);
+            return;
+        }
+        $repo = new BookingRepository($this->db);
+        $stmt = $this->db->prepare('SELECT id FROM pm_booking WHERE UPPER(reference) = :ref AND LOWER(email) = :email LIMIT 1');
+        $stmt->execute([':ref' => $reference, ':email' => $email]);
+        $id = (int) $stmt->fetchColumn();
+        $booking = $id > 0 ? $repo->find($id) : null;
+        if ($booking === null) {
+            $this->json(['ok' => false, 'error' => 'No booking matched that reference and email.'], 404);
+            return;
+        }
+        $hotel = (new CatalogRepository($this->db, $this->lang))->findHotelById((int) $booking['id_hotel']);
+        $this->json([
+            'ok' => true,
+            'booking' => $this->serializeBooking($booking, $hotel),
+        ]);
+    }
+
+    public function cancelBooking(): void
+    {
+        $this->preflight();
+        $body = $this->readJson();
+        $reference = strtoupper(trim((string) ($body['reference'] ?? '')));
+        $email = strtolower(trim((string) ($body['email'] ?? '')));
+        $user = $this->authUser();
+
+        $repo = new BookingRepository($this->db);
+        if ($reference === '') {
+            $this->json(['ok' => false, 'error' => 'Booking reference is required.'], 422);
+            return;
+        }
+        $stmt = $this->db->prepare('SELECT id FROM pm_booking WHERE UPPER(reference) = :ref LIMIT 1');
+        $stmt->execute([':ref' => $reference]);
+        $id = (int) $stmt->fetchColumn();
+        $booking = $id > 0 ? $repo->find($id) : null;
+        if ($booking === null) {
+            $this->json(['ok' => false, 'error' => 'Booking not found.'], 404);
+            return;
+        }
+
+        $ownerMatch = $user !== null && ((int) ($booking['id_user'] ?? 0) === (int) $user['id'] || strcasecmp((string) $booking['email'], (string) $user['email']) === 0);
+        $emailMatch = $email !== '' && strcasecmp((string) $booking['email'], $email) === 0;
+        if (!$ownerMatch && !$emailMatch) {
+            $this->json(['ok' => false, 'error' => 'Not authorized to cancel this booking.'], 403);
+            return;
+        }
+
+        $hotel = (new CatalogRepository($this->db, $this->lang))->findHotelById((int) $booking['id_hotel']);
+        $allowed = GuestCancellation::allowedBy($hotel !== null ? $hotel->onlineCancellation : null, true);
+        $eval = GuestCancellation::evaluate($booking, $allowed, Stay::today());
+        if (!$eval['allowed']) {
+            $this->json(['ok' => false, 'error' => 'This booking can no longer be cancelled online. Please contact the hotel.'], 409);
+            return;
+        }
+
+        if ($repo->changeStatus((int) $booking['id'], (string) $booking['status'], BookingStatus::CANCELLED)) {
+            $repo->markCancelledBy((int) $booking['id'], 'guest');
+            try {
+                (new PaymentService($this->db))->refundForCancellation($booking);
+            } catch (\Throwable $e) {
+                error_log('Mobile API refund check: ' . $e->getMessage());
+            }
+        }
+        $updated = $repo->find((int) $booking['id']) ?? $booking;
+        $this->json(['ok' => true, 'booking' => $this->serializeBooking($updated, $hotel)]);
+    }
+
+    public function login(): void
+    {
+        $this->preflight();
+        $body = $this->readJson();
+        $identifier = trim((string) ($body['email'] ?? $body['login'] ?? ''));
+        $password = (string) ($body['password'] ?? '');
+        if ($identifier === '' || $password === '') {
+            $this->json(['ok' => false, 'error' => 'Email and password are required.'], 422);
+            return;
+        }
+        $stmt = $this->db->prepare('SELECT id, firstname, lastname, email, login, pass, type, checked FROM pm_user WHERE (LOWER(email) = LOWER(:id) OR LOWER(login) = LOWER(:id)) LIMIT 1');
+        $stmt->execute([':id' => $identifier]);
+        $user = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if (!$user || (int) $user['checked'] !== 1 || !AuthUtils::verifyPassword($password, (string) $user['pass'])) {
+            $this->json(['ok' => false, 'error' => 'Invalid email or password.'], 401);
+            return;
+        }
+        $token = $this->issueToken((int) $user['id']);
+        $customer = (new AccountRepository($this->db))->customer((int) $user['id']);
+        $this->json([
+            'ok' => true,
+            'token' => $token,
+            'user' => $this->serializeUser($user, $customer),
+        ]);
+    }
+
+    public function register(): void
+    {
+        $this->preflight();
+        $body = $this->readJson();
+        $firstname = trim((string) ($body['firstname'] ?? ''));
+        $lastname = trim((string) ($body['lastname'] ?? ''));
+        $email = strtolower(trim((string) ($body['email'] ?? '')));
+        $password = (string) ($body['password'] ?? '');
+        $phone = trim((string) ($body['phone'] ?? ''));
+
+        if ($firstname === '' || $lastname === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 6) {
+            $this->json(['ok' => false, 'error' => 'Enter your name, a valid email, and a password (at least 6 characters).'], 422);
+            return;
+        }
+
+        $check = $this->db->prepare('SELECT id FROM pm_user WHERE LOWER(email) = :email OR LOWER(login) = :login LIMIT 1');
+        $check->execute([':email' => $email, ':login' => $email]);
+        if ($check->fetchColumn()) {
+            $this->json(['ok' => false, 'error' => 'An account with this email already exists.'], 409);
+            return;
+        }
+
+        $now = time();
+        $ins = $this->db->prepare('INSERT INTO pm_user (firstname, lastname, email, login, pass, type, add_date, edit_date, checked) VALUES (:fn, :ln, :email, :login, :pass, :type, :now, :now, 1)');
+        $ins->execute([
+            ':fn' => mb_substr($firstname, 0, 100),
+            ':ln' => mb_substr($lastname, 0, 100),
+            ':email' => $email,
+            ':login' => $email,
+            ':pass' => password_hash($password, PASSWORD_DEFAULT),
+            ':type' => 'registered',
+            ':now' => $now,
+        ]);
+        $userId = (int) $this->db->lastInsertId();
+        $accountRepo = new AccountRepository($this->db);
+        $accountRepo->saveCustomer($userId, [
+            'firstname' => $firstname,
+            'lastname' => $lastname,
+            'phone' => $phone,
+            'company' => '',
+            'address' => '',
+            'postcode' => '',
+            'city' => '',
+            'country' => 'Philippines',
+        ]);
+        $token = $this->issueToken($userId);
+        $this->json([
+            'ok' => true,
+            'token' => $token,
+            'user' => [
+                'id' => $userId,
+                'firstname' => $firstname,
+                'lastname' => $lastname,
+                'email' => $email,
+                'phone' => $phone,
+                'company' => '',
+                'address' => '',
+                'postcode' => '',
+                'city' => '',
+                'country' => 'Philippines',
+                'role' => 'registered',
+            ],
+        ], 201);
+    }
+
+    public function account(): void
+    {
+        $this->preflight();
+        $user = $this->authUser();
+        if ($user === null) {
+            $this->json(['ok' => false, 'error' => 'Please sign in first.'], 401);
+            return;
+        }
+        $accountRepo = new AccountRepository($this->db);
+        $bookingRepo = new BookingRepository($this->db);
+        $catalog = new CatalogRepository($this->db, $this->lang);
+        $customer = $accountRepo->customer((int) $user['id']);
+        $rows = $accountRepo->bookings((int) $user['id'], (string) $user['email'], 50);
+
+        $hotelsCache = [];
+        $bookings = [];
+        foreach ($rows as $row) {
+            $full = $bookingRepo->find((int) $row['id']) ?? $row;
+            $hId = (int) ($full['id_hotel'] ?? 0);
+            if ($hId > 0 && !array_key_exists($hId, $hotelsCache)) {
+                $hotelsCache[$hId] = $catalog->findHotelById($hId);
+            }
+            $bookings[] = $this->serializeBooking($full, $hotelsCache[$hId] ?? null);
+        }
+
+        $this->json([
+            'ok' => true,
+            'user' => $this->serializeUser($user, $customer),
+            'bookings' => $bookings,
+        ]);
+    }
+
+    public function updateProfile(): void
+    {
+        $this->preflight();
+        $user = $this->authUser();
+        if ($user === null) {
+            $this->json(['ok' => false, 'error' => 'Please sign in first.'], 401);
+            return;
+        }
+        $body = $this->readJson();
+        $details = CustomerDetails::fromPost($body);
+        if (!$details->validateAccount()) {
+            $this->json(['ok' => false, 'error' => 'First name and last name are required.', 'fields' => $details->errors], 422);
+            return;
+        }
+        $accountRepo = new AccountRepository($this->db);
+        $values = [];
+        foreach (CustomerDetails::ACCOUNT_FIELDS as $field) {
+            $values[$field] = $details->values[$field] ?? '';
+        }
+        $accountRepo->saveCustomer((int) $user['id'], $values);
+        $upd = $this->db->prepare('UPDATE pm_user SET firstname = :fn, lastname = :ln, edit_date = :now WHERE id = :id');
+        $upd->execute([':fn' => $values['firstname'], ':ln' => $values['lastname'], ':now' => time(), ':id' => (int) $user['id']]);
+        $user['firstname'] = $values['firstname'];
+        $user['lastname'] = $values['lastname'];
+        $this->json([
+            'ok' => true,
+            'user' => $this->serializeUser($user, $accountRepo->customer((int) $user['id'])),
+        ]);
+    }
+
+    public function logout(): void
+    {
+        $this->preflight();
+        $token = $this->bearerToken();
+        if ($token !== '') {
+            (new OptionStore($this->db))->delete(self::TOKEN_SCOPE, 'tok_' . hash('sha256', $token));
+        }
+        $this->json(['ok' => true]);
+    }
+
+    public function submitReview(): void
+    {
+        $this->preflight();
+        $user = $this->authUser();
+        if ($user === null) {
+            $this->json(['ok' => false, 'error' => 'Please sign in to leave a review.'], 401);
+            return;
+        }
+        $body = $this->readJson();
+        $reference = strtoupper(trim((string) ($body['reference'] ?? '')));
+        $rating = max(1, min(5, (int) ($body['rating'] ?? 5)));
+        $title = trim((string) ($body['title'] ?? ''));
+        $comment = trim((string) ($body['comment'] ?? ''));
+        if ($reference === '' || $comment === '') {
+            $this->json(['ok' => false, 'error' => 'Booking reference and comment are required.'], 422);
+            return;
+        }
+        $stmt = $this->db->prepare('SELECT id FROM pm_booking WHERE UPPER(reference) = :ref LIMIT 1');
+        $stmt->execute([':ref' => $reference]);
+        $bookingId = (int) $stmt->fetchColumn();
+        $booking = $bookingId > 0 ? (new BookingRepository($this->db))->find($bookingId) : null;
+        if ($booking === null || ((int) ($booking['id_user'] ?? 0) !== (int) $user['id'] && strcasecmp((string) $booking['email'], (string) $user['email']) !== 0)) {
+            $this->json(['ok' => false, 'error' => 'Booking not found for this account.'], 404);
+            return;
+        }
+        $saved = (new ReviewRepository($this->db))->saveForBooking($booking, [
+            'rating' => $rating,
+            'title' => mb_substr($title, 0, 120),
+            'comment' => mb_substr($comment, 0, 1500),
+        ], time());
+        $this->json(['ok' => $saved, 'message' => $saved ? 'Thank you! Your review has been submitted.' : 'Unable to save review right now.']);
+    }
+
+    /** @return array{ok:bool,error?:string,cart?:Cart,hotel?:object} */
+    private function buildCart(array $body): array
+    {
+        $catalog = new CatalogRepository($this->db, $this->lang);
+        $hotelId = (int) ($body['hotelId'] ?? 0);
+        $hotel = $hotelId > 0 ? $catalog->findHotelById($hotelId) : $catalog->firstHotel();
+        if ($hotel === null) {
+            return ['ok' => false, 'error' => 'Hotel not found.'];
+        }
+        $arrival = trim((string) ($body['arrival'] ?? ''));
+        $departure = trim((string) ($body['departure'] ?? ''));
+        $roomsInput = is_array($body['rooms'] ?? null) ? $body['rooms'] : [];
+        $storage = [];
+        $now = time();
+        $cart = new Cart($storage, $now);
+
+        if ($roomsInput !== []) {
+            if (!Stay::isDate($arrival) || !Stay::isDate($departure) || $departure <= $arrival) {
+                return ['ok' => false, 'error' => 'Please select valid check-in and check-out dates.'];
+            }
+            $units = [];
+            foreach ($roomsInput as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                $units[] = [
+                    'room' => (int) ($item['roomId'] ?? 0),
+                    'plan' => (int) ($item['planId'] ?? 0),
+                    'adults' => max(1, (int) ($item['adults'] ?? 2)),
+                    'ages' => is_array($item['ages'] ?? null) ? array_values(array_map('intval', $item['ages'])) : [],
+                ];
+            }
+            $cart->replace((int) $hotel->id, $arrival, $departure, $units, $now);
+        }
+
+        if (is_array($body['extras'] ?? null)) {
+            $extras = [];
+            foreach ($body['extras'] as $serviceId => $qty) {
+                $extras[(int) $serviceId] = max(0, (int) $qty);
+            }
+            $cart->setExtras($extras, $now);
+        }
+
+        if (is_array($body['activities'] ?? null)) {
+            foreach ($body['activities'] as $act) {
+                if (!is_array($act)) {
+                    continue;
+                }
+                $aId = (int) ($act['activityId'] ?? 0);
+                $date = (string) ($act['date'] ?? '');
+                $time = (string) ($act['time'] ?? '');
+                $aAdults = max(0, (int) ($act['adults'] ?? 0));
+                $aChildren = max(0, (int) ($act['children'] ?? 0));
+                if ($aId <= 0 || !Stay::isDate($date) || $time === '' || ($aAdults + $aChildren) <= 0) {
+                    continue;
+                }
+                if ($cart->isEmpty() && $roomsInput === []) {
+                    $cart->bookActivity((int) $hotel->id, $aId, $date, $time, $aAdults, $aChildren, $now);
+                } else {
+                    $cart->addActivity($aId, $date, $time, $aAdults, $aChildren, $now);
+                }
+            }
+        }
+
+        $coupon = trim((string) ($body['coupon'] ?? ''));
+        if ($coupon !== '') {
+            $cart->setCoupon($coupon, $now);
+        }
+
+        if ($cart->isEmpty()) {
+            return ['ok' => false, 'error' => 'Please select at least one room or activity.'];
+        }
+
+        return ['ok' => true, 'cart' => $cart, 'hotel' => $hotel];
+    }
+
+    private function serializeHotel($hotel, ?array $ratingSummary, bool $includeRooms): array
+    {
+        $photos = [];
+        foreach ($hotel->images ?? [] as $img) {
+            $url = ViewHelper::imageUrl('hotel', $img, 'big');
+            if ($url !== '') {
+                $photos[] = $this->absoluteUrl($url);
+            }
+        }
+        $data = [
+            'id' => (int) $hotel->id,
+            'title' => (string) $hotel->title,
+            'subtitle' => (string) $hotel->subtitle,
+            'alias' => (string) $hotel->alias,
+            'description' => trim(strip_tags((string) HtmlUtils::sanitizeRichText($hotel->text !== '' ? $hotel->text : $hotel->descr))),
+            'stars' => (int) $hotel->stars,
+            'address' => (string) $hotel->address,
+            'lat' => $hotel->lat !== null ? (float) $hotel->lat : null,
+            'lng' => $hotel->lng !== null ? (float) $hotel->lng : null,
+            'email' => (string) $hotel->email,
+            'phone' => (string) $hotel->phone,
+            'checkIn' => $hotel->checkIn !== '' ? ViewHelper::time((string) $hotel->checkIn) : '3:00 PM',
+            'checkOut' => $hotel->checkOut !== '' ? ViewHelper::time((string) $hotel->checkOut) : '11:00 AM',
+            'minPrice' => (float) $hotel->minPrice,
+            'onlineCancellation' => (bool) $hotel->onlineCancellation,
+            'bookingMode' => (string) $hotel->bookingMode,
+            'rating' => $ratingSummary !== null ? [
+                'average' => (float) ($ratingSummary['average'] ?? 0),
+                'count' => (int) ($ratingSummary['count'] ?? 0),
+            ] : null,
+            'photos' => $photos,
+            'facilities' => array_values(array_map(static fn($f) => [
+                'name' => (string) $f->name,
+                'icon' => (string) ($f->icon !== '' ? $f->icon : 'check'),
+            ], $hotel->facilities ?? [])),
+        ];
+        if ($includeRooms) {
+            $data['rooms'] = array_values(array_map(fn($r) => $this->serializeRoom($r), $hotel->rooms ?? []));
+        }
+        return $data;
+    }
+
+    private function serializeRoom($room): array
+    {
+        $photos = [];
+        foreach ($room->images ?? [] as $img) {
+            $url = ViewHelper::imageUrl('room', $img, 'big');
+            if ($url !== '') {
+                $photos[] = $this->absoluteUrl($url);
+            }
+        }
+        return [
+            'id' => (int) $room->id,
+            'hotelId' => (int) $room->hotelId,
+            'hotelTitle' => (string) $room->hotelTitle,
+            'title' => (string) $room->title,
+            'subtitle' => (string) $room->subtitle,
+            'alias' => (string) $room->alias,
+            'description' => trim(strip_tags((string) HtmlUtils::sanitizeRichText($room->text !== '' ? $room->text : $room->descr))),
+            'maxAdults' => (int) $room->maxAdults,
+            'maxChildren' => (int) $room->maxChildren,
+            'maxPeople' => (int) $room->maxPeople,
+            'size' => $room->size !== null ? (int) $room->size : null,
+            'price' => (float) $room->price,
+            'photos' => $photos,
+            'facilities' => array_values(array_map(static fn($f) => [
+                'name' => (string) $f->name,
+                'icon' => (string) ($f->icon !== '' ? $f->icon : 'check'),
+            ], $room->facilities ?? [])),
+        ];
+    }
+
+    private function serializeService($service): array
+    {
+        return [
+            'id' => (int) $service->id,
+            'title' => (string) $service->title,
+            'description' => (string) ($service->description ?? ''),
+            'priceCents' => (int) ($service->price ?? 0),
+            'basis' => (string) ($service->basis ?? 'stay'),
+            'target' => (string) ($service->target ?? 'booking'),
+            'mandatory' => (bool) ($service->mandatory ?? false),
+            'maxQuantity' => (int) ($service->maxQuantity ?? 1),
+            'icon' => (string) ($service->icon ?? 'bell-concierge'),
+        ];
+    }
+
+    private function serializeActivity($hotelActivity): array
+    {
+        $act = $hotelActivity->activity;
+        $photos = [];
+        foreach ($hotelActivity->images ?? [] as $img) {
+            $url = ViewHelper::imageUrl('hotel_activity', $img, 'big');
+            if ($url !== '') {
+                $photos[] = $this->absoluteUrl($url);
+            }
+        }
+        $today = Stay::today();
+        $days = $act !== null ? $act->upcomingDays($today, 45, 10, [], date('H:i')) : [];
+        $schedule = [];
+        foreach ($days as $day) {
+            $schedule[] = [
+                'date' => $day['date'],
+                'slots' => array_values(array_map(static fn($slot) => [
+                    'time' => (string) $slot['time'],
+                    'label' => ViewHelper::time((string) $slot['time']),
+                    'left' => (int) $slot['left'],
+                ], $day['slots'])),
+            ];
+        }
+        return [
+            'id' => $act !== null ? (int) $act->id : (int) $hotelActivity->id,
+            'title' => (string) $hotelActivity->title,
+            'subtitle' => (string) $hotelActivity->subtitle,
+            'description' => trim(strip_tags((string) HtmlUtils::sanitizeRichText($hotelActivity->text !== '' ? $hotelActivity->text : $hotelActivity->descr))),
+            'meetingPoint' => (string) $hotelActivity->meetingPoint,
+            'durationMinutes' => $act !== null ? (int) $act->duration : 60,
+            'capacity' => $act !== null ? (int) $act->capacity : 10,
+            'priceAdultCents' => $act !== null ? (int) $act->fromPrice($today) : 0,
+            'priceChildCents' => $act !== null ? (int) $act->childPrice : 0,
+            'standalone' => $act !== null ? (bool) $act->standalone : true,
+            'photos' => $photos,
+            'schedule' => $schedule,
+        ];
+    }
+
+    private function serializeReview(array $rv): array
+    {
+        return [
+            'id' => (int) ($rv['id'] ?? 0),
+            'author' => trim((string) ($rv['firstname'] ?? 'Guest') . ' ' . mb_substr((string) ($rv['lastname'] ?? ''), 0, 1)),
+            'rating' => (int) ($rv['rating'] ?? 5),
+            'title' => (string) ($rv['title'] ?? ''),
+            'comment' => (string) ($rv['comment'] ?? ''),
+            'reply' => (string) ($rv['reply'] ?? ''),
+            'date' => isset($rv['add_date']) ? date('M j, Y', (int) $rv['add_date']) : '',
+        ];
+    }
+
+    private function serializeBooking(array $b, $hotel): array
+    {
+        $paid = (float) ($b['paid'] ?? 0);
+        $total = (float) ($b['total'] ?? 0);
+        $balance = max(0.0, $total - $paid);
+        $eval = GuestCancellation::evaluate(
+            $b,
+            GuestCancellation::allowedBy($hotel !== null ? $hotel->onlineCancellation : null, true),
+            Stay::today()
+        );
+        return [
+            'id' => (int) ($b['id'] ?? 0),
+            'reference' => (string) ($b['reference'] ?? ''),
+            'status' => (string) ($b['status'] ?? ''),
+            'hotelId' => (int) ($b['id_hotel'] ?? 0),
+            'hotelTitle' => $hotel !== null ? (string) $hotel->title : 'PH Hotelier',
+            'hotelAddress' => $hotel !== null ? (string) $hotel->address : '',
+            'hotelPhone' => $hotel !== null ? (string) $hotel->phone : '',
+            'arrival' => gmdate('Y-m-d', (int) ($b['arrival'] ?? 0)),
+            'departure' => gmdate('Y-m-d', (int) ($b['departure'] ?? 0)),
+            'checkInTime' => $hotel !== null && $hotel->checkIn !== '' ? ViewHelper::time((string) $hotel->checkIn) : '3:00 PM',
+            'checkOutTime' => $hotel !== null && $hotel->checkOut !== '' ? ViewHelper::time((string) $hotel->checkOut) : '11:00 AM',
+            'nights' => (int) ($b['nights'] ?? 0),
+            'total' => $total,
+            'paid' => $paid,
+            'balance' => $balance,
+            'dueNow' => (float) ($b['due_now'] ?? 0),
+            'paymentMethod' => (string) ($b['payment_method'] ?? ''),
+            'canCancel' => (bool) ($eval['allowed'] ?? false),
+            'bookedAt' => isset($b['add_date']) ? ViewHelper::instant((int) $b['add_date']) : '',
+            'guest' => [
+                'firstname' => (string) ($b['firstname'] ?? ''),
+                'lastname' => (string) ($b['lastname'] ?? ''),
+                'email' => (string) ($b['email'] ?? ''),
+                'phone' => (string) ($b['phone'] ?? ''),
+                'address' => (string) ($b['address'] ?? ''),
+                'city' => (string) ($b['city'] ?? ''),
+                'country' => (string) ($b['country'] ?? ''),
+            ],
+            'rooms' => array_values(array_map(static fn($r) => [
+                'title' => (string) ($r['room_title'] ?? ''),
+                'ratePlan' => (string) ($r['rate_plan_title'] ?? ''),
+                'refundable' => (bool) ($r['refundable'] ?? false),
+                'adults' => (int) ($r['adults'] ?? 0),
+                'childrenCount' => is_array($r['children_ages'] ?? null) ? count($r['children_ages']) : 0,
+                'amount' => (float) ($r['amount'] ?? 0),
+            ], $b['rooms'] ?? [])),
+            'services' => array_values(array_map(static fn($s) => [
+                'title' => (string) ($s['title'] ?? ''),
+                'quantity' => (int) ($s['quantity'] ?? 1),
+                'mandatory' => (bool) ($s['mandatory'] ?? false),
+                'amount' => (float) ($s['amount'] ?? 0),
+            ], $b['services'] ?? [])),
+            'activities' => array_values(array_map(static fn($a) => [
+                'title' => (string) ($a['title'] ?? ''),
+                'date' => gmdate('Y-m-d', (int) ($a['date'] ?? 0)),
+                'time' => ViewHelper::time((string) ($a['time'] ?? '')),
+                'adults' => (int) ($a['adults'] ?? 0),
+                'children' => (int) ($a['children'] ?? 0),
+                'amount' => (float) ($a['amount'] ?? 0),
+            ], $b['activities'] ?? [])),
+            'taxes' => array_values(array_map(static fn($t) => [
+                'name' => (string) ($t['name'] ?? ''),
+                'included' => (bool) ($t['included'] ?? false),
+                'amount' => (float) ($t['amount'] ?? 0),
+            ], $b['taxes'] ?? [])),
+        ];
+    }
+
+    private function serializeUser(array $user, array $customer): array
+    {
+        return [
+            'id' => (int) $user['id'],
+            'firstname' => (string) ($customer['firstname'] ?? $user['firstname'] ?? ''),
+            'lastname' => (string) ($customer['lastname'] ?? $user['lastname'] ?? ''),
+            'email' => (string) ($user['email'] ?? ''),
+            'phone' => (string) ($customer['phone'] ?? ''),
+            'company' => (string) ($customer['company'] ?? ''),
+            'address' => (string) ($customer['address'] ?? ''),
+            'postcode' => (string) ($customer['postcode'] ?? ''),
+            'city' => (string) ($customer['city'] ?? ''),
+            'country' => (string) (($customer['country'] ?? '') !== '' ? $customer['country'] : 'Philippines'),
+            'role' => (string) ($user['type'] ?? 'registered'),
+        ];
+    }
+
+    private function paymentMethods($config): array
+    {
+        $methods = [];
+        $candidates = [
+            PaymentMethod::XENDIT => ['label' => 'Xendit (Cards, GCash, Maya, QRPh)', 'online' => true],
+            PaymentMethod::ARRIVAL => ['label' => 'Pay at the hotel', 'online' => false],
+            PaymentMethod::TRANSFER => ['label' => 'Bank transfer', 'online' => false],
+        ];
+        foreach ($candidates as $code => $meta) {
+            if ($config->offers($code)) {
+                $methods[] = ['code' => $code, 'label' => $meta['label'], 'online' => $meta['online']];
+            }
+        }
+        return $methods;
+    }
+
+    private function issueToken(int $userId): string
+    {
+        $token = bin2hex(random_bytes(32));
+        (new OptionStore($this->db))->set(self::TOKEN_SCOPE, 'tok_' . hash('sha256', $token), [
+            'user_id' => $userId,
+            'expires_at' => time() + self::TOKEN_TTL,
+        ]);
+        return $token;
+    }
+
+    private function authUser(): ?array
+    {
+        $token = $this->bearerToken();
+        if ($token === '') {
+            return null;
+        }
+        $record = (new OptionStore($this->db))->get(self::TOKEN_SCOPE, 'tok_' . hash('sha256', $token), null);
+        if (!is_array($record) || (int) ($record['expires_at'] ?? 0) < time()) {
+            return null;
+        }
+        $userId = (int) ($record['user_id'] ?? 0);
+        if ($userId <= 0) {
+            return null;
+        }
+        $stmt = $this->db->prepare('SELECT id, firstname, lastname, email, login, type, checked FROM pm_user WHERE id = :id LIMIT 1');
+        $stmt->execute([':id' => $userId]);
+        $user = $stmt->fetch(\PDO::FETCH_ASSOC);
+        return ($user && (int) $user['checked'] === 1) ? $user : null;
+    }
+
+    private function bearerToken(): string
+    {
+        $header = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+        if (preg_match('/^Bearer\s+([a-f0-9]{64})$/i', trim($header), $m)) {
+            return $m[1];
+        }
+        return '';
+    }
+
+    private function absoluteUrl(string $path): string
+    {
+        if ($path === '' || preg_match('~^https?://~i', $path)) {
+            return $path;
+        }
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        if ($path[0] !== '/') {
+            $path = '/' . $path;
+        }
+        return $scheme . '://' . $host . $path;
+    }
+
+    private function friendlyError(string $key): string
+    {
+        $map = [
+            'MR_ERROR_CART_EMPTY' => 'Please select a room or activity.',
+            'MR_ERROR_PAYMENT_METHOD' => 'Selected payment method is not available.',
+            'MR_ERROR_BUSY' => 'The booking desk is busy right now. Please try again.',
+            'MR_ERROR_NO_LONGER_AVAILABLE' => 'Sorry, those rooms are no longer available for your dates.',
+            'MR_ERROR_PRICE_CHANGED' => 'The price was updated. Please review the new total and confirm.',
+            'MR_COUPON_ALREADY_USED' => 'You have already used this promo code.',
+        ];
+        return $map[$key] ?? 'Unable to complete booking. Please try again.';
+    }
+
+    private function readJson(): array
+    {
+        $raw = (string) file_get_contents('php://input');
+        $decoded = json_decode($raw, true);
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    private function preflight(): void
+    {
+        header('Access-Control-Allow-Origin: *');
+        header('Access-Control-Allow-Headers: Content-Type, Authorization, Accept');
+        header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
+            http_response_code(204);
+            exit;
+        }
+    }
+
+    private function json(array $payload, int $status = 200): void
+    {
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo (string) json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+}
