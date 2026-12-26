@@ -93,15 +93,18 @@ php -d pdo_mysql.default_socket=/Applications/XAMPP/xamppfiles/var/mysql/mysql.s
 
 > **Note:** On local dev setups using PHP's built-in server, ensure static asset paths under `public/common/` and `extensions/multiresorts/public/` are routed appropriately (Apache with `.htaccess` handles this automatically).
 
-### 5. Complete the Setup Wizard
+### 5. Run the Setup Wizard (Required)
 
-If `config/config.php` is not yet configured for your environment, open the site URL in your browser to launch the **Welcome to PH Hotelier** setup wizard:
+A fresh clone does **not** include `config/config.php` (it is ignored by `.gitignore` so local credentials are never exposed publicly). Opening the site URL in your browser launches the **Welcome to PH Hotelier** setup wizard automatically:
 
 1. Enter your **database host**, **port** (`3306`), **database name**, **username**, and **password** (password is optional for local setups like XAMPP `root`).
-2. Create your **administrator account** and site details.
-3. Finish installation and sign in at `/admin/module=login`.
+2. Enter your **site details** and create your **administrator account**.
+3. Submit to finish setup — the wizard imports `setup/db.sql`, creates your admin user, generates your local `config/config.php`, and queues the bundled `multiresorts` hotel booking extension.
+4. Sign in at **`/admin/module=login`** to finish activating the `multiresorts` extension automatically on first login.
 
-> **Tip:** If you are re-installing on a fresh machine using an existing repo checkout, make sure `config/config.php` matches your local database credentials and `PMS_CANONICAL_URL` matches your URL (e.g., `http://127.0.0.1:8080` or your production domain).
+> **Note:** After installation is complete, you can remove or restrict access to the `setup/` directory on production servers.
+
+> **Tip:** If you ever need to re-run the installer on a local checkout, back up or delete `config/config.php` and revisit the site URL.
 
 ### 6. Folder Permissions (Linux / Production)
 
