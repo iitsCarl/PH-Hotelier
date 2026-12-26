@@ -1,8 +1,8 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Demo;
+namespace DevCarl\Extensions\Multiresorts\Demo;
 
-use Pandao\Common\Utils\FileUtils;
+use DevCarl\Common\Utils\FileUtils;
 use PDO;
 
 /**

@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Common\Services;
+namespace DevCarl\Common\Services;
 
 /**
  * Translations of the examples the package ships (setup/db.sql), for a site

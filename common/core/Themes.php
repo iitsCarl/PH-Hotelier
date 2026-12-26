@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Common\Core;
+namespace DevCarl\Common\Core;
 
 /**
  * The themes a site can use: the folders of templates/ and the themes that the

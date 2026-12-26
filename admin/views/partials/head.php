@@ -1,8 +1,8 @@
 <?php
 
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Common\Services\BrandingService;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Common\Services\BrandingService;
 
 debug_backtrace() || die('Direct access not permitted');
 $branding = BrandingService::current();
@@ -255,5 +255,5 @@ foreach($assets_js as $js) { ?>
         });
     })
 </script>
-<?php Pandao\Common\Core\Extensions\Hooks::dispatch('admin.head', $adminContext); ?>
+<?php DevCarl\Common\Core\Extensions\Hooks::dispatch('admin.head', $adminContext); ?>
 <?php if(!isset($headModulePath)) echo '</head>';

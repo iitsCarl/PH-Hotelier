@@ -1,7 +1,7 @@
 <?php
 
-use Pandao\Common\Utils\DateUtils;
-use Pandao\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\DateUtils;
+use DevCarl\Common\Utils\HtmlUtils;
 
 $defaultLang = MULTILINGUAL ? (int) PMS_DEFAULT_LANG : 0;
 $moduleFields = $fields[MODULE]['fields'] ?? [];

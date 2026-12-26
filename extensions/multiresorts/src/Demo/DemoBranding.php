@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Demo;
+namespace DevCarl\Extensions\Multiresorts\Demo;
 
 /**
  * The brand of the demo ("Multi Resorts.", its light version, its favicon, its

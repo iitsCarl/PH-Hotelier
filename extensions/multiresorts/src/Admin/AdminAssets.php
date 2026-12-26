@@ -1,10 +1,10 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Admin;
+namespace DevCarl\Extensions\Multiresorts\Admin;
 
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Extensions\Multiresorts\IconCatalog;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Extensions\Multiresorts\IconCatalog;
 
 /**
  * Styles and scripts added to the administration (admin.head action): the

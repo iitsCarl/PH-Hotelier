@@ -1,7 +1,7 @@
 <?php
 
-use Pandao\Common\Services\AudienceMeasurement;
-use Pandao\Common\Utils\HtmlUtils;
+use DevCarl\Common\Services\AudienceMeasurement;
+use DevCarl\Common\Utils\HtmlUtils;
 
 //-----------------------------------
 // The audience measurement in the privacy policy, after what the site really does (Settings › Audience): the tools,
@@ -15,7 +15,7 @@ $matomo = $audience->matomo();
 if (!$google && !$matomo) {
     return;
 }
-$audienceContext = $siteContext ?? Pandao\Services\SiteContext::get();
+$audienceContext = $siteContext ?? DevCarl\Services\SiteContext::get();
 $audienceText = static function (string $name, array $defaults) use ($audienceContext): string {
     return $audienceContext->text($name, $defaults);
 };

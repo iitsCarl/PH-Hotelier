@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Account;
+namespace DevCarl\Extensions\Multiresorts\Account;
 
 /**
  * What the extension keeps for a customer account that its owner deletes

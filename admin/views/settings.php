@@ -1,9 +1,9 @@
 <?php
 
-use Pandao\Common\Services\RecaptchaVerifier;
-use Pandao\Common\Utils\DateUtils;
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Utils\StrUtils;
+use DevCarl\Common\Services\RecaptchaVerifier;
+use DevCarl\Common\Utils\DateUtils;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\StrUtils;
 
 $escape = static function ($value) {
     return HtmlUtils::escape((string) $value);
@@ -165,7 +165,7 @@ if ($pastedGoogleId !== '') {
                                         <select name="template" class="form-select">
                                             <?php
                                             // The folders of templates/ and the themes of the loaded extensions.
-                                            foreach (\Pandao\Common\Core\Themes::available(SYSBASE) as $entry => $themeTitle) {
+                                            foreach (\DevCarl\Common\Core\Themes::available(SYSBASE) as $entry => $themeTitle) {
                                                 $selected = ($config_tmp['pms_template'] == $entry) ? ' selected="selected"' : ''; ?>
                                                 <option value="<?php echo $escape($entry); ?>"<?php echo $selected; ?>><?php echo $escape($themeTitle); ?></option>
                                                 <?php

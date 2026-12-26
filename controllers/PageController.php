@@ -1,13 +1,13 @@
 <?php
 
-namespace Pandao\Controllers;
+namespace DevCarl\Controllers;
 
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Common\Services\AuthHandler;
-use Pandao\Services\SearchService;
-use Pandao\Services\SiteContext;
-use Pandao\Models\View;
-use Pandao\Models\ContentItem;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Common\Services\AuthHandler;
+use DevCarl\Services\SearchService;
+use DevCarl\Services\SiteContext;
+use DevCarl\Models\View;
+use DevCarl\Models\ContentItem;
 
 class PageController extends Controller
 {

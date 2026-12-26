@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Pricing;
+namespace DevCarl\Extensions\Multiresorts\Pricing;
 
 /**
  * Requested stay: calendar dates (Y-m-d, no time zone involved), guests and

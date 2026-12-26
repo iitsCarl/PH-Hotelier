@@ -1,13 +1,13 @@
 <?php
 
-namespace Pandao\Setup\Controllers;
+namespace DevCarl\Setup\Controllers;
 
-use Pandao\Common\Services\Csrf;
-use Pandao\Admin\Controllers\Controller;
-use Pandao\Common\Core\Extensions\BundledExtensions;
-use Pandao\Common\Core\Database;
-use Pandao\Common\Utils\DbUtils;
-use Pandao\Common\Utils\UrlUtils;
+use DevCarl\Common\Services\Csrf;
+use DevCarl\Admin\Controllers\Controller;
+use DevCarl\Common\Core\Extensions\BundledExtensions;
+use DevCarl\Common\Core\Database;
+use DevCarl\Common\Utils\DbUtils;
+use DevCarl\Common\Utils\UrlUtils;
 
 class SetupController extends Controller
 {

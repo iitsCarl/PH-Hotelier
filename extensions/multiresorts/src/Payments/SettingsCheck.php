@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Payments;
+namespace DevCarl\Extensions\Multiresorts\Payments;
 
 /**
  * Checks of the payment settings: validates the Xendit secret key when enabled.

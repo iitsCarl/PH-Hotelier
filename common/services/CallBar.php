@@ -1,8 +1,8 @@
 <?php
 
-namespace Pandao\Common\Services;
+namespace DevCarl\Common\Services;
 
-use Pandao\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\HtmlUtils;
 
 /**
  * The call bar (Settings › Contact): on a phone, two buttons fixed at the bottom of the screen, one that calls the
@@ -74,7 +74,7 @@ final class CallBar
     /**
      * front.footer listener: the bar of the settings, in the language of the page.
      *
-     * @param mixed $siteContext \Pandao\Services\SiteContext of the page.
+     * @param mixed $siteContext \DevCarl\Services\SiteContext of the page.
      */
     public static function footer($siteContext = null): void
     {
@@ -82,7 +82,7 @@ final class CallBar
         if (!$bar->isShown()) {
             return;
         }
-        $siteContext = $siteContext ?? \Pandao\Services\SiteContext::get();
+        $siteContext = $siteContext ?? \DevCarl\Services\SiteContext::get();
 
         echo $bar->html(
             $siteContext->text('CALL_BAR_CALL', ['fr' => 'Appeler', 'en' => 'Call', 'ar' => 'اتصلوا بنا']),

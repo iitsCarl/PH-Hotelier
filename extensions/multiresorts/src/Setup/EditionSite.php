@@ -1,10 +1,10 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Setup;
+namespace DevCarl\Extensions\Multiresorts\Setup;
 
-use Pandao\Common\Services\OptionStore;
-use Pandao\Extensions\Multiresorts\Edition;
-use Pandao\Extensions\Multiresorts\Settings;
+use DevCarl\Common\Services\OptionStore;
+use DevCarl\Extensions\Multiresorts\Edition;
+use DevCarl\Extensions\Multiresorts\Settings;
 use PDO;
 
 /**

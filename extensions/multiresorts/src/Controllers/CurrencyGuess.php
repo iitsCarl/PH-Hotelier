@@ -1,15 +1,15 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Controllers;
+namespace DevCarl\Extensions\Multiresorts\Controllers;
 
-use Pandao\Common\Services\Csrf;
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Extensions\Multiresorts\Currency\CountryCurrency;
-use Pandao\Extensions\Multiresorts\Currency\ExchangeRateStore;
-use Pandao\Extensions\Multiresorts\Pricing\Stay;
-use Pandao\Extensions\Multiresorts\Settings;
-use Pandao\Extensions\Multiresorts\ViewHelper;
+use DevCarl\Common\Services\Csrf;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Extensions\Multiresorts\Currency\CountryCurrency;
+use DevCarl\Extensions\Multiresorts\Currency\ExchangeRateStore;
+use DevCarl\Extensions\Multiresorts\Pricing\Stay;
+use DevCarl\Extensions\Multiresorts\Settings;
+use DevCarl\Extensions\Multiresorts\ViewHelper;
 
 /**
  * Prices in the currency of the visitor's country, on a first visit

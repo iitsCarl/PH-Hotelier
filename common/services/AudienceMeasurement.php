@@ -1,8 +1,8 @@
 <?php
 
-namespace Pandao\Common\Services;
+namespace DevCarl\Common\Services;
 
-use Pandao\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\HtmlUtils;
 
 /**
  * The audience measurement of the site (Settings › Audience): Google Analytics, Matomo or both, whose tags the core

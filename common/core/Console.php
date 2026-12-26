@@ -1,22 +1,22 @@
 <?php
 
-namespace Pandao\Common\Core;
+namespace DevCarl\Common\Core;
 
-use Pandao\Common\Core\Extensions\CronRunner;
-use Pandao\Common\Core\Extensions\ExtensionException;
-use Pandao\Common\Core\Extensions\ExtensionManager;
-use Pandao\Common\Services\DemoVisitors;
-use Pandao\Common\Services\Import\Version7Importer;
-use Pandao\Common\Services\OptionStore;
-use Pandao\Common\Utils\FileUtils;
+use DevCarl\Common\Core\Extensions\CronRunner;
+use DevCarl\Common\Core\Extensions\ExtensionException;
+use DevCarl\Common\Core\Extensions\ExtensionManager;
+use DevCarl\Common\Services\DemoVisitors;
+use DevCarl\Common\Services\Import\Version7Importer;
+use DevCarl\Common\Services\OptionStore;
+use DevCarl\Common\Utils\FileUtils;
 
 /**
- * Commands of bin/pandao, for deployments and scheduled tasks.
+ * Commands of bin/hotelier, for deployments and scheduled tasks.
  */
 final class Console
 {
     private const HELP = <<<'TXT'
-Usage: php bin/pandao <command> [arguments]
+Usage: php bin/hotelier <command> [arguments]
 
   extension:list               List the extensions and their status
   extension:enable <name>      Install or update an extension, then enable it

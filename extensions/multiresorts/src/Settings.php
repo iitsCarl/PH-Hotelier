@@ -1,16 +1,16 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts;
+namespace DevCarl\Extensions\Multiresorts;
 
-use Pandao\Common\Core\Extensions\SettingsSchema;
-use Pandao\Common\Services\OptionStore;
-use Pandao\Extensions\Multiresorts\Booking\SearchRequest;
-use Pandao\Extensions\Multiresorts\Currency\ExchangeRateStore;
-use Pandao\Extensions\Multiresorts\Maps\MapConfig;
-use Pandao\Extensions\Multiresorts\Pricing\StandardTerms;
-use Pandao\Extensions\Multiresorts\Pricing\Stay;
-use Pandao\Extensions\Multiresorts\Payments\PaymentConfig;
-use Pandao\Extensions\Multiresorts\Payments\PaymentMethod;
+use DevCarl\Common\Core\Extensions\SettingsSchema;
+use DevCarl\Common\Services\OptionStore;
+use DevCarl\Extensions\Multiresorts\Booking\SearchRequest;
+use DevCarl\Extensions\Multiresorts\Currency\ExchangeRateStore;
+use DevCarl\Extensions\Multiresorts\Maps\MapConfig;
+use DevCarl\Extensions\Multiresorts\Pricing\StandardTerms;
+use DevCarl\Extensions\Multiresorts\Pricing\Stay;
+use DevCarl\Extensions\Multiresorts\Payments\PaymentConfig;
+use DevCarl\Extensions\Multiresorts\Payments\PaymentMethod;
 
 /**
  * Settings of the extension (Extensions > Panda Multi Resorts > Settings),

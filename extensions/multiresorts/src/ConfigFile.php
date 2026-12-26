@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts;
+namespace DevCarl\Extensions\Multiresorts;
 
 use RuntimeException;
 

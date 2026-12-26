@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Calendars;
+namespace DevCarl\Extensions\Multiresorts\Calendars;
 
 /**
  * Writes the calendar of a room for the platforms: one all-day event per

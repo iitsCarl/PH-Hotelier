@@ -1,14 +1,14 @@
 <?php
 
-namespace Pandao\Admin\Models;
+namespace DevCarl\Admin\Models;
 
-use Pandao\Admin\Core\Helpers;
-use Pandao\Admin\Models\Module;
-use Pandao\Common\Core\Extensions\ExtensionManager;
-use Pandao\Common\Utils\DbUtils;
+use DevCarl\Admin\Core\Helpers;
+use DevCarl\Admin\Models\Module;
+use DevCarl\Common\Core\Extensions\ExtensionManager;
+use DevCarl\Common\Utils\DbUtils;
 use \DOMDocument;
-use Pandao\Common\Services\Ownership;
-use Pandao\Common\Services\AuthHandler;
+use DevCarl\Common\Services\Ownership;
+use DevCarl\Common\Services\AuthHandler;
 
 class AdminContext
 {
@@ -52,7 +52,7 @@ class AdminContext
      * @var array<string,array{title:string,version:string,installed:string}>
      */
     public $pendingUpdates = [];
-    /** @var \Pandao\Common\Core\Extensions\Extension[] Loaded extensions, whose admin/ directory adds modules and texts. */
+    /** @var \DevCarl\Common\Core\Extensions\Extension[] Loaded extensions, whose admin/ directory adds modules and texts. */
     private $extensions = [];
     /** @var array<string,string> Module name => directory of the module found first. */
     private $scannedModules = [];
@@ -558,7 +558,7 @@ class AdminContext
                         && isset($_SESSION['user']['id'])
                         && is_numeric($_SESSION['user']['id'])
                     ) {
-                        $userOverride = \Pandao\Common\Services\UserPermissions::get($this->pms_db, (int) $_SESSION['user']['id']);
+                        $userOverride = \DevCarl\Common\Services\UserPermissions::get($this->pms_db, (int) $_SESSION['user']['id']);
                         if (is_array($userOverride) && array_key_exists($name, $userOverride)) {
                             $rights = $userOverride[$name];
                         }

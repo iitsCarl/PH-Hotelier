@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Account;
+namespace DevCarl\Extensions\Multiresorts\Account;
 
 /**
  * Application of a hotel owner, sent from their customer area and examined

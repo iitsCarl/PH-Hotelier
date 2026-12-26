@@ -1,8 +1,8 @@
 <?php
 
-namespace Pandao\Common\Utils;
+namespace DevCarl\Common\Utils;
 
-use Pandao\Common\Core\Themes;
+use DevCarl\Common\Core\Themes;
 
 /**
  * Class UrlUtils

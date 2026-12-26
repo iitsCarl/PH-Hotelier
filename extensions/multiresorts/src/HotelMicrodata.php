@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts;
+namespace DevCarl\Extensions\Multiresorts;
 
 /**
  * What the search engines read of a hotel beyond what its page shows: the address of its page, its photos, its

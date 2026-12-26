@@ -1,7 +1,7 @@
 <?php
 
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Utils\UrlUtils;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\UrlUtils;
 
 $mapLocations = [];
 foreach ($locations as $location) {
@@ -89,7 +89,7 @@ foreach ($locations as $location) {
                             <div class="field-notice" rel="privacy_agreement"></div>
                         </div>
                         <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
-                        <?php echo \Pandao\Common\Services\ProofOfWork::field(); ?>
+                        <?php echo \DevCarl\Common\Services\ProofOfWork::field(); ?>
                         <div><div class="field-notice" rel="captcha"></div></div>
                         <div class="form-group row">
                             <span class="col-sm-12 text-center">

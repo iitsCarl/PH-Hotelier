@@ -1,13 +1,13 @@
 <?php
 
-namespace Pandao\Admin\Models;
+namespace DevCarl\Admin\Models;
 
-use Pandao\Common\Core\Extensions\Hooks;
-use Pandao\Common\Services\PdfPreview;
-use Pandao\Common\Services\ShippedTranslations;
-use Pandao\Common\Services\UploadService;
-use Pandao\Common\Utils\DbUtils;
-use Pandao\Common\Utils\FileUtils;
+use DevCarl\Common\Core\Extensions\Hooks;
+use DevCarl\Common\Services\PdfPreview;
+use DevCarl\Common\Services\ShippedTranslations;
+use DevCarl\Common\Services\UploadService;
+use DevCarl\Common\Utils\DbUtils;
+use DevCarl\Common\Utils\FileUtils;
 use PDO;
 
 class ModuleModel

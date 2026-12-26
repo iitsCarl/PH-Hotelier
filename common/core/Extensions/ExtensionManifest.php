@@ -1,15 +1,15 @@
 <?php
 
-namespace Pandao\Common\Core\Extensions;
+namespace DevCarl\Common\Core\Extensions;
 
-use Pandao\Common\Core\Version;
+use DevCarl\Common\Core\Version;
 
 /**
  * Validated description of an extension, read from extensions/{name}/extension.json.
  *
  * The directory name is the extension identifier. Its classes live under
- * extensions/{name}/src/ in the namespace Pandao\Extensions\{StudlyName}\ and
- * its entry point is the class Pandao\Extensions\{StudlyName}\Extension.
+ * extensions/{name}/src/ in the namespace DevCarl\Extensions\{StudlyName}\ and
+ * its entry point is the class DevCarl\Extensions\{StudlyName}\Extension.
  */
 final class ExtensionManifest
 {
@@ -164,7 +164,7 @@ final class ExtensionManifest
     }
 
     /**
-     * Namespace prefix relative to "Pandao\", as expected by the autoloader.
+     * Namespace prefix relative to "DevCarl\", as expected by the autoloader.
      */
     public function namespacePrefix(): string
     {
@@ -173,7 +173,7 @@ final class ExtensionManifest
 
     public function className(): string
     {
-        return 'Pandao\\' . $this->namespacePrefix() . 'Extension';
+        return 'DevCarl\\' . $this->namespacePrefix() . 'Extension';
     }
 
     public function sourcePath(): string

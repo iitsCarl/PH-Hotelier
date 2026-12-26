@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Common\Core;
+namespace DevCarl\Common\Core;
 
 /**
  * Version of DevCarl CMS, following semantic versioning: a new major version

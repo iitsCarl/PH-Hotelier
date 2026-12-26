@@ -1,7 +1,7 @@
 <?php
 
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Utils\UrlUtils;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\UrlUtils;
 
 debug_backtrace() || die('Direct access not permitted'); ?>
 
@@ -79,7 +79,7 @@ debug_backtrace() || die('Direct access not permitted'); ?>
 <?php
 // Texts of the cookie banner: those of the Texts module (COOKIES_*), else
 // French or English after the language of the page.
-$cookieContext = $siteContext ?? Pandao\Services\SiteContext::get();
+$cookieContext = $siteContext ?? DevCarl\Services\SiteContext::get();
 $cookieText = static function (string $name, string $fr, string $en) use ($cookieContext): string {
     return HtmlUtils::escape($cookieContext->text($name, ['fr' => $fr, 'en' => $en]));
 };
@@ -180,7 +180,7 @@ foreach ([
 <script src="<?php echo HtmlUtils::url(UrlUtils::withTemplateAssetVersion(DOCBASE . $script)); ?>"></script>
 <?php } ?>
 
-<?php foreach (Pandao\Core\Services\AssetsManager::getJs() as $js) echo '<script src="' . HtmlUtils::url(UrlUtils::withTemplateAssetVersion($js)) . '"></script>' . "\n"; ?>
+<?php foreach (DevCarl\Core\Services\AssetsManager::getJs() as $js) echo '<script src="' . HtmlUtils::url(UrlUtils::withTemplateAssetVersion($js)) . '"></script>' . "\n"; ?>
 
 <script src="<?php echo HtmlUtils::url(UrlUtils::withTemplateAssetVersion(DOCBASE . 'common/js/utils.min.js')); ?>"></script>
 <script src="<?php echo HtmlUtils::url(UrlUtils::withTemplateAssetVersion(DOCBASE . 'assets/js/main.min.js')); ?>"></script>
@@ -215,7 +215,7 @@ foreach ([
         });
     });
 </script>
-<?php Pandao\Common\Core\Extensions\Hooks::dispatch('front.footer', $siteContext ?? Pandao\Services\SiteContext::get()); ?>
+<?php DevCarl\Common\Core\Extensions\Hooks::dispatch('front.footer', $siteContext ?? DevCarl\Services\SiteContext::get()); ?>
 </body>
 
 </html>

@@ -1,6 +1,6 @@
 <?php
 
-use Pandao\Extensions\Multiresorts\Setup\Translations;
+use DevCarl\Extensions\Multiresorts\Setup\Translations;
 
 /**
  * How many adults and children one booking takes online: a setting of the site

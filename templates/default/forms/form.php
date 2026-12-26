@@ -1,7 +1,7 @@
 <?php
 
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Services\SiteContext;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Services\SiteContext;
 
 defined('SYSBASE') || die('Direct access not permitted');
 

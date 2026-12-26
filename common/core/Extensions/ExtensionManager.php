@@ -1,13 +1,13 @@
 <?php
 
-namespace Pandao\Common\Core\Extensions;
+namespace DevCarl\Common\Core\Extensions;
 
 use PDO;
-use Pandao\Autoloader;
-use Pandao\Common\Core\Themes;
-use Pandao\Common\Services\CallBar;
-use Pandao\Common\Services\CustomFields;
-use Pandao\Common\Utils\UrlUtils;
+use DevCarl\Autoloader;
+use DevCarl\Common\Core\Themes;
+use DevCarl\Common\Services\CallBar;
+use DevCarl\Common\Services\CustomFields;
+use DevCarl\Common\Utils\UrlUtils;
 
 /**
  * Discovers the extensions installed under extensions/, keeps their state in

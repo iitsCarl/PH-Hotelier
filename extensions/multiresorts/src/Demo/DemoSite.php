@@ -1,8 +1,8 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Demo;
+namespace DevCarl\Extensions\Multiresorts\Demo;
 
-use Pandao\Extensions\Multiresorts\ConfigFile;
+use DevCarl\Extensions\Multiresorts\ConfigFile;
 use PDO;
 use RuntimeException;
 

@@ -1,7 +1,7 @@
 <?php
 
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Services\AccountFormValidator;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Services\AccountFormValidator;
 
 if(!empty($myPage->text)){ ?>
     <div class="clearfix mb20"><?php echo $myPage->text; ?></div>
@@ -188,7 +188,7 @@ if(!empty($myPage->text)){ ?>
             </div>
 
             <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
-            <?php echo \Pandao\Common\Services\ProofOfWork::field(); ?>
+            <?php echo \DevCarl\Common\Services\ProofOfWork::field(); ?>
             <?php if(!empty($field_notice['captcha'])){ ?>
                 <div class="field-notice text-danger mb-3"><?php echo HtmlUtils::escape($field_notice['captcha']); ?></div>
             <?php } ?>

@@ -1,11 +1,11 @@
 <?php
 
-namespace Pandao\Controllers;
+namespace DevCarl\Controllers;
 
-use Pandao\Common\Core\Extensions\Hooks;
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Services\SearchService;
-use Pandao\Services\SiteContext;
+use DevCarl\Common\Core\Extensions\Hooks;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Services\SearchService;
+use DevCarl\Services\SiteContext;
 
 /**
  * The search page (model "search"): the query of its form or of the search of

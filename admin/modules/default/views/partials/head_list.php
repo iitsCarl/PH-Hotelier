@@ -10,7 +10,7 @@ $listDeleteMessage = $listTrashEnabled
     );
 $moduleListingJs = PMS_ADMIN_FOLDER . '/assets/js/module-listing.js';
 ?>
-<script defer src="<?php echo \Pandao\Common\Utils\HtmlUtils::url(DOCBASE . $moduleListingJs . '?v=' . (int) @filemtime(SYSBASE . $moduleListingJs)); ?>"></script>
+<script defer src="<?php echo \DevCarl\Common\Utils\HtmlUtils::url(DOCBASE . $moduleListingJs . '?v=' . (int) @filemtime(SYSBASE . $moduleListingJs)); ?>"></script>
 <script>
     window.PandaoAdminList = Object.freeze({
         module: <?php echo json_encode(MODULE, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>,

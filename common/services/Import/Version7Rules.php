@@ -1,11 +1,11 @@
 <?php
 
-namespace Pandao\Common\Services\Import;
+namespace DevCarl\Common\Services\Import;
 
-use Pandao\Admin\Services\SettingsValidator;
-use Pandao\Common\Services\CustomFields;
-use Pandao\Common\Utils\AuthUtils;
-use Pandao\Common\Utils\HtmlUtils;
+use DevCarl\Admin\Services\SettingsValidator;
+use DevCarl\Common\Services\CustomFields;
+use DevCarl\Common\Utils\AuthUtils;
+use DevCarl\Common\Utils\HtmlUtils;
 
 /**
  * Conversions of the import of a DevCarl CMS 7 site, without database: what

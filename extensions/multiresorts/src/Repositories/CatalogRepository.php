@@ -1,20 +1,20 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Repositories;
+namespace DevCarl\Extensions\Multiresorts\Repositories;
 
 use PDO;
-use Pandao\Common\Utils\DbUtils;
-use Pandao\Extensions\Multiresorts\Edition;
-use Pandao\Extensions\Multiresorts\Booking\GuestCancellation;
-use Pandao\Extensions\Multiresorts\Booking\GuestLimits;
-use Pandao\Extensions\Multiresorts\Reviews\ReviewRules;
-use Pandao\Extensions\Multiresorts\Booking\RequestPolicy;
-use Pandao\Extensions\Multiresorts\Models\Destination;
-use Pandao\Extensions\Multiresorts\Models\Facility;
-use Pandao\Extensions\Multiresorts\Models\Hotel;
-use Pandao\Extensions\Multiresorts\Models\Room;
-use Pandao\Extensions\Multiresorts\Settings;
-use Pandao\Services\SiteContext;
+use DevCarl\Common\Utils\DbUtils;
+use DevCarl\Extensions\Multiresorts\Edition;
+use DevCarl\Extensions\Multiresorts\Booking\GuestCancellation;
+use DevCarl\Extensions\Multiresorts\Booking\GuestLimits;
+use DevCarl\Extensions\Multiresorts\Reviews\ReviewRules;
+use DevCarl\Extensions\Multiresorts\Booking\RequestPolicy;
+use DevCarl\Extensions\Multiresorts\Models\Destination;
+use DevCarl\Extensions\Multiresorts\Models\Facility;
+use DevCarl\Extensions\Multiresorts\Models\Hotel;
+use DevCarl\Extensions\Multiresorts\Models\Room;
+use DevCarl\Extensions\Multiresorts\Settings;
+use DevCarl\Services\SiteContext;
 
 /**
  * Published destinations, hotels and rooms in the current language.

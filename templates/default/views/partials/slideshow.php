@@ -1,7 +1,7 @@
 <?php
 
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Core\Services\AssetsManager;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Core\Services\AssetsManager;
 
 debug_backtrace() || die ("Direct access not permitted");
 
@@ -34,7 +34,7 @@ if ($firstSlide && !empty($firstSlide['path']) && !$youtubeIdFromUrl($firstSlide
 if (!empty($slides)) { ?>
 	
     <section class="hero-wrapper hero-1 band">
-        <?php $slideshowTexts = Pandao\Services\SiteContext::get()->texts; ?>
+        <?php $slideshowTexts = DevCarl\Services\SiteContext::get()->texts; ?>
         <div class="hero-slider-active owl-carousel" data-prev="<?php echo HtmlUtils::escape($slideshowTexts['PREV'] ?? 'Prev'); ?>" data-next="<?php echo HtmlUtils::escape($slideshowTexts['NEXT'] ?? 'Next'); ?>">
 
             <?php
@@ -59,7 +59,7 @@ if (!empty($slides)) { ?>
                                 frameborder="0" 
                                 allow="autoplay; fullscreen; picture-in-picture" 
                                 allowfullscreen 
-                                title="<?php echo HtmlUtils::escape(Pandao\Services\SiteContext::get()->text('BACKGROUND_VIDEO', ['fr' => 'Vidéo d\'arrière-plan', 'en' => 'Background video', 'ar' => 'فيديو الخلفية'])); ?>">
+                                title="<?php echo HtmlUtils::escape(DevCarl\Services\SiteContext::get()->text('BACKGROUND_VIDEO', ['fr' => 'Vidéo d\'arrière-plan', 'en' => 'Background video', 'ar' => 'فيديو الخلفية'])); ?>">
                             </iframe>
                         </div>
 

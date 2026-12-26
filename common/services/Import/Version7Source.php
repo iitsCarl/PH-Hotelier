@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Common\Services\Import;
+namespace DevCarl\Common\Services\Import;
 
 use PDO;
 use RuntimeException;

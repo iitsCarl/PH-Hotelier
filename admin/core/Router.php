@@ -1,16 +1,16 @@
 <?php
 
-namespace Pandao\Admin\Core;
+namespace DevCarl\Admin\Core;
 
-use Pandao\Admin\Core\Helpers;
-use Pandao\Admin\Models\AdminContext;
-use Pandao\Common\Services\AuthHandler;
-use Pandao\Common\Services\Csrf;
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Admin\Controllers\ListController;
-use Pandao\Admin\Controllers\FormController;
-use Pandao\Admin\Controllers\CustomFieldsController;
-use Pandao\Common\Core\Extensions\ExtensionManager;
+use DevCarl\Admin\Core\Helpers;
+use DevCarl\Admin\Models\AdminContext;
+use DevCarl\Common\Services\AuthHandler;
+use DevCarl\Common\Services\Csrf;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Admin\Controllers\ListController;
+use DevCarl\Admin\Controllers\FormController;
+use DevCarl\Admin\Controllers\CustomFieldsController;
+use DevCarl\Common\Core\Extensions\ExtensionManager;
 
 class Router
 {
@@ -53,8 +53,8 @@ class Router
 
     private $modulePath = __DIR__ . '/../../'. PMS_ADMIN_FOLDER .'/modules/';
     private $controllerPath = __DIR__ . '/../../'. PMS_ADMIN_FOLDER .'/controllers/';
-    private $controllerPrefix = "\\Pandao\\Admin\\Controllers\\";
-    private $modulePrefix = "\\Pandao\\Admin\\Modules\\";
+    private $controllerPrefix = "\\DevCarl\\Admin\\Controllers\\";
+    private $modulePrefix = "\\DevCarl\\Admin\\Modules\\";
     private $jsonBody;
     private $extensionViews = [];
     private $extensionXhr = [];
@@ -222,7 +222,7 @@ class Router
 
         if($moduleName == 'Setup'){
             $this->controllerPath = __DIR__ . '/../../setup/controllers/';
-            $this->controllerPrefix = "\\Pandao\\Setup\\Controllers\\";
+            $this->controllerPrefix = "\\DevCarl\\Setup\\Controllers\\";
         }
 
         if ($this->isSystemPage($moduleName)) {

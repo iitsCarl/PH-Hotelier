@@ -1,8 +1,8 @@
 <?php
 
-namespace Pandao\Common\Services;
+namespace DevCarl\Common\Services;
 
-use Pandao\Common\Utils\UrlUtils;
+use DevCarl\Common\Utils\UrlUtils;
 
 class RecaptchaVerifier
 {

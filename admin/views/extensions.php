@@ -1,8 +1,8 @@
 <?php
 
-use Pandao\Common\Core\Extensions\ExtensionManager;
-use Pandao\Common\Core\Version;
-use Pandao\Common\Utils\HtmlUtils;
+use DevCarl\Common\Core\Extensions\ExtensionManager;
+use DevCarl\Common\Core\Version;
+use DevCarl\Common\Utils\HtmlUtils;
 
 debug_backtrace() || die('Direct access not permitted');
 

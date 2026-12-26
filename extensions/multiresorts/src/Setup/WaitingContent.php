@@ -1,11 +1,11 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Setup;
+namespace DevCarl\Extensions\Multiresorts\Setup;
 
-use Pandao\Common\Services\OptionStore;
-use Pandao\Common\Utils\DbUtils;
-use Pandao\Extensions\Multiresorts\Demo\NewSite;
-use Pandao\Extensions\Multiresorts\Settings;
+use DevCarl\Common\Services\OptionStore;
+use DevCarl\Common\Utils\DbUtils;
+use DevCarl\Extensions\Multiresorts\Demo\NewSite;
+use DevCarl\Extensions\Multiresorts\Settings;
 use PDO;
 
 /**

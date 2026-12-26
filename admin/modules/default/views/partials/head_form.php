@@ -1,7 +1,7 @@
 <?php
-use Pandao\Common\Services\BrandingService;
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Utils\UrlUtils;
+use DevCarl\Common\Services\BrandingService;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\UrlUtils;
 ?>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/corejs-typeahead/1.3.4/typeahead.bundle.min.js" integrity="sha384-peWBzIR34qrcVdzkYr85fMlweNX6Csifb2a+6SMQqOG25NfQUyPJt4z2SPnZSKZ+" crossorigin="anonymous"></script>
@@ -370,7 +370,7 @@ if(EDITOR_TYPE == 'builder') {
     // The page is edited with the stylesheets of the site, as in its preview: those the theme names in its theme.json
     // (a theme with other stylesheets, which may come from an extension), else those of the default theme.
     $pageflowCanvasStyles = [];
-    $themeManifest = \Pandao\Common\Core\Themes::manifest((string) PMS_TEMPLATE, SYSBASE);
+    $themeManifest = \DevCarl\Common\Core\Themes::manifest((string) PMS_TEMPLATE, SYSBASE);
     $themeEditorStyles = $themeManifest['editor_styles'] ?? [];
     foreach ($themeEditorStyles ?: [
         'assets/css/' . (PMS_RTL_DIR ? 'bootstrap.rtl.min.css' : 'bootstrap.min.css'),

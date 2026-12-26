@@ -1,10 +1,10 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Admin;
+namespace DevCarl\Extensions\Multiresorts\Admin;
 
-use Pandao\Extensions\Multiresorts\Currency\ExchangeRateStore;
-use Pandao\Extensions\Multiresorts\Currency\ExchangeRates;
-use Pandao\Extensions\Multiresorts\Pricing\Stay;
+use DevCarl\Extensions\Multiresorts\Currency\ExchangeRateStore;
+use DevCarl\Extensions\Multiresorts\Currency\ExchangeRates;
+use DevCarl\Extensions\Multiresorts\Pricing\Stay;
 
 /**
  * Section "Exchange rates" of the diagnostic screen of DevCarl CMS (filter

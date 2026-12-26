@@ -1,13 +1,13 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Payments;
+namespace DevCarl\Extensions\Multiresorts\Payments;
 
-use Pandao\Extensions\Multiresorts\Booking\BookingMailer;
-use Pandao\Extensions\Multiresorts\Booking\BookingStatus;
-use Pandao\Extensions\Multiresorts\Currency\ExchangeRates;
-use Pandao\Extensions\Multiresorts\Repositories\BookingRepository;
-use Pandao\Extensions\Multiresorts\Repositories\PaymentRepository;
-use Pandao\Extensions\Multiresorts\Settings;
+use DevCarl\Extensions\Multiresorts\Booking\BookingMailer;
+use DevCarl\Extensions\Multiresorts\Booking\BookingStatus;
+use DevCarl\Extensions\Multiresorts\Currency\ExchangeRates;
+use DevCarl\Extensions\Multiresorts\Repositories\BookingRepository;
+use DevCarl\Extensions\Multiresorts\Repositories\PaymentRepository;
+use DevCarl\Extensions\Multiresorts\Settings;
 
 /**
  * Payments of the bookings: the payment pages of Stripe, PayPal and PayHere,

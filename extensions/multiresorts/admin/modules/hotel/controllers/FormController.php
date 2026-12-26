@@ -1,10 +1,10 @@
 <?php
 
-namespace Pandao\Admin\Modules\Hotel\Controllers;
+namespace DevCarl\Admin\Modules\Hotel\Controllers;
 
-use Pandao\Extensions\Multiresorts\Admin\PropertyForm;
-use Pandao\Extensions\Multiresorts\Admin\SingleProperty;
-use Pandao\Extensions\Multiresorts\Edition;
+use DevCarl\Extensions\Multiresorts\Admin\PropertyForm;
+use DevCarl\Extensions\Multiresorts\Admin\SingleProperty;
+use DevCarl\Extensions\Multiresorts\Edition;
 
 /**
  * The form of a property. Panda Resort sells one: a second one is refused, its form opens the existing property and

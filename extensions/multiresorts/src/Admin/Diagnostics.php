@@ -1,12 +1,12 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Admin;
+namespace DevCarl\Extensions\Multiresorts\Admin;
 
-use Pandao\Extensions\Multiresorts\Admin\Rates\RatesAccess;
-use Pandao\Extensions\Multiresorts\Calendars\CalendarPlatform;
-use Pandao\Extensions\Multiresorts\Pricing\Stay;
-use Pandao\Extensions\Multiresorts\Repositories\CalendarRepository;
-use Pandao\Extensions\Multiresorts\Settings;
+use DevCarl\Extensions\Multiresorts\Admin\Rates\RatesAccess;
+use DevCarl\Extensions\Multiresorts\Calendars\CalendarPlatform;
+use DevCarl\Extensions\Multiresorts\Pricing\Stay;
+use DevCarl\Extensions\Multiresorts\Repositories\CalendarRepository;
+use DevCarl\Extensions\Multiresorts\Settings;
 use PDO;
 
 /**

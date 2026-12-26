@@ -1,9 +1,9 @@
 <?php
 
-namespace Pandao\Common\Services;
+namespace DevCarl\Common\Services;
 
-use Pandao\Common\Core\Themes;
-use Pandao\Common\Utils\FileUtils;
+use DevCarl\Common\Core\Themes;
+use DevCarl\Common\Utils\FileUtils;
 
 final class BrandingService
 {

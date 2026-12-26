@@ -1,12 +1,12 @@
 <?php
 
-namespace Pandao\Common\Services\Import;
+namespace DevCarl\Common\Services\Import;
 
-use Pandao\Admin\Models\SettingsModel;
-use Pandao\Common\Services\CustomFields;
-use Pandao\Common\Services\OptionStore;
-use Pandao\Common\Utils\FileUtils;
-use Pandao\Common\Utils\UrlUtils;
+use DevCarl\Admin\Models\SettingsModel;
+use DevCarl\Common\Services\CustomFields;
+use DevCarl\Common\Services\OptionStore;
+use DevCarl\Common\Utils\FileUtils;
+use DevCarl\Common\Utils\UrlUtils;
 use PDO;
 use RuntimeException;
 use Throwable;

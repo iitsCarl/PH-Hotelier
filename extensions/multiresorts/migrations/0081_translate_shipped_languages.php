@@ -1,6 +1,6 @@
 <?php
 
-use Pandao\Extensions\Multiresorts\Setup\Translations;
+use DevCarl\Extensions\Multiresorts\Setup\Translations;
 
 /**
  * The languages the earlier migrations and the demo content wrote in English, in their own words when

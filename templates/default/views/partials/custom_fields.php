@@ -1,8 +1,8 @@
 <?php
 
-use Pandao\Common\Services\CustomFieldValues;
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Models\Content;
+use DevCarl\Common\Services\CustomFieldValues;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Models\Content;
 
 /*
  * The custom fields of $customFieldsItem (the article or the page) marked "Shown on the page" (Articles › Custom

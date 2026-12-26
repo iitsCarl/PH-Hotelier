@@ -1,6 +1,6 @@
 <?php
 
-use Pandao\Extensions\Multiresorts\Setup\Translations;
+use DevCarl\Extensions\Multiresorts\Setup\Translations;
 
 /**
  * The straight apostrophe in the texts that Multi Resorts installed with the typographic one: the texts, e-mails and

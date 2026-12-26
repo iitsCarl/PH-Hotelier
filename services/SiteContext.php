@@ -1,14 +1,14 @@
 <?php
 
-namespace Pandao\Services;
+namespace DevCarl\Services;
 
-use Pandao\Services\PageService;
-use Pandao\Services\ArticleService;
-use Pandao\Services\MenuService;
-use Pandao\Services\WidgetService;
-use Pandao\Common\Models\LangManager;
-use Pandao\Common\Utils\DbUtils;
-use Pandao\Common\Utils\StrUtils;
+use DevCarl\Services\PageService;
+use DevCarl\Services\ArticleService;
+use DevCarl\Services\MenuService;
+use DevCarl\Services\WidgetService;
+use DevCarl\Common\Models\LangManager;
+use DevCarl\Common\Utils\DbUtils;
+use DevCarl\Common\Utils\StrUtils;
 
 class SiteContext
 {
@@ -25,7 +25,7 @@ class SiteContext
 
     public $currentPage;
     public $currentArticle;
-    /** @var \Pandao\Models\ContentItem|null Extension item displayed under the current page. */
+    /** @var \DevCarl\Models\ContentItem|null Extension item displayed under the current page. */
     public $currentItem;
     public $view;
     public $mainMenu;
@@ -243,7 +243,7 @@ class SiteContext
             $url = $this->pagePath('privacy');
         }
 
-        return \Pandao\Common\Utils\HtmlUtils::linkPrivacyPolicy($html, $url, $this->text('PRIVACY_POLICY_LINK', [
+        return \DevCarl\Common\Utils\HtmlUtils::linkPrivacyPolicy($html, $url, $this->text('PRIVACY_POLICY_LINK', [
             'fr' => 'politique de confidentialité',
             'en' => 'privacy policy',
             'ar' => 'سياسة الخصوصية'

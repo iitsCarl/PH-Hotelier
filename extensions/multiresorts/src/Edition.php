@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts;
+namespace DevCarl\Extensions\Multiresorts;
 
 /**
  * The edition of the extension, given by its manifest: Panda Multi Resorts, for several properties, or Panda

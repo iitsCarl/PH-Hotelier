@@ -1,8 +1,8 @@
 <?php
 
-namespace Pandao\Admin\Modules\Coupon\Controllers;
+namespace DevCarl\Admin\Modules\Coupon\Controllers;
 
-use Pandao\Extensions\Multiresorts\Admin\PropertyForm;
+use DevCarl\Extensions\Multiresorts\Admin\PropertyForm;
 
 /**
  * The form of DevCarl CMS; in Panda Resort, the item belongs to the property, which the form does not ask for.

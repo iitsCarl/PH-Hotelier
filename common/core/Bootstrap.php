@@ -1,18 +1,18 @@
 <?php
 
-namespace Pandao\Common\Core;
+namespace DevCarl\Common\Core;
 
-use Pandao\Common\Utils\AuthUtils;
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Common\Utils\DbUtils;
-use Pandao\Common\Models\LangManager;
-use Pandao\Common\Services\AuthHandler;
-use Pandao\Common\Services\Ownership;
-use Pandao\Common\Services\RateLimiter;
-use Pandao\Common\Services\UnavailablePage;
-use Pandao\Common\Core\Extensions\CronFallback;
-use Pandao\Common\Core\Extensions\ExtensionManager;
-use Pandao\Services\WidgetCatalog;
+use DevCarl\Common\Utils\AuthUtils;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Common\Utils\DbUtils;
+use DevCarl\Common\Models\LangManager;
+use DevCarl\Common\Services\AuthHandler;
+use DevCarl\Common\Services\Ownership;
+use DevCarl\Common\Services\RateLimiter;
+use DevCarl\Common\Services\UnavailablePage;
+use DevCarl\Common\Core\Extensions\CronFallback;
+use DevCarl\Common\Core\Extensions\ExtensionManager;
+use DevCarl\Services\WidgetCatalog;
 
 class Bootstrap
 {

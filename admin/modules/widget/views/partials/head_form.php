@@ -1,7 +1,7 @@
 <?php
 
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Services\WidgetCatalog;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Services\WidgetCatalog;
 
 debug_backtrace() || die('Direct access not permitted');
 

@@ -1,7 +1,7 @@
 <?php
 
-use Pandao\Extensions\Multiresorts\Demo\DemoMedia;
-use Pandao\Extensions\Multiresorts\Demo\DemoSite;
+use DevCarl\Extensions\Multiresorts\Demo\DemoMedia;
+use DevCarl\Extensions\Multiresorts\Demo\DemoSite;
 
 /**
  * The demo content again, now with the text of the home page ("Create and

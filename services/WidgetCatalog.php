@@ -1,8 +1,8 @@
 <?php
 
-namespace Pandao\Services;
+namespace DevCarl\Services;
 
-use Pandao\Common\Core\Themes;
+use DevCarl\Common\Core\Themes;
 
 /**
  * Discovers widget templates and their optional theme metadata.

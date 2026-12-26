@@ -1,8 +1,8 @@
 <?php
 
-namespace Pandao\Common\Core\Extensions;
+namespace DevCarl\Common\Core\Extensions;
 
-use Pandao\Common\Services\OptionStore;
+use DevCarl\Common\Services\OptionStore;
 use PDO;
 
 /**

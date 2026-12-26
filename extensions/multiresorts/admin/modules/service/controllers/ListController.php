@@ -1,8 +1,8 @@
 <?php
 
-namespace Pandao\Admin\Modules\Service\Controllers;
+namespace DevCarl\Admin\Modules\Service\Controllers;
 
-use Pandao\Extensions\Multiresorts\Admin\PropertyList;
+use DevCarl\Extensions\Multiresorts\Admin\PropertyList;
 
 /**
  * The list of DevCarl CMS; in Panda Resort, without the filter and the column of the property.

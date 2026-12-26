@@ -1,10 +1,10 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Admin;
+namespace DevCarl\Extensions\Multiresorts\Admin;
 
-use Pandao\Admin\Controllers\FormController;
-use Pandao\Admin\Models\AdminContext;
-use Pandao\Extensions\Multiresorts\Edition;
+use DevCarl\Admin\Controllers\FormController;
+use DevCarl\Admin\Models\AdminContext;
+use DevCarl\Extensions\Multiresorts\Edition;
 
 /**
  * The form of a module whose items belong to a property (room, offer, service, tax…). In Multi Resorts, the form

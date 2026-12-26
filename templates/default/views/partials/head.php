@@ -1,12 +1,12 @@
 <?php
 
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Services\BrandingService;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Services\BrandingService;
 
 debug_backtrace() || die ('Direct access not permitted');
 $branding = BrandingService::current();
-$siteContext = $siteContext ?? Pandao\Services\SiteContext::get();
+$siteContext = $siteContext ?? DevCarl\Services\SiteContext::get();
 
 $siteRoot = '/' . trim((string) DOCBASE, '/');
 $siteRoot = $siteRoot === '/' ? '/' : $siteRoot . '/';
@@ -52,7 +52,7 @@ if ($currentUrl !== '' && $canonicalQueryString === '') {
     }
 }
 
-$structuredData = new Pandao\Services\StructuredDataService();
+$structuredData = new DevCarl\Services\StructuredDataService();
 $structuredDataJson = $structuredData->toJson($structuredData->forPage(
     $siteContext,
     $myPage,
@@ -161,7 +161,7 @@ $structuredDataJson = $structuredData->toJson($structuredData->forPage(
         <link rel="preload" href="<?php echo HtmlUtils::url(DOCBASE . 'assets/fonts/' . $fontFile . '.woff2'); ?>" as="font" type="font/woff2" crossorigin>
         <?php
     }
-    foreach (Pandao\Core\Services\AssetsManager::getImagePreloads() as $imagePreload) { ?>
+    foreach (DevCarl\Core\Services\AssetsManager::getImagePreloads() as $imagePreload) { ?>
         <link rel="preload" href="<?php echo HtmlUtils::url($imagePreload['url']); ?>" as="image" fetchpriority="high"<?php if ($imagePreload['media'] !== '') echo ' media="' . HtmlUtils::escape($imagePreload['media']) . '"'; ?>>
         <?php
     }
@@ -175,7 +175,7 @@ $structuredDataJson = $structuredData->toJson($structuredData->forPage(
     };
 
     //CSS required by the current model
-    foreach (Pandao\Core\Services\AssetsManager::getCss() as $css) {
+    foreach (DevCarl\Core\Services\AssetsManager::getCss() as $css) {
         $asyncStylesheet($css);
     } ?>
 
@@ -199,6 +199,6 @@ $structuredDataJson = $structuredData->toJson($structuredData->forPage(
     <?php
     // The audience measurement of Settings › Audience (Google Analytics, Matomo, other codes): with the cookie banner,
     // it waits until the visitor accepts the statistics cookies, except Matomo declared exempt from consent.
-    echo Pandao\Common\Services\AudienceMeasurement::current()->head(); ?>
-<?php Pandao\Common\Core\Extensions\Hooks::dispatch('front.head', $siteContext); ?>
+    echo DevCarl\Common\Services\AudienceMeasurement::current()->head(); ?>
+<?php DevCarl\Common\Core\Extensions\Hooks::dispatch('front.head', $siteContext); ?>
 </head>

@@ -1,10 +1,10 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Admin;
+namespace DevCarl\Extensions\Multiresorts\Admin;
 
-use Pandao\Admin\Controllers\ListController;
-use Pandao\Admin\Models\AdminContext;
-use Pandao\Extensions\Multiresorts\Edition;
+use DevCarl\Admin\Controllers\ListController;
+use DevCarl\Admin\Models\AdminContext;
+use DevCarl\Extensions\Multiresorts\Edition;
 
 /**
  * The list of a module whose items belong to a property. In Multi Resorts, the list of DevCarl CMS as it is. In

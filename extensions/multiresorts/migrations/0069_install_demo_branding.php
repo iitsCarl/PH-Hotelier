@@ -1,6 +1,6 @@
 <?php
 
-use Pandao\Extensions\Multiresorts\Demo\DemoBranding;
+use DevCarl\Extensions\Multiresorts\Demo\DemoBranding;
 
 /**
  * The brand of the demo ("Multi Resorts.", demo/branding) in place of the

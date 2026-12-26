@@ -1,6 +1,6 @@
 <?php
 
-use Pandao\Extensions\Multiresorts\Setup\Translations;
+use DevCarl\Extensions\Multiresorts\Setup\Translations;
 
 /**
  * Payments by PayHere (Sri Lanka). A guest may be charged in rupees while the

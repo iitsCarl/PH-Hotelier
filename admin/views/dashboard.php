@@ -1,7 +1,7 @@
 <?php
 
-use Pandao\Common\Utils\DateUtils;
-use Pandao\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\DateUtils;
+use DevCarl\Common\Utils\HtmlUtils;
 
 debug_backtrace() || die('Direct access not permitted');
 
@@ -348,7 +348,7 @@ $moduleThemes = [
                 </h2>
                 <?php
                 // The statistics of the tool the site measures with: Matomo when it is the only one.
-                $audience = Pandao\Common\Services\AudienceMeasurement::current();
+                $audience = DevCarl\Common\Services\AudienceMeasurement::current();
                 $statisticsMatomo = $audience->matomo() && $audience->google() === '';
                 ?>
                 <div class="row g-3">
@@ -407,7 +407,7 @@ $moduleThemes = [
                     </div>
                 </section>
             <?php endif; ?>
-            <?php Pandao\Common\Core\Extensions\Hooks::dispatch('admin.dashboard', $adminContext); ?>
+            <?php DevCarl\Common\Core\Extensions\Hooks::dispatch('admin.dashboard', $adminContext); ?>
         </main>
     </div>
 </div>

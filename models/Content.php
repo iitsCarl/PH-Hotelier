@@ -1,11 +1,11 @@
 <?php
 
-namespace Pandao\Models;
+namespace DevCarl\Models;
 
-use Pandao\Common\Services\CustomFieldValues;
-use Pandao\Common\Utils\FileUtils;
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Services\CommentService;
+use DevCarl\Common\Services\CustomFieldValues;
+use DevCarl\Common\Utils\FileUtils;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Services\CommentService;
 
 class Content
 {

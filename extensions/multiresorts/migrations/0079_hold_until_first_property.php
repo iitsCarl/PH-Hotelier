@@ -1,6 +1,6 @@
 <?php
 
-use Pandao\Extensions\Multiresorts\Setup\WaitingContent;
+use DevCarl\Extensions\Multiresorts\Setup\WaitingContent;
 
 /**
  * Installed for the first time on a site that has its own content (its home

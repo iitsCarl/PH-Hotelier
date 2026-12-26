@@ -1,6 +1,6 @@
 <?php
 
-use Pandao\Extensions\Multiresorts\Setup\Translations;
+use DevCarl\Extensions\Multiresorts\Setup\Translations;
 
 /**
  * The request of a larger party than a hotel books online: on the hotel page,

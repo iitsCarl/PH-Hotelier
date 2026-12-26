@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Setup;
+namespace DevCarl\Extensions\Multiresorts\Setup;
 
 use PDO;
 

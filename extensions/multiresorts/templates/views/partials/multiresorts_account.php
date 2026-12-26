@@ -1,13 +1,13 @@
 <?php
 
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Extensions\Multiresorts\Account\GuestBookings;
-use Pandao\Extensions\Multiresorts\Account\OwnerApplication;
-use Pandao\Extensions\Multiresorts\Booking\CustomerDetails;
-use Pandao\Extensions\Multiresorts\Booking\SelectionSummary;
-use Pandao\Extensions\Multiresorts\Controllers\BookingController;
-use Pandao\Extensions\Multiresorts\Payments\PaymentService;
-use Pandao\Extensions\Multiresorts\ViewHelper;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Extensions\Multiresorts\Account\GuestBookings;
+use DevCarl\Extensions\Multiresorts\Account\OwnerApplication;
+use DevCarl\Extensions\Multiresorts\Booking\CustomerDetails;
+use DevCarl\Extensions\Multiresorts\Booking\SelectionSummary;
+use DevCarl\Extensions\Multiresorts\Controllers\BookingController;
+use DevCarl\Extensions\Multiresorts\Payments\PaymentService;
+use DevCarl\Extensions\Multiresorts\ViewHelper;
 
 debug_backtrace() || die('Direct access not permitted');
 
@@ -266,7 +266,7 @@ $card = static function (array $booking) use ($account, $states, $e, $t): void {
                     <div id="mr-account-email-help" class="form-text"><?php echo $e($t('MR_EMAIL_LOCKED', 'Your e-mail address identifies your account and your bookings: it is not changed here.')); ?></div>
                 </div>
             </div>
-            <script src="<?php echo HtmlUtils::url(Pandao\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'js/location-autofill.js')); ?>" defer></script>
+            <script src="<?php echo HtmlUtils::url(DevCarl\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'js/location-autofill.js')); ?>" defer></script>
             <button type="submit" class="btn btn-primary mt-4"><?php echo $e($t('MR_SAVE', 'Save')); ?></button>
         </form>
     <?php endif; ?>

@@ -1,9 +1,9 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Controllers;
+namespace DevCarl\Extensions\Multiresorts\Controllers;
 
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Extensions\Multiresorts\Setup\WaitingContent;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Extensions\Multiresorts\Setup\WaitingContent;
 use PDO;
 
 /**

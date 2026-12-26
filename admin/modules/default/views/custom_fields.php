@@ -1,7 +1,7 @@
 <?php
 
-use Pandao\Common\Services\CustomFields;
-use Pandao\Common\Utils\HtmlUtils;
+use DevCarl\Common\Services\CustomFields;
+use DevCarl\Common\Utils\HtmlUtils;
 
 debug_backtrace() || die('Direct access not permitted');
 

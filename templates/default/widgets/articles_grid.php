@@ -1,11 +1,11 @@
 <?php
 
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Utils\UrlUtils;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\UrlUtils;
 
 debug_backtrace() || die ("Direct access not permitted");
 
-$siteContext = Pandao\Services\SiteContext::get();
+$siteContext = DevCarl\Services\SiteContext::get();
 $myPage = $siteContext->currentPage;
 
 // The view of an article lists the other articles of its page itself (Discover also): placed in a slot of the

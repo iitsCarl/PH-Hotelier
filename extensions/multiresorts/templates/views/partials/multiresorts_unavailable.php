@@ -1,11 +1,11 @@
 <?php
 
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Extensions\Multiresorts\Booking\CustomerDetails;
-use Pandao\Extensions\Multiresorts\Booking\SelectionSummary;
-use Pandao\Extensions\Multiresorts\Pricing\Stay;
-use Pandao\Extensions\Multiresorts\ViewHelper;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Extensions\Multiresorts\Booking\CustomerDetails;
+use DevCarl\Extensions\Multiresorts\Booking\SelectionSummary;
+use DevCarl\Extensions\Multiresorts\Pricing\Stay;
+use DevCarl\Extensions\Multiresorts\ViewHelper;
 
 debug_backtrace() || die('Direct access not permitted');
 
@@ -17,8 +17,8 @@ debug_backtrace() || die('Direct access not permitted');
  *
  * @var array{alternatives:array,hotelsPath:string,requests:bool,group?:bool} $unavailable
  * @var array{sent:string,error:string,details:CustomerDetails,csrf:string} $fullRequest
- * @var \Pandao\Extensions\Multiresorts\Booking\SearchRequest $search
- * @var \Pandao\Extensions\Multiresorts\Models\Hotel $hotel
+ * @var \DevCarl\Extensions\Multiresorts\Booking\SearchRequest $search
+ * @var \DevCarl\Extensions\Multiresorts\Models\Hotel $hotel
  */
 $e = static function ($value): string {
     return HtmlUtils::escape((string) $value);

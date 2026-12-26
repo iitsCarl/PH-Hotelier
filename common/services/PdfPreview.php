@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Common\Services;
+namespace DevCarl\Common\Services;
 
 /**
  * The picture of the first page of a PDF file of a module, shown by the administration faded behind the icon of a PDF

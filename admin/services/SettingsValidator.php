@@ -1,13 +1,13 @@
 <?php
 
-namespace Pandao\Admin\Services;
+namespace DevCarl\Admin\Services;
 
-use Pandao\Admin\Models\DTO\SettingsFormData;
-use Pandao\Common\Core\Database;
-use Pandao\Common\Core\Themes;
-use Pandao\Common\Services\AudienceMeasurement;
-use Pandao\Common\Services\RecaptchaVerifier;
-use Pandao\Common\Utils\UrlUtils;
+use DevCarl\Admin\Models\DTO\SettingsFormData;
+use DevCarl\Common\Core\Database;
+use DevCarl\Common\Core\Themes;
+use DevCarl\Common\Services\AudienceMeasurement;
+use DevCarl\Common\Services\RecaptchaVerifier;
+use DevCarl\Common\Utils\UrlUtils;
 
 final class SettingsValidator
 {

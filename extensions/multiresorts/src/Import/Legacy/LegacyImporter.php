@@ -1,15 +1,15 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Import\Legacy;
+namespace DevCarl\Extensions\Multiresorts\Import\Legacy;
 
-use Pandao\Common\Services\OptionStore;
-use Pandao\Common\Utils\AuthUtils;
-use Pandao\Extensions\Multiresorts\Calendars\CalendarPlatform;
-use Pandao\Extensions\Multiresorts\Demo\NewSite;
-use Pandao\Extensions\Multiresorts\Edition;
-use Pandao\Extensions\Multiresorts\Pricing\Stay;
-use Pandao\Extensions\Multiresorts\Repositories\BookingRepository;
-use Pandao\Extensions\Multiresorts\Settings;
+use DevCarl\Common\Services\OptionStore;
+use DevCarl\Common\Utils\AuthUtils;
+use DevCarl\Extensions\Multiresorts\Calendars\CalendarPlatform;
+use DevCarl\Extensions\Multiresorts\Demo\NewSite;
+use DevCarl\Extensions\Multiresorts\Edition;
+use DevCarl\Extensions\Multiresorts\Pricing\Stay;
+use DevCarl\Extensions\Multiresorts\Repositories\BookingRepository;
+use DevCarl\Extensions\Multiresorts\Settings;
 use PDO;
 use RuntimeException;
 

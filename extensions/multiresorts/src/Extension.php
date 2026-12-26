@@ -1,55 +1,55 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts;
+namespace DevCarl\Extensions\Multiresorts;
 
-use Pandao\Common\Core\Extensions\ExtensionRegistry;
-use Pandao\Extensions\Multiresorts\Admin\AdminAssets;
-use Pandao\Extensions\Multiresorts\Admin\AdminLinks;
-use Pandao\Extensions\Multiresorts\Admin\Bookings\BookingEditScreen;
-use Pandao\Extensions\Multiresorts\Admin\Bookings\BookingEditXhr;
-use Pandao\Extensions\Multiresorts\Admin\Bookings\PlanningScreen;
-use Pandao\Extensions\Multiresorts\Admin\Diagnostics;
-use Pandao\Extensions\Multiresorts\Admin\ExchangeDiagnostics;
-use Pandao\Extensions\Multiresorts\Admin\Bookings\PlanningXhr;
-use Pandao\Extensions\Multiresorts\Admin\CalendarsScreen;
-use Pandao\Extensions\Multiresorts\Admin\DemoCatalogScreen;
-use Pandao\Extensions\Multiresorts\Admin\HotelMapPicker;
-use Pandao\Extensions\Multiresorts\Admin\HotelPaymentsScreen;
-use Pandao\Extensions\Multiresorts\Admin\HotelTaxesScreen;
-use Pandao\Extensions\Multiresorts\Admin\ImportXhr;
-use Pandao\Extensions\Multiresorts\Admin\Rates\RatesXhr;
-use Pandao\Extensions\Multiresorts\Calendars\CalendarTasks;
-use Pandao\Extensions\Multiresorts\Account\AccountEraser;
-use Pandao\Extensions\Multiresorts\Controllers\AccountSection;
-use Pandao\Extensions\Multiresorts\Controllers\ActivitiesController;
-use Pandao\Extensions\Multiresorts\Controllers\BookingController;
-use Pandao\Extensions\Multiresorts\Controllers\CalendarFeed;
-use Pandao\Extensions\Multiresorts\Controllers\CartReminder;
-use Pandao\Extensions\Multiresorts\Controllers\CheckoutXhr;
-use Pandao\Extensions\Multiresorts\Controllers\CurrencyGuess;
-use Pandao\Extensions\Multiresorts\Controllers\DestinationsController;
-use Pandao\Extensions\Multiresorts\Controllers\HotelsController;
-use Pandao\Extensions\Multiresorts\Controllers\PaymentWebhooks;
-use Pandao\Extensions\Multiresorts\Controllers\PrivacySection;
-use Pandao\Extensions\Multiresorts\Controllers\SelectionXhr;
-use Pandao\Extensions\Multiresorts\Controllers\ThemeStyles;
-use Pandao\Extensions\Multiresorts\Currency\ExchangeTasks;
-use Pandao\Extensions\Multiresorts\Payments\PaymentTasks;
-use Pandao\Extensions\Multiresorts\Payments\SettingsCheck;
-use Pandao\Extensions\Multiresorts\Repositories\ActivityRepository;
-use Pandao\Extensions\Multiresorts\Repositories\CatalogRepository;
-use Pandao\Extensions\Multiresorts\Reviews\ReviewTasks;
-use Pandao\Extensions\Multiresorts\Demo\DemoPhotoTasks;
-use Pandao\Extensions\Multiresorts\Setup\EditionSite;
-use Pandao\Extensions\Multiresorts\Setup\Translations;
-use Pandao\Extensions\Multiresorts\Setup\WaitingContent;
+use DevCarl\Common\Core\Extensions\ExtensionRegistry;
+use DevCarl\Extensions\Multiresorts\Admin\AdminAssets;
+use DevCarl\Extensions\Multiresorts\Admin\AdminLinks;
+use DevCarl\Extensions\Multiresorts\Admin\Bookings\BookingEditScreen;
+use DevCarl\Extensions\Multiresorts\Admin\Bookings\BookingEditXhr;
+use DevCarl\Extensions\Multiresorts\Admin\Bookings\PlanningScreen;
+use DevCarl\Extensions\Multiresorts\Admin\Diagnostics;
+use DevCarl\Extensions\Multiresorts\Admin\ExchangeDiagnostics;
+use DevCarl\Extensions\Multiresorts\Admin\Bookings\PlanningXhr;
+use DevCarl\Extensions\Multiresorts\Admin\CalendarsScreen;
+use DevCarl\Extensions\Multiresorts\Admin\DemoCatalogScreen;
+use DevCarl\Extensions\Multiresorts\Admin\HotelMapPicker;
+use DevCarl\Extensions\Multiresorts\Admin\HotelPaymentsScreen;
+use DevCarl\Extensions\Multiresorts\Admin\HotelTaxesScreen;
+use DevCarl\Extensions\Multiresorts\Admin\ImportXhr;
+use DevCarl\Extensions\Multiresorts\Admin\Rates\RatesXhr;
+use DevCarl\Extensions\Multiresorts\Calendars\CalendarTasks;
+use DevCarl\Extensions\Multiresorts\Account\AccountEraser;
+use DevCarl\Extensions\Multiresorts\Controllers\AccountSection;
+use DevCarl\Extensions\Multiresorts\Controllers\ActivitiesController;
+use DevCarl\Extensions\Multiresorts\Controllers\BookingController;
+use DevCarl\Extensions\Multiresorts\Controllers\CalendarFeed;
+use DevCarl\Extensions\Multiresorts\Controllers\CartReminder;
+use DevCarl\Extensions\Multiresorts\Controllers\CheckoutXhr;
+use DevCarl\Extensions\Multiresorts\Controllers\CurrencyGuess;
+use DevCarl\Extensions\Multiresorts\Controllers\DestinationsController;
+use DevCarl\Extensions\Multiresorts\Controllers\HotelsController;
+use DevCarl\Extensions\Multiresorts\Controllers\PaymentWebhooks;
+use DevCarl\Extensions\Multiresorts\Controllers\PrivacySection;
+use DevCarl\Extensions\Multiresorts\Controllers\SelectionXhr;
+use DevCarl\Extensions\Multiresorts\Controllers\ThemeStyles;
+use DevCarl\Extensions\Multiresorts\Currency\ExchangeTasks;
+use DevCarl\Extensions\Multiresorts\Payments\PaymentTasks;
+use DevCarl\Extensions\Multiresorts\Payments\SettingsCheck;
+use DevCarl\Extensions\Multiresorts\Repositories\ActivityRepository;
+use DevCarl\Extensions\Multiresorts\Repositories\CatalogRepository;
+use DevCarl\Extensions\Multiresorts\Reviews\ReviewTasks;
+use DevCarl\Extensions\Multiresorts\Demo\DemoPhotoTasks;
+use DevCarl\Extensions\Multiresorts\Setup\EditionSite;
+use DevCarl\Extensions\Multiresorts\Setup\Translations;
+use DevCarl\Extensions\Multiresorts\Setup\WaitingContent;
 
 /**
  * Entry point of Panda Multi Resorts and of Panda Resort, loaded by DevCarl CMS. What only several properties
  * need (destinations, owners, payments and taxes of each property, the catalogue of eleven hotels) is declared by
  * Multi Resorts only: the archive of Panda Resort does not have its files (see Edition).
  */
-class Extension extends \Pandao\Common\Core\Extensions\Extension
+class Extension extends \DevCarl\Common\Core\Extensions\Extension
 {
     public function register(ExtensionRegistry $registry): void
     {

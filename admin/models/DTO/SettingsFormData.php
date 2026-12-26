@@ -1,11 +1,11 @@
 <?php
 
-namespace Pandao\Admin\Models\DTO;
+namespace DevCarl\Admin\Models\DTO;
 
-use Pandao\Common\Services\AudienceMeasurement;
-use Pandao\Common\Services\RecaptchaVerifier;
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Utils\UrlUtils;
+use DevCarl\Common\Services\AudienceMeasurement;
+use DevCarl\Common\Services\RecaptchaVerifier;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\UrlUtils;
 
 final class SettingsFormData
 {

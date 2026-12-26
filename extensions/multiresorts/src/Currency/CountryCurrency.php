@@ -1,6 +1,6 @@
 <?php
 
-namespace Pandao\Extensions\Multiresorts\Currency;
+namespace DevCarl\Extensions\Multiresorts\Currency;
 
 /**
  * The currency of a visitor's country, to show the prices in it on a first

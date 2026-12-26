@@ -1,10 +1,10 @@
 <?php
 debug_backtrace() || die ("Direct access not permitted");
 
-use Pandao\Common\Utils\DateUtils;
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Core\Services\AssetsManager;
+use DevCarl\Common\Utils\DateUtils;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Core\Services\AssetsManager;
 
 // Local placeholder: a third-party avatar service would receive every
 // visitor's IP address for an image that never varies.
@@ -70,7 +70,7 @@ if($myView->object->comment){
             <input type="hidden" name="item_id" value="<?php echo (int) $myView->object->id; ?>">
             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8'); ?>">
             <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
-            <?php echo \Pandao\Common\Services\ProofOfWork::field(); ?>
+            <?php echo \DevCarl\Common\Services\ProofOfWork::field(); ?>
             <div class="col-sm-12">
                 <div class="form-group mb-3">
                     <div class="input-group">

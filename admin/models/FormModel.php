@@ -1,21 +1,21 @@
 <?php
 
-namespace Pandao\Admin\Models;
+namespace DevCarl\Admin\Models;
 
-use Pandao\Common\Core\Themes;
-use Pandao\Common\Utils\DbUtils;
-use Pandao\Common\Utils\DateUtils;
-use Pandao\Common\Utils\StrUtils;
-use Pandao\Common\Utils\FileUtils;
-use Pandao\Common\Utils\HtmlUtils;
-use Pandao\Common\Utils\UrlUtils;
-use Pandao\Common\Services\AuthHandler;
-use Pandao\Common\Services\UploadService;
-use Pandao\Admin\Core\Helpers;
-use Pandao\Admin\Models\DTO\ModuleFormData;
-use Pandao\Admin\Services\CustomFieldEditor;
-use Pandao\Services\WidgetCatalog;
-use Pandao\Common\Services\Ownership;
+use DevCarl\Common\Core\Themes;
+use DevCarl\Common\Utils\DbUtils;
+use DevCarl\Common\Utils\DateUtils;
+use DevCarl\Common\Utils\StrUtils;
+use DevCarl\Common\Utils\FileUtils;
+use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Common\Utils\UrlUtils;
+use DevCarl\Common\Services\AuthHandler;
+use DevCarl\Common\Services\UploadService;
+use DevCarl\Admin\Core\Helpers;
+use DevCarl\Admin\Models\DTO\ModuleFormData;
+use DevCarl\Admin\Services\CustomFieldEditor;
+use DevCarl\Services\WidgetCatalog;
+use DevCarl\Common\Services\Ownership;
 
 class FormModel
 {
@@ -800,7 +800,7 @@ class FormModel
             $this->uploadFiles($id_lang, $dir);
             $this->updateFileLabel($id_lang);
             // The fields an extension added to the files of the item (filter admin.file.fields) are its own to save.
-            \Pandao\Common\Core\Extensions\Hooks::dispatch('admin.files.saved', (string) MODULE, (int) $this->itemId, (int) $id_lang);
+            \DevCarl\Common\Core\Extensions\Hooks::dispatch('admin.files.saved', (string) MODULE, (int) $this->itemId, (int) $id_lang);
         }
         $this->pendingMediaLanguages = [];
 
