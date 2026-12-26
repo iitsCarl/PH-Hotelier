@@ -102,5 +102,6 @@
 		<user type="manager" permissions="all"/>
 		<user type="editor" permissions="add,edit,upload"/>
 		<user type="hotel" permissions="view,edit,upload"/>
+		<user type="receptionist" permissions="view"/>
 	</roles>
 </module>

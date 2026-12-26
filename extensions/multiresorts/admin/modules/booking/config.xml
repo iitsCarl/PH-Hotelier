@@ -70,5 +70,6 @@
 		<user type="manager" permissions="view,edit"/>
 		<user type="editor" permissions="no_access"/>
 		<user type="hotel" permissions="view,edit"/>
+		<user type="receptionist" permissions="view,edit"/>
 	</roles>
 </module>

@@ -153,6 +153,9 @@ class Extension extends \Pandao\Common\Core\Extensions\Extension
             ]);
         }
 
+        // Front-desk staff role available in both Single Resort and Multi-Resort modes.
+        $registry->adminRole('receptionist', 'Receptionist');
+
         if ($multi) {
             // Owners manage their own hotels, rooms, rates and bookings.
             $registry->adminRole('hotel', '[MR_ROLE_HOTEL]');

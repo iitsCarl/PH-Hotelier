@@ -176,6 +176,20 @@ class FormController extends ModuleController
             && $_SESSION['user']['type'] == 'administrator' 
             && $this->pms_db !== false && DbUtils::dbColumnExists($this->pms_db, 'pm_' . MODULE, 'users'));
 
+        $showUserPermissions = (
+            MODULE === 'user'
+            && (int) $id > 0
+            && ($_SESSION['user']['type'] ?? '') === 'administrator'
+            && $this->pms_db !== false
+        );
+        $userPermTargetRole = '';
+        if ($showUserPermissions) {
+            $roleStmt = $this->pms_db->prepare('SELECT type FROM pm_user WHERE id = :id LIMIT 1');
+            if ($roleStmt && $roleStmt->execute([':id' => (int) $id])) {
+                $userPermTargetRole = (string) $roleStmt->fetchColumn();
+            }
+        }
+
         $this->viewData = array_merge($this->viewData, [
             'model' => $this->formModel,
             'languages' => $this->moduleModel->languages ?? [],
@@ -212,7 +226,12 @@ class FormController extends ModuleController
             'lastActivity' => $this->activityService instanceof ActivityService && (int) $id > 0
                 ? $this->activityService->findLastChange(MODULE, (int) $id)
                 : null,
-            'db_access' => ($this->pms_db !== false)
+            'db_access' => ($this->pms_db !== false),
+            'show_user_permissions' => $showUserPermissions,
+            'user_perm_catalog' => $showUserPermissions ? $this->adminContext->allModuleCatalog() : [],
+            'user_perm_override' => $showUserPermissions ? \Pandao\Common\Services\UserPermissions::get($this->pms_db, (int) $id) : null,
+            'user_perm_target_role' => $userPermTargetRole,
+            'user_perm_receptionist_preset' => $showUserPermissions ? \Pandao\Common\Services\UserPermissions::receptionistPreset() : []
         ]);
 
         // Form render
@@ -459,6 +478,31 @@ class FormController extends ModuleController
             }
             if ($saveCompletedWithoutError) {
                 $this->afterItemSaved($action, (int) $id_item, $formData);
+
+                if (
+                    MODULE === 'user'
+                    && ($_SESSION['user']['type'] ?? '') === 'administrator'
+                    && $this->pms_db !== false
+                    && isset($_POST['user_permissions_mode'])
+                ) {
+                    $savedRole = '';
+                    $rs = $this->pms_db->prepare('SELECT type FROM pm_user WHERE id = :id LIMIT 1');
+                    if ($rs && $rs->execute([':id' => (int) $id_item])) {
+                        $savedRole = (string) $rs->fetchColumn();
+                    }
+                    $mode = (string) $_POST['user_permissions_mode'];
+                    if ($savedRole === 'administrator' || $mode === 'default') {
+                        \Pandao\Common\Services\UserPermissions::reset($this->pms_db, (int) $id_item);
+                    } elseif ($mode === 'custom') {
+                        $submitted = is_array($_POST['user_perms'] ?? null) ? $_POST['user_perms'] : [];
+                        $matrix = [];
+                        foreach ($this->adminContext->allModuleCatalog() as $modEntry) {
+                            $mName = $modEntry['name'];
+                            $matrix[$mName] = isset($submitted[$mName]) && is_array($submitted[$mName]) ? $submitted[$mName] : [];
+                        }
+                        \Pandao\Common\Services\UserPermissions::save($this->pms_db, (int) $id_item, $matrix);
+                    }
+                }
             }
             // saveItem() only returns an identifier once every language row is
             // committed, so the backup is no longer the sole copy of the content.

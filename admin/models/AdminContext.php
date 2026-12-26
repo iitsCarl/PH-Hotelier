@@ -63,7 +63,7 @@ class AdminContext
     private const CORE_MENU_FILE = '/modules/menu.json';
 
     /** Roles that see every item, whatever its "users" column. */
-    public const ALL_ITEMS_ROLES = ['administrator', 'manager', 'editor'];
+    public const ALL_ITEMS_ROLES = ['administrator', 'manager', 'editor', 'receptionist'];
 
     /**
      * AdminContext constructor. Initializes the class and loads texts and modules.
@@ -553,6 +553,16 @@ class AdminContext
                         ));
                     }
                     $rights = $permissions[$_SESSION['user']['type']] ?? null;
+                    if (
+                        ($_SESSION['user']['type'] ?? '') !== 'administrator'
+                        && isset($_SESSION['user']['id'])
+                        && is_numeric($_SESSION['user']['id'])
+                    ) {
+                        $userOverride = \Pandao\Common\Services\UserPermissions::get($this->pms_db, (int) $_SESSION['user']['id']);
+                        if (is_array($userOverride) && array_key_exists($name, $userOverride)) {
+                            $rights = $userOverride[$name];
+                        }
+                    }
                     if(is_array($rights) && !in_array("no_access", $rights) && !empty($permissions)){
 
                         $modules[$name] = new Module(
@@ -568,6 +578,80 @@ class AdminContext
         }
         closedir($rep);
         return $modules;
+    }
+
+    /**
+     * Catalog of every installed core and extension module with its role defaults,
+     * used by administrators to edit per-user permissions.
+     *
+     * @return array<int,array{name:string,title:string,section:string,icon:string,roles:array<string,string[]>}>
+     */
+    public function allModuleCatalog(): array
+    {
+        $catalog = [];
+        $roots = [['section' => 'Core', 'dir' => PMS_ADMIN_FOLDER . '/modules']];
+        foreach ($this->extensions as $extension) {
+            $manifest = $extension->getManifest();
+            $root = $manifest->adminPath() . 'modules';
+            if (is_dir($root)) {
+                $roots[] = ['section' => (string) ($manifest->title ?: $manifest->name), 'dir' => $root];
+            }
+        }
+        foreach ($roots as $entry) {
+            $dir = $entry['dir'];
+            if (!is_dir($dir)) {
+                continue;
+            }
+            $handle = opendir($dir);
+            if ($handle === false) {
+                continue;
+            }
+            while (($item = readdir($handle)) !== false) {
+                if ($item === '.' || $item === '..' || !is_dir($dir . '/' . $item)) {
+                    continue;
+                }
+                $configFile = $dir . '/' . $item . '/config.xml';
+                if (!is_file($configFile)) {
+                    continue;
+                }
+                $dom = new \DOMDocument();
+                if (!@$dom->load($configFile)) {
+                    continue;
+                }
+                $moduleDom = $dom->getElementsByTagName('module')->item(0);
+                if (!$moduleDom) {
+                    continue;
+                }
+                $name = (string) $moduleDom->getAttribute('name');
+                if ($name === '') {
+                    continue;
+                }
+                $title = Helpers::getTranslation((string) $moduleDom->getAttribute('title'), $this->texts);
+                $icon = (string) $moduleDom->getAttribute('icon');
+                $roles = [];
+                foreach ($moduleDom->getElementsByTagName('user') as $userNode) {
+                    $type = (string) $userNode->getAttribute('type');
+                    $roles[$type] = array_values(array_intersect(
+                        explode(',', str_replace(' ', '', (string) $userNode->getAttribute('permissions'))),
+                        ['all', 'add', 'edit', 'delete', 'no_access', 'publish', 'upload', 'view']
+                    ));
+                }
+                $catalog[] = [
+                    'name' => $name,
+                    'title' => $title !== '' ? $title : ucfirst(str_replace('_', ' ', $name)),
+                    'section' => $entry['section'],
+                    'icon' => $icon,
+                    'roles' => $roles
+                ];
+            }
+            closedir($handle);
+        }
+        usort($catalog, static function (array $a, array $b): int {
+            $s = strcmp($a['section'], $b['section']);
+            return $s !== 0 ? $s : strcmp($a['title'], $b['title']);
+        });
+
+        return $catalog;
     }
 
     /**

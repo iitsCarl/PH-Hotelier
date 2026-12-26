@@ -45,5 +45,6 @@
 		<user type="manager" permissions="all"/>
 		<user type="editor" permissions="no_access"/>
 		<user type="hotel" permissions="view,add,edit,delete"/>
+		<user type="receptionist" permissions="view"/>
 	</roles>
 </module>

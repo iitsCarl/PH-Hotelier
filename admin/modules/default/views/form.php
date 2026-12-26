@@ -852,6 +852,155 @@ $renderMutationButton = static function ($action, array $parameters, $title, $ic
                         </div>
                     <?php
                     } ?>
+                    <?php if (!empty($show_user_permissions)) {
+                        $permCols = ['view' => 'View', 'add' => 'Add', 'edit' => 'Edit', 'delete' => 'Delete', 'publish' => 'Publish', 'upload' => 'Upload'];
+                        $hasCustom = is_array($user_perm_override);
+                        $isTargetAdmin = ($user_perm_target_role === 'administrator');
+                        $jsonFlagsPerm = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT; ?>
+                        <div class="row mt-4" id="user-permissions-section">
+                            <div class="col-12">
+                                <div class="card admin-panel-card">
+                                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="fa-light fa-shield-check"></i>
+                                            <strong>User Module Permissions</strong>
+                                            <span class="badge <?php echo $hasCustom && !$isTargetAdmin ? 'bg-warning text-dark' : 'bg-secondary'; ?>" id="user-perm-badge">
+                                                <?php echo $isTargetAdmin ? 'Administrator (Full Access)' : ($hasCustom ? 'Custom Override' : 'Using Role Default'); ?>
+                                            </span>
+                                        </div>
+                                        <?php if (!$isTargetAdmin) { ?>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                <button type="button" class="btn btn-sm btn-outline-secondary" id="perm-preset-default">Reset to Role Default</button>
+                                                <button type="button" class="btn btn-sm btn-outline-primary" id="perm-preset-receptionist">Receptionist Preset</button>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" id="perm-clear-all">Clear All</button>
+                                            </div>
+                                        <?php } ?>
+                                    </div>
+                                    <div class="card-body">
+                                        <input type="hidden" name="user_permissions_mode" id="user-permissions-mode" value="<?php echo $hasCustom && !$isTargetAdmin ? 'custom' : 'default'; ?>">
+                                        <?php if ($isTargetAdmin) { ?>
+                                            <p class="text-muted mb-0">Administrators always have full access to every module so they cannot lock themselves out. Change the user's role above (e.g., to <strong>Receptionist</strong>) and save to customize module permissions.</p>
+                                        <?php } else { ?>
+                                            <p class="small text-muted mb-3">Customize what this user can access regardless of their base role. Click <strong>Save</strong> at the top of the page to apply changes.</p>
+                                            <div class="table-responsive">
+                                                <table class="table table-hover align-middle mb-0" id="user-perm-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Module</th>
+                                                            <?php foreach ($permCols as $pKey => $pLabel) { ?>
+                                                                <th class="text-center" style="width: 90px;"><?php echo HtmlUtils::escape($pLabel); ?></th>
+                                                            <?php } ?>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <?php
+                                                        $prevSection = '';
+                                                        foreach ($user_perm_catalog as $entry) {
+                                                            if ($entry['section'] !== $prevSection) {
+                                                                $prevSection = $entry['section']; ?>
+                                                                <tr class="table-active">
+                                                                    <td colspan="<?php echo count($permCols) + 1; ?>" class="fw-bold small text-uppercase text-muted py-2"><?php echo HtmlUtils::escape($prevSection); ?></td>
+                                                                </tr>
+                                                            <?php }
+                                                            $mName = $entry['name'];
+                                                            $defaultPerms = $entry['roles'][$user_perm_target_role] ?? ['no_access'];
+                                                            $effective = $hasCustom && array_key_exists($mName, $user_perm_override)
+                                                                ? $user_perm_override[$mName]
+                                                                : $defaultPerms;
+                                                            $isAll = in_array('all', $effective, true);
+                                                            $isNoAccess = in_array('no_access', $effective, true); ?>
+                                                            <tr data-perm-module="<?php echo HtmlUtils::escape($mName); ?>">
+                                                                <td>
+                                                                    <?php if ($entry['icon'] !== '') { ?>
+                                                                        <i class="fa-light fa-fw fa-<?php echo HtmlUtils::escape($entry['icon']); ?> me-1 text-muted"></i>
+                                                                    <?php } ?>
+                                                                    <span class="fw-semibold"><?php echo HtmlUtils::escape($entry['title']); ?></span>
+                                                                    <span class="small text-muted ms-1">(<?php echo HtmlUtils::escape($mName); ?>)</span>
+                                                                </td>
+                                                                <?php foreach ($permCols as $pKey => $pLabel) {
+                                                                    $checked = !$isNoAccess && ($isAll || in_array($pKey, $effective, true)); ?>
+                                                                    <td class="text-center">
+                                                                        <input class="form-check-input user-perm-cb" type="checkbox"
+                                                                               name="user_perms[<?php echo HtmlUtils::escape($mName); ?>][]"
+                                                                               value="<?php echo HtmlUtils::escape($pKey); ?>"
+                                                                               data-module="<?php echo HtmlUtils::escape($mName); ?>"
+                                                                               data-perm="<?php echo HtmlUtils::escape($pKey); ?>"
+                                                                               <?php if ($checked) echo 'checked'; ?>>
+                                                                    </td>
+                                                                <?php } ?>
+                                                            </tr>
+                                                        <?php } ?>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <script>
+                                                (function () {
+                                                    var modeInput = document.getElementById('user-permissions-mode');
+                                                    var badge = document.getElementById('user-perm-badge');
+                                                    var receptionistPreset = <?php echo json_encode($user_perm_receptionist_preset, $jsonFlagsPerm); ?>;
+                                                    var roleDefaults = <?php
+                                                        $defMap = [];
+                                                        foreach ($user_perm_catalog as $entry) {
+                                                            $defMap[$entry['name']] = $entry['roles'][$user_perm_target_role] ?? ['no_access'];
+                                                        }
+                                                        echo json_encode($defMap, $jsonFlagsPerm);
+                                                    ?>;
+
+                                                    function setMode(mode) {
+                                                        modeInput.value = mode;
+                                                        if (mode === 'custom') {
+                                                            badge.className = 'badge bg-warning text-dark';
+                                                            badge.textContent = 'Custom Override (unsaved)';
+                                                        } else {
+                                                            badge.className = 'badge bg-secondary';
+                                                            badge.textContent = 'Using Role Default';
+                                                        }
+                                                    }
+
+                                                    function applyMatrix(matrix) {
+                                                        document.querySelectorAll('.user-perm-cb').forEach(function (cb) {
+                                                            var perms = matrix[cb.dataset.module] || [];
+                                                            var hasAll = perms.indexOf('all') !== -1;
+                                                            var noAcc = perms.indexOf('no_access') !== -1;
+                                                            cb.checked = !noAcc && (hasAll || perms.indexOf(cb.dataset.perm) !== -1);
+                                                        });
+                                                    }
+
+                                                    document.querySelectorAll('.user-perm-cb').forEach(function (cb) {
+                                                        cb.addEventListener('change', function () {
+                                                            setMode('custom');
+                                                        });
+                                                    });
+
+                                                    var btnDefault = document.getElementById('perm-preset-default');
+                                                    if (btnDefault) {
+                                                        btnDefault.addEventListener('click', function () {
+                                                            applyMatrix(roleDefaults);
+                                                            setMode('default');
+                                                        });
+                                                    }
+                                                    var btnRecep = document.getElementById('perm-preset-receptionist');
+                                                    if (btnRecep) {
+                                                        btnRecep.addEventListener('click', function () {
+                                                            applyMatrix(receptionistPreset);
+                                                            setMode('custom');
+                                                        });
+                                                    }
+                                                    var btnClear = document.getElementById('perm-clear-all');
+                                                    if (btnClear) {
+                                                        btnClear.addEventListener('click', function () {
+                                                            applyMatrix({});
+                                                            setMode('custom');
+                                                        });
+                                                    }
+                                                })();
+                                            </script>
+                                        <?php } ?>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php } ?>
                 </form>
                 <?php if ($editLocked) { ?>
                     <script>

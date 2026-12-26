@@ -187,5 +187,6 @@
 		<user type="manager" permissions="all"/>
 		<user type="editor" permissions="no_access"/>
 		<user type="hotel" permissions="all"/>
+		<user type="receptionist" permissions="view"/>
 	</roles>
 </module>
