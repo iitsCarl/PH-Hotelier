@@ -229,6 +229,45 @@
     width: 100%;
 }
 
+/* Clean Release Date + Time row (replaces 5 separate dropdowns) */
+.gogo-modern-form .gogo-release-dt {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .45rem;
+}
+
+.gogo-modern-form .gogo-release-dt .form-control {
+    min-width: 0;
+    border-radius: .65rem;
+    padding: .42rem .65rem;
+    font-size: .86rem;
+}
+
+.gogo-modern-form .gogo-release-dt .gogo-dt-trigger {
+    width: 100%;
+    min-width: 0;
+    font-size: .84rem;
+    padding: .42rem .65rem;
+    border-radius: .65rem;
+}
+
+.gogo-modern-form .gogo-release-dt__clear {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .65rem;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.gogo-modern-form .gogo-release-dt__clear:disabled {
+    opacity: .35;
+}
+
 /* Boxed switch inside right sidebar */
 .gogo-modern-form .gogo-switch-box {
     padding: .7rem .85rem;

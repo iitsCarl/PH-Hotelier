@@ -612,131 +612,80 @@ $renderMutationButton = static function ($action, array $parameters, $title, $ic
                                             <legend><?php echo $adminContext->texts['RELEASE']; ?></legend>
                                             <?php
                                             if ($adminContext->publishAllowed) {
-                                                if (RELEASE) { ?>
-                                                    <div class="row mb-3 form-inline">
-                                                        <label class="col-xl-4 col-form-label"><?php echo $adminContext->texts['PUBLISH_DATE']; ?></label>
-                                                        <div class="col-xl-8">
-                                                            <?php
-                                                            if (is_numeric($model->publish_date)) {
-                                                                $day = date('j', $model->publish_date);
-                                                                $month = date('n', $model->publish_date);
-                                                                $year = date('Y', $model->publish_date);
-                                                                $hour = date('H', $model->publish_date);
-                                                                $minute = date('i', $model->publish_date);
-                                                            } else {
-                                                                $day = '';
-                                                                $month = '';
-                                                                $year = '';
-                                                                $hour = '';
-                                                                $minute = '';
-                                                            } ?>
-                                                            <div class="input-datetime">
-                                                                <select name="publish_date_year" class="form-select">
-                                                                    <option value="">-</option>
-                                                                    <?php
-                                                                    for ($y = date('Y') + 4; $y >= 2015; $y--) {
-                                                                        $s = ($y == $year) ? ' selected="selected"' : '';
-                                                                        echo '<option value="' . $y . '"' . $s . '>' . $y . '</option>' . "\n";
-                                                                    } ?>
-                                                                </select>&nbsp;/&nbsp;
-                                                                <select name="publish_date_month" class="form-select">
-                                                                    <option value="">-</option>
-                                                                    <?php
-                                                                    for ($n = 1; $n <= 12; $n++) {
-                                                                        $s = ($n == $month) ? ' selected="selected"' : '';
-                                                                        echo '<option value="' . $n . '"' . $s . '>' . $n . '</option>' . "\n";
-                                                                    } ?>
-                                                                </select>&nbsp;/&nbsp;
-                                                                <select name="publish_date_day" class="form-select">
-                                                                    <option value="">-</option>
-                                                                    <?php
-                                                                    for ($d = 1; $d <= 31; $d++) {
-                                                                        $s = ($d == $day) ? ' selected="selected"' : '';
-                                                                        echo '<option value="' . $d . '"' . $s . '>' . $d . '</option>' . "\n";
-                                                                    } ?>
-                                                                </select>
-                                                                <?php echo HtmlUtils::escape($adminContext->texts['DATE_TIME_AT'] ?? 'at'); ?>&nbsp;
-                                                                <select name="publish_date_hour" class="form-select">
-                                                                    <option value="">-</option>
-                                                                    <?php
-                                                                    for ($h = 0; $h <= 23; $h++) {
-                                                                        $s = ($h == $hour) ? ' selected="selected"' : '';
-                                                                        echo '<option value="' . $h . '"' . $s . '>' . $h . '</option>' . "\n";
-                                                                    } ?>
-                                                                </select>&nbsp;:&nbsp;
-                                                                <select name="publish_date_minute" class="form-select">
-                                                                    <option value="">-</option>
-                                                                    <?php
-                                                                    for ($m = 0; $m <= 59; $m++) {
-                                                                        $s = ($m == $minute) ? ' selected="selected"' : '';
-                                                                        echo '<option value="' . $m . '"' . $s . '>' . $m . '</option>' . "\n";
-                                                                    } ?>
-                                                                </select>
+                                                if (RELEASE) {
+                                                    $renderReleaseDatetime = static function (string $prefix, string $label, $timestamp) {
+                                                        $hasValue = is_numeric($timestamp) && (int) $timestamp > 0;
+                                                        $dateVal = $hasValue ? date('Y-m-d', (int) $timestamp) : '';
+                                                        $timeVal = $hasValue ? date('H:i', (int) $timestamp) : '';
+                                                        $yVal = $hasValue ? date('Y', (int) $timestamp) : '';
+                                                        $mVal = $hasValue ? date('n', (int) $timestamp) : '';
+                                                        $dVal = $hasValue ? date('j', (int) $timestamp) : '';
+                                                        $hVal = $hasValue ? date('G', (int) $timestamp) : '';
+                                                        $iVal = $hasValue ? date('i', (int) $timestamp) : ''; ?>
+                                                        <div class="mb-3" data-gogo-release-dt="<?php echo HtmlUtils::escape($prefix); ?>">
+                                                            <label class="gogo-form-label"><?php echo HtmlUtils::escape($label); ?></label>
+                                                            <div class="gogo-release-dt">
+                                                                <input type="date" class="form-control form-control-sm" data-dt-date value="<?php echo HtmlUtils::escape($dateVal); ?>" aria-label="<?php echo HtmlUtils::escape($label . ' date'); ?>">
+                                                                <input type="time" class="form-control form-control-sm" data-dt-time value="<?php echo HtmlUtils::escape($timeVal); ?>" aria-label="<?php echo HtmlUtils::escape($label . ' time'); ?>">
+                                                                <button type="button" class="btn btn-sm btn-outline-secondary gogo-release-dt__clear" data-dt-clear title="Clear date" aria-label="Clear <?php echo HtmlUtils::escape($label); ?>">&times;</button>
                                                             </div>
+                                                            <input type="hidden" name="<?php echo HtmlUtils::escape($prefix); ?>_year" value="<?php echo HtmlUtils::escape($yVal); ?>">
+                                                            <input type="hidden" name="<?php echo HtmlUtils::escape($prefix); ?>_month" value="<?php echo HtmlUtils::escape($mVal); ?>">
+                                                            <input type="hidden" name="<?php echo HtmlUtils::escape($prefix); ?>_day" value="<?php echo HtmlUtils::escape($dVal); ?>">
+                                                            <input type="hidden" name="<?php echo HtmlUtils::escape($prefix); ?>_hour" value="<?php echo HtmlUtils::escape($hVal); ?>">
+                                                            <input type="hidden" name="<?php echo HtmlUtils::escape($prefix); ?>_minute" value="<?php echo HtmlUtils::escape($iVal); ?>">
                                                         </div>
-                                                    </div>
-                                                    <div class="row mb-3 form-inline">
-                                                        <label class="col-xl-4 col-form-label"><?php echo $adminContext->texts['UNPUBLISH_DATE']; ?></label>
-                                                        <div class="col-xl-8">
-                                                            <?php
-                                                            if (is_numeric($model->unpublish_date)) {
-                                                                $day = date('j', $model->unpublish_date);
-                                                                $month = date('n', $model->unpublish_date);
-                                                                $year = date('Y', $model->unpublish_date);
-                                                                $hour = date('H', $model->unpublish_date);
-                                                                $minute = date('i', $model->unpublish_date);
-                                                            } else {
-                                                                $day = '';
-                                                                $month = '';
-                                                                $year = '';
-                                                                $hour = '';
-                                                                $minute = '';
-                                                            } ?>
-                                                            <div class="input-datetime">
-                                                                <select name="unpublish_date_year" class="form-select">
-                                                                    <option value="">-</option>
-                                                                    <?php
-                                                                    for ($y = date('Y') + 4; $y >= 2015; $y--) {
-                                                                        $s = ($y == $year) ? ' selected="selected"' : '';
-                                                                        echo '<option value="' . $y . '"' . $s . '>' . $y . '</option>' . "\n";
-                                                                    } ?>
-                                                                </select>&nbsp;/&nbsp;
-                                                                <select name="unpublish_date_month" class="form-select">
-                                                                    <option value="">-</option>
-                                                                    <?php
-                                                                    for ($n = 1; $n <= 12; $n++) {
-                                                                        $s = ($n == $month) ? ' selected="selected"' : '';
-                                                                        echo '<option value="' . $n . '"' . $s . '>' . $n . '</option>' . "\n";
-                                                                    } ?>
-                                                                </select>&nbsp;/&nbsp;
-                                                                <select name="unpublish_date_day" class="form-select">
-                                                                    <option value="">-</option>
-                                                                    <?php
-                                                                    for ($d = 1; $d <= 31; $d++) {
-                                                                        $s = ($d == $day) ? ' selected="selected"' : '';
-                                                                        echo '<option value="' . $d . '"' . $s . '>' . $d . '</option>' . "\n";
-                                                                    } ?>
-                                                                </select>
-                                                                <?php echo HtmlUtils::escape($adminContext->texts['DATE_TIME_AT'] ?? 'at'); ?>&nbsp;
-                                                                <select name="unpublish_date_hour" class="form-select">
-                                                                    <option value="">-</option>
-                                                                    <?php
-                                                                    for ($h = 0; $h <= 23; $h++) {
-                                                                        $s = ($h == $hour) ? ' selected="selected"' : '';
-                                                                        echo '<option value="' . $h . '"' . $s . '>' . $h . '</option>' . "\n";
-                                                                    } ?>
-                                                                </select>&nbsp;:&nbsp;
-                                                                <select name="unpublish_date_minute" class="form-select">
-                                                                    <option value="">-</option>
-                                                                    <?php
-                                                                    for ($m = 0; $m <= 59; $m++) {
-                                                                        $s = ($m == $minute) ? ' selected="selected"' : '';
-                                                                        echo '<option value="' . $m . '"' . $s . '>' . $m . '</option>' . "\n";
-                                                                    } ?>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                    </div>
+                                                    <?php };
+                                                    $renderReleaseDatetime('publish_date', (string) $adminContext->texts['PUBLISH_DATE'], $model->publish_date);
+                                                    $renderReleaseDatetime('unpublish_date', (string) $adminContext->texts['UNPUBLISH_DATE'], $model->unpublish_date); ?>
+                                                    <script>
+                                                    (function () {
+                                                        document.querySelectorAll('[data-gogo-release-dt]').forEach(function (box) {
+                                                            var prefix = box.getAttribute('data-gogo-release-dt');
+                                                            var dateIn = box.querySelector('[data-dt-date]');
+                                                            var timeIn = box.querySelector('[data-dt-time]');
+                                                            var clearBtn = box.querySelector('[data-dt-clear]');
+                                                            var hY = box.querySelector('input[name="' + prefix + '_year"]');
+                                                            var hM = box.querySelector('input[name="' + prefix + '_month"]');
+                                                            var hD = box.querySelector('input[name="' + prefix + '_day"]');
+                                                            var hH = box.querySelector('input[name="' + prefix + '_hour"]');
+                                                            var hI = box.querySelector('input[name="' + prefix + '_minute"]');
+
+                                                            function sync() {
+                                                                var d = (dateIn.value || '').trim();
+                                                                var t = (timeIn.value || '').trim();
+                                                                clearBtn.disabled = (!d && !t);
+                                                                if (!d) {
+                                                                    hY.value = hM.value = hD.value = hH.value = hI.value = '';
+                                                                    return;
+                                                                }
+                                                                var dp = d.split('-');
+                                                                hY.value = String(parseInt(dp[0], 10) || '');
+                                                                hM.value = String(parseInt(dp[1], 10) || '');
+                                                                hD.value = String(parseInt(dp[2], 10) || '');
+                                                                if (t && t.indexOf(':') !== -1) {
+                                                                    var tp = t.split(':');
+                                                                    hH.value = String(parseInt(tp[0], 10));
+                                                                    hI.value = tp[1];
+                                                                } else {
+                                                                    hH.value = '0';
+                                                                    hI.value = '00';
+                                                                }
+                                                            }
+                                                            dateIn.addEventListener('change', sync);
+                                                            dateIn.addEventListener('input', sync);
+                                                            timeIn.addEventListener('change', sync);
+                                                            timeIn.addEventListener('input', sync);
+                                                            clearBtn.addEventListener('click', function () {
+                                                                dateIn.value = '';
+                                                                timeIn.value = '';
+                                                                dateIn.dispatchEvent(new Event('change', { bubbles: true }));
+                                                                sync();
+                                                            });
+                                                            sync();
+                                                        });
+                                                    })();
+                                                    </script>
                                                     <?php
                                                 }
                                                 if ($show_langs) { ?>
