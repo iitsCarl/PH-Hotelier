@@ -25,6 +25,13 @@ final class Edition
     public static function current(): string
     {
         if (self::$current === null) {
+            if (defined('PMS_HOTEL_MODE')) {
+                $mode = strtolower(trim((string) PMS_HOTEL_MODE));
+                if ($mode === self::MULTI || $mode === self::RESORT) {
+                    self::$current = $mode;
+                    return self::$current;
+                }
+            }
             $json = @file_get_contents(dirname(__DIR__) . '/extension.json');
             $manifest = is_string($json) ? json_decode($json, true) : null;
             self::$current = self::fromManifest(is_array($manifest) ? $manifest : []);

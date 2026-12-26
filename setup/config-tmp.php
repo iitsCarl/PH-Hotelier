@@ -57,3 +57,4 @@ define('PMS_CAPTCHA_SKEY', ''); // ReCAPTCHA secret key
 define('PMS_CAPTCHA_SCORE', '0.5'); // reCAPTCHA v3: a form scored below it is refused (0.1 to 0.9)
 define('PMS_CAPTCHA_POW', '0'); // 1: the forms ask the browser for a proof of work, without a third party (ProofOfWork)
 define('PMS_SEARCH_ENABLED', '0');
+define('PMS_HOTEL_MODE', 'resort'); // 'resort' (single property) or 'multi' (multiple properties)

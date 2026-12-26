@@ -63,7 +63,7 @@ class Extension extends \Pandao\Common\Core\Extensions\Extension
             'GET' => [HotelsController::class, 'show'],
             'POST' => [HotelsController::class, 'request']
         ]);
-        if ($multi) {
+        if ($multi && class_exists(DestinationsController::class)) {
             $registry->frontRoute('multiresorts_destinations', ['GET' => [DestinationsController::class, 'index']]);
             $registry->frontRoute(CatalogRepository::DESTINATION_MODEL, [
                 'resolve' => [CatalogRepository::class, 'resolveDestination'],
@@ -142,6 +142,9 @@ class Extension extends \Pandao\Common\Core\Extensions\Extension
             'css' => array_merge(['vendor/flatpickr/flatpickr.min.css'], $styles)
         ]);
         foreach ($multi ? ['hotels' => 'HOTELS', 'destinations' => 'DESTINATIONS', 'rooms' => 'ROOMS'] : ['rooms' => 'ROOMS'] as $block => $key) {
+            if (!is_file(dirname(__DIR__) . '/templates/widgets/multiresorts_featured_' . $block . '.php')) {
+                continue;
+            }
             $registry->widget('multiresorts_featured_' . $block, [
                 'label' => '[MR_WIDGET_FEATURED_' . $key . ']',
                 'capabilities' => ['dynamic_content'],

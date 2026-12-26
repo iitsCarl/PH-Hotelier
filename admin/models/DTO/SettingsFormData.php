@@ -118,7 +118,8 @@ final class SettingsFormData
             'pms_captcha_skey' => $secret('captcha_skey', 'pms_captcha_skey', 500),
             'pms_captcha_score' => $captchaScore(),
             'pms_captcha_pow' => $boolean('captcha_pow'),
-            'pms_search_enabled' => $boolean('pms_search_enabled')
+            'pms_search_enabled' => $boolean('pms_search_enabled'),
+            'pms_hotel_mode' => $post('pms_hotel_mode') === 'multi' ? 'multi' : 'resort'
         ];
     }
 

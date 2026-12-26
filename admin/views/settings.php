@@ -252,6 +252,25 @@ if ($pastedGoogleId !== '') {
                                         <div class="field-notice text-danger" rel="pms_search_enabled"></div>
                                     </div>
                                 </div>
+                                <!-- Hotel Mode: Single Resort vs Multi-Resort -->
+                                <div class="mb-3 row">
+                                    <label class="col-lg-3 col-form-label">Property Mode</label>
+                                    <div class="col-lg-9 col-xxl-6">
+                                        <?php $hotelMode = (($config_tmp['pms_hotel_mode'] ?? 'resort') === 'multi') ? 'multi' : 'resort'; ?>
+                                        <div class="form-check form-check-inline mt-1">
+                                            <input class="form-check-input" type="radio" name="pms_hotel_mode" id="pms_hotel_mode_resort" value="resort" <?php if ($hotelMode === 'resort') echo 'checked'; ?>>
+                                            <label class="form-check-label" for="pms_hotel_mode_resort">Single Resort</label>
+                                        </div>
+                                        <div class="form-check form-check-inline mt-1">
+                                            <input class="form-check-input" type="radio" name="pms_hotel_mode" id="pms_hotel_mode_multi" value="multi" <?php if ($hotelMode === 'multi') echo 'checked'; ?>>
+                                            <label class="form-check-label" for="pms_hotel_mode_multi">Multi-Resort</label>
+                                        </div>
+                                        <div class="form-text text-muted">
+                                            <strong>Single Resort</strong> shows one property at <code>/rooms</code>. <strong>Multi-Resort</strong> lets you add and manage multiple properties with a listing page at <code>/hotels</code> and map view. Switching updates page titles and routes automatically.
+                                        </div>
+                                        <div class="field-notice text-danger" rel="pms_hotel_mode"></div>
+                                    </div>
+                                </div>
                                 <!-- Google Maps API Key -->
                                 <div class="mb-2 row">
                                     <label class="col-lg-3 col-form-label"><?php echo $adminContext->texts['GMAPS_API_KEY']; ?></label>
