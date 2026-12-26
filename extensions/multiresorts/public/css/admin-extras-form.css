@@ -1,0 +1,201 @@
+/* Shared modern card layout for all Extras admin forms (Service, Coupon, Activity, Activity Session) */
+
+.mr-svc-form .mr-svc-card {
+    border-radius: 1rem;
+}
+.mr-svc-form .mr-svc-card__head {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .95rem 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, .08);
+    font-weight: 700;
+    font-size: .98rem;
+}
+.mr-svc-form .mr-svc-card__head i {
+    color: var(--theme-color-1, #7c3aed);
+    font-size: 1rem;
+}
+.mr-svc-form .mr-svc-card__body {
+    padding: 1.15rem 1.25rem;
+}
+.mr-svc-form .mr-svc-label {
+    display: block;
+    margin-bottom: .35rem;
+    font-weight: 600;
+    font-size: .88rem;
+}
+.mr-svc-form .mr-svc-help {
+    display: flex;
+    align-items: flex-start;
+    gap: .3rem;
+    margin-top: .35rem;
+    color: var(--bs-secondary-color, #64748b);
+    font-size: .78rem;
+    line-height: 1.38;
+}
+.mr-svc-form .mr-svc-help i {
+    margin-top: .15rem;
+    opacity: .75;
+}
+.mr-svc-form .mr-svc-control > .form-control,
+.mr-svc-form .mr-svc-control > .form-select,
+.mr-svc-form .mr-svc-control > .input-group {
+    width: 100%;
+    max-width: 100%;
+}
+.mr-svc-form .mr-svc-control textarea.form-control {
+    min-height: 92px;
+    resize: vertical;
+}
+.mr-svc-form .mr-svc-radios {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding-top: .1rem;
+}
+.mr-svc-form .mr-svc-radios .form-check {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: .45rem .85rem;
+    border: 1px solid var(--bs-border-color, #dbe2ee);
+    border-radius: .65rem;
+    background: var(--bs-body-bg, #fff);
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+.mr-svc-form .mr-svc-radios .form-check:has(input:checked) {
+    border-color: var(--theme-color-1, #7c3aed);
+    background: rgba(124, 58, 237, .08);
+}
+.mr-svc-form .mr-svc-radios .form-check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: .88rem;
+}
+.mr-svc-form .mr-svc-radios .form-check-input {
+    float: none;
+    margin: 0;
+}
+.mr-svc-form .mr-svc-rooms-picker {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: .75rem;
+}
+.mr-svc-form .mr-svc-rooms-picker > select.form-select {
+    width: 100%;
+    min-width: 0;
+    height: 180px;
+    padding: .45rem;
+    border-radius: .7rem;
+}
+.mr-svc-form .mr-svc-rooms-picker > .text-center {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+}
+.mr-svc-form .mr-svc-rooms-picker > .text-center .mb-2 {
+    margin-bottom: 0 !important;
+}
+.mr-svc-form .mr-svc-release-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+}
+.mr-svc-form .mr-svc-release-item {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin: 0;
+    padding: .5rem .7rem;
+    border: 1px solid var(--bs-border-color, #dbe2ee);
+    border-radius: .65rem;
+    background: var(--bs-body-bg, #fff);
+    cursor: pointer;
+    font-size: .86rem;
+    font-weight: 500;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+.mr-svc-form .mr-svc-release-item:has(input:checked) {
+    border-color: var(--theme-color-1, #7c3aed);
+    background: rgba(124, 58, 237, .09);
+}
+.mr-svc-form .mr-svc-release-item input {
+    margin: 0;
+}
+.mr-svc-form .mr-svc-mandatory-box {
+    padding: .75rem .9rem;
+    border: 1px solid var(--bs-border-color, #dbe2ee);
+    border-radius: .75rem;
+    background: var(--bs-tertiary-bg, #f8fafc);
+}
+.mr-svc-form .mr-svc-mandatory-box .form-check {
+    margin: 0;
+}
+.mr-svc-form .mr-svc-icon-field .mr-icon-picker {
+    max-height: 22rem;
+    margin-top: .65rem;
+}
+.mr-svc-form .mr-svc-icon-field .form-select {
+    width: 100%;
+}
+.mr-svc-form .mr-svc-date-input .input-group,
+.mr-svc-form .mr-svc-date-input > input,
+.mr-svc-form .mr-svc-date-input > div {
+    width: 100%;
+}
+.mr-svc-form .mr-svc-code-input input {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+.mr-svc-form .medias-gallery {
+    margin-top: 0 !important;
+}
+.mr-svc-form .medias-gallery legend {
+    font-size: .92rem;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(15, 23, 42, .08);
+    padding-bottom: .65rem;
+    margin-bottom: .85rem;
+}
+
+/* Dark mode */
+html.dark .mr-svc-form .mr-svc-card__head,
+html.dark .mr-svc-form .medias-gallery legend {
+    border-bottom-color: var(--gogo-border-soft, rgba(255, 255, 255, .1));
+}
+html.dark .mr-svc-form .mr-svc-radios .form-check,
+html.dark .mr-svc-form .mr-svc-release-item {
+    background: var(--gogo-paper, #1f2430);
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .12));
+    color: var(--gogo-text, #e2e8f0);
+}
+html.dark .mr-svc-form .mr-svc-radios .form-check:has(input:checked),
+html.dark .mr-svc-form .mr-svc-release-item:has(input:checked) {
+    border-color: var(--theme-color-1, #a78bfa);
+    background: rgba(167, 139, 250, .14);
+}
+html.dark .mr-svc-form .mr-svc-mandatory-box {
+    background: var(--gogo-subtle, rgba(255, 255, 255, .04));
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .12));
+}
+html.dark .mr-svc-form .mr-svc-help {
+    color: var(--gogo-muted, #94a3b8);
+}
+
+@media (max-width: 767.98px) {
+    .mr-svc-form .mr-svc-rooms-picker {
+        grid-template-columns: 1fr;
+    }
+    .mr-svc-form .mr-svc-rooms-picker > .text-center {
+        flex-direction: row;
+        justify-content: center;
+    }
+}

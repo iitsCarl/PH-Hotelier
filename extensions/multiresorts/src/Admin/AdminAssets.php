@@ -18,12 +18,18 @@ final class AdminAssets
     /** Modules whose form chooses an icon. */
     private const PICKER_MODULES = ['facility', 'service'];
 
+    /** Modules whose forms share the compact Extras card layout. */
+    private const EXTRAS_FORM_MODULES = ['service', 'coupon', 'hotel_activity', 'hotel_activity_session'];
+
     public static function head($adminContext): void
     {
         // The dashboard, a page of DevCarl CMS without module: the start of the catalogue comes first.
         if (!defined('MODULE') && ($_GET['module'] ?? '') === 'dashboard') {
             echo '<script src="' . HtmlUtils::escape(UrlUtils::extensionAsset('multiresorts', 'js/admin-dashboard.js')) . '" defer></script>' . "\n";
             return;
+        }
+        if (defined('MODULE') && in_array(MODULE, self::EXTRAS_FORM_MODULES, true)) {
+            echo '<link rel="stylesheet" href="' . HtmlUtils::escape(UrlUtils::extensionAsset('multiresorts', 'css/admin-extras-form.css')) . '">' . "\n";
         }
         if (!defined('MODULE') || !in_array(MODULE, self::ICON_MODULES, true)) {
             return;
