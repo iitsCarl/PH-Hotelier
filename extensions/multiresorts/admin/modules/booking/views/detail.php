@@ -1,6 +1,7 @@
 <?php
 
 use Pandao\Common\Utils\HtmlUtils;
+use Pandao\Common\Utils\UrlUtils;
 use Pandao\Extensions\Multiresorts\Booking\BookingStatus;
 use Pandao\Extensions\Multiresorts\Payments\PaymentMethod;
 use Pandao\Extensions\Multiresorts\Repositories\PaymentRepository;
@@ -24,15 +25,38 @@ $statusTones = [
     BookingStatus::CONFIRMED => 'success',
     BookingStatus::CANCELLED => 'secondary'
 ];
-$paymentTones = [PaymentRepository::PAID => 'success', PaymentRepository::PENDING => 'warning text-dark', PaymentRepository::FAILED => 'danger', PaymentRepository::CANCELLED => 'secondary', PaymentRepository::REFUNDED => 'info text-dark'];
+$paymentTones = [
+    PaymentRepository::PAID => 'success',
+    PaymentRepository::PENDING => 'warning text-dark',
+    PaymentRepository::FAILED => 'danger',
+    PaymentRepository::CANCELLED => 'secondary',
+    PaymentRepository::REFUNDED => 'info text-dark'
+];
 $methodLabel = static function (string $method) use ($text) {
     return $text('MR_METHOD_' . strtoupper($method), $method);
 };
 $cents = static function (int $value) use ($format) {
     return $format->cents($value);
 };
+$formatTimestamp = static function (int $ts): string {
+    return $ts > 0 ? date('M j, Y · g:i A', $ts) : '';
+};
+$formatClock = static function (string $time): string {
+    $time = trim($time);
+    if (preg_match('/^(\d{1,2}):(\d{2})(?::\d{2})?$/', $time, $m)) {
+        $ts = mktime((int) $m[1], (int) $m[2], 0, 1, 1, 2000);
+        if ($ts !== false) {
+            return date('g:i A', $ts);
+        }
+    }
+    return $time;
+};
+$isXendit = static function (string $method): bool {
+    return stripos($method, 'xendit') !== false;
+};
+$xenditLogoUrl = UrlUtils::extensionAsset('multiresorts', 'images/xendit-logo.svg');
 $awaited = in_array($status, [BookingStatus::PENDING, BookingStatus::AWAITING_PAYMENT], true) ? $bookingDue : 0;
-$deadline = $booking['expires_at'] !== null ? date('Y-m-d H:i', (int) $booking['expires_at']) : '';
+$deadline = $booking['expires_at'] !== null ? $formatTimestamp((int) $booking['expires_at']) : '';
 $statusLabel = static function (string $value) use ($text) {
     return $text('MR_STATUS_' . strtoupper($value), $value);
 };
@@ -50,19 +74,400 @@ $platformLabel = $imported ? ($platformLabels[(string) $bookingOrigin['platform'
 $amount = static function ($value) use ($format, $imported) {
     return $imported && (float) $value === 0.0 ? '—' : $format->amount((string) $value);
 };
+
+// Aggregate guest count & payment progress for the quick-glance summary strip.
+$totalAdults = 0;
+$totalChildren = 0;
+$unplacedRooms = 0;
+foreach ($booking['rooms'] ?? [] as $r) {
+    $totalAdults += (int) ($r['adults'] ?? 0);
+    $totalChildren += count($r['children_ages'] ?? []);
+    if (($r['unit'] ?? null) === null) {
+        $unplacedRooms++;
+    }
+}
+$totalGuestsSummary = $imported && $totalAdults === 0
+    ? '—'
+    : sprintf($totalAdults === 1 ? '%d adult' : '%d adults', $totalAdults)
+        . ($totalChildren > 0 ? ', ' . sprintf($totalChildren === 1 ? '%d child' : '%d children', $totalChildren) : '');
+
+$totalFloat = (float) ($booking['total'] ?? 0);
+$paidFloat = (float) ($booking['paid'] ?? 0);
+$balanceCents = (int) $bookingBalance;
+$paidPct = $totalFloat > 0 ? (int) min(100, max(0, round(($paidFloat / $totalFloat) * 100))) : 0;
+if ($totalFloat > 0 && $balanceCents <= 0) {
+    $payBadgeLabel = 'Paid in full';
+    $payBadgeTone = 'success';
+} elseif ($paidFloat > 0) {
+    $payBadgeLabel = $paidPct . '% paid';
+    $payBadgeTone = 'warning text-dark';
+} else {
+    $payBadgeLabel = 'Unpaid';
+    $payBadgeTone = 'secondary';
+}
+
+$guestFullName = trim((string) $booking['firstname'] . ' ' . (string) $booking['lastname']);
+$initials = '';
+if ($guestFullName !== '') {
+    $parts = preg_split('/\s+/', $guestFullName) ?: [];
+    foreach (array_slice($parts, 0, 2) as $part) {
+        $initials .= mb_strtoupper(mb_substr($part, 0, 1));
+    }
+}
+if ($initials === '') {
+    $initials = 'G';
+}
+$normalizeText = static function (string $val): string {
+    return strtolower(trim((string) preg_replace('/[^a-z0-9]+/i', '', $val)));
+};
 ?>
+
+<style>
+.mr-bk-detail .mr-bk-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .85rem;
+    margin-bottom: 1.25rem;
+}
+.mr-bk-detail .mr-bk-kpi {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    padding: 1rem 1.15rem;
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 1rem;
+    background: var(--bs-body-bg, #fff);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .04);
+}
+.mr-bk-detail .mr-bk-kpi__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: .85rem;
+    background: rgba(124, 58, 237, .1);
+    color: var(--theme-color-1, #7c3aed);
+    font-size: 1.15rem;
+}
+.mr-bk-detail .mr-bk-kpi--paid .mr-bk-kpi__icon {
+    background: rgba(16, 185, 129, .12);
+    color: #059669;
+}
+.mr-bk-detail .mr-bk-kpi--balance .mr-bk-kpi__icon {
+    background: rgba(245, 158, 11, .14);
+    color: #d97706;
+}
+.mr-bk-detail .mr-bk-kpi--balance.is-settled .mr-bk-kpi__icon {
+    background: rgba(16, 185, 129, .12);
+    color: #059669;
+}
+.mr-bk-detail .mr-bk-kpi__label {
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color, #64748b);
+}
+.mr-bk-detail .mr-bk-kpi__value {
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--bs-body-color, #0f172a);
+}
+.mr-bk-detail .mr-bk-kpi__sub {
+    font-size: .78rem;
+    color: var(--bs-secondary-color, #64748b);
+    margin-top: .1rem;
+}
+.mr-bk-detail .mr-bk-card {
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 1rem;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, .04);
+    overflow: hidden;
+}
+.mr-bk-detail .mr-bk-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem;
+    padding: .95rem 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, .07);
+    background: rgba(248, 250, 252, .85);
+}
+.mr-bk-detail .mr-bk-card__title {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    font-size: .82rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--bs-body-color, #334155);
+}
+.mr-bk-detail .mr-bk-card__title i {
+    color: var(--theme-color-1, #7c3aed);
+}
+.mr-bk-detail .mr-bk-stay-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, .07);
+}
+.mr-bk-detail .mr-bk-stay-dates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .85rem;
+}
+.mr-bk-detail .mr-bk-date-chip {
+    padding: .5rem .85rem;
+    border-radius: .7rem;
+    background: var(--bs-tertiary-bg, #f1f5f9);
+    border: 1px solid rgba(15, 23, 42, .06);
+}
+.mr-bk-detail .mr-bk-date-chip small {
+    display: block;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color, #64748b);
+}
+.mr-bk-detail .mr-bk-date-chip strong {
+    font-size: .92rem;
+    color: var(--bs-body-color, #0f172a);
+}
+.mr-bk-detail .mr-bk-table th {
+    font-size: .74rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color, #64748b);
+    background: var(--bs-tertiary-bg, #f8fafc);
+    text-align: left;
+    border-bottom-width: 1px;
+    padding: .72rem 1rem;
+}
+.mr-bk-detail .mr-bk-table th.text-end {
+    text-align: right;
+}
+.mr-bk-detail .mr-bk-table td {
+    padding: .78rem 1rem;
+    vertical-align: middle;
+}
+.mr-bk-detail .mr-bk-table .mr-bk-subrow td {
+    padding-top: .58rem;
+    padding-bottom: .58rem;
+    font-size: .92rem;
+}
+.mr-bk-detail .mr-bk-table .mr-bk-room-badge {
+    font-weight: 700;
+    font-size: .74rem;
+    padding: .24rem .5rem;
+    border-radius: 9999px;
+    background: rgba(124, 58, 237, .1);
+    color: var(--theme-color-1, #7c3aed);
+}
+.mr-bk-detail .mr-bk-table tfoot .mr-bk-total-row th,
+.mr-bk-detail .mr-bk-table tfoot .mr-bk-total-row td {
+    padding: .9rem 1rem;
+    font-size: 1.04rem;
+    font-weight: 800;
+    background: rgba(124, 58, 237, .06);
+    border-top: 2px solid rgba(124, 58, 237, .22);
+}
+.mr-bk-detail .mr-bk-table tfoot .mr-bk-balance-row td {
+    padding: .58rem 1rem;
+    font-size: .9rem;
+    border-top: 0;
+}
+.mr-bk-detail .mr-bk-pay-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+    margin-bottom: .85rem;
+}
+.mr-bk-detail .mr-bk-pay-metric {
+    padding: .85rem 1rem;
+    border-radius: .8rem;
+    border: 1px solid rgba(15, 23, 42, .08);
+    background: var(--bs-tertiary-bg, #f8fafc);
+}
+.mr-bk-detail .mr-bk-pay-metric--paid {
+    background: rgba(16, 185, 129, .08);
+    border-color: rgba(16, 185, 129, .24);
+}
+.mr-bk-detail .mr-bk-pay-metric--due {
+    background: rgba(245, 158, 11, .09);
+    border-color: rgba(245, 158, 11, .28);
+}
+.mr-bk-detail .mr-bk-pay-metric small {
+    display: block;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color, #64748b);
+    margin-bottom: .2rem;
+}
+.mr-bk-detail .mr-bk-pay-metric strong {
+    font-size: 1.18rem;
+    font-weight: 800;
+}
+.mr-bk-detail .mr-bk-progress {
+    height: 7px;
+    border-radius: 9999px;
+    background: rgba(15, 23, 42, .08);
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+.mr-bk-detail .mr-bk-progress__bar {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #10b981, #059669);
+    transition: width .3s ease;
+}
+.mr-bk-detail .mr-bk-ref {
+    display: inline-block;
+    padding: .16rem .45rem;
+    border-radius: .4rem;
+    background: var(--bs-tertiary-bg, #f1f5f9);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: .78rem;
+    color: var(--bs-body-color, #334155);
+}
+.mr-bk-detail .mr-bk-xendit-logo {
+    height: 16px;
+    width: auto;
+    vertical-align: -3px;
+}
+.mr-bk-detail .mr-bk-record-box {
+    margin-top: .75rem;
+    padding: 1rem;
+    border-radius: .85rem;
+    border: 1px dashed rgba(124, 58, 237, .35);
+    background: rgba(124, 58, 237, .03);
+}
+.mr-bk-detail .mr-bk-guest-head {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    margin-bottom: .95rem;
+}
+.mr-bk-detail .mr-bk-avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #16243d, #2c436b);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: .04em;
+}
+.mr-bk-detail .mr-bk-contact-list {
+    display: grid;
+    gap: .5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.mr-bk-detail .mr-bk-contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+    padding: .5rem .7rem;
+    border-radius: .65rem;
+    background: var(--bs-tertiary-bg, #f8fafc);
+    font-size: .9rem;
+    word-break: break-word;
+}
+.mr-bk-detail .mr-bk-contact-item i {
+    margin-top: .22rem;
+    color: var(--theme-color-1, #7c3aed);
+}
+.mr-bk-detail .mr-bk-notify-box {
+    padding: .55rem .75rem;
+    border-radius: .65rem;
+    background: var(--bs-tertiary-bg, #f8fafc);
+    border: 1px solid rgba(15, 23, 42, .06);
+}
+html.dark .mr-bk-detail .mr-bk-kpi,
+html.dark .mr-bk-detail .mr-bk-card {
+    background: var(--gogo-paper, #1f2430);
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .1));
+}
+html.dark .mr-bk-detail .mr-bk-card__head,
+html.dark .mr-bk-detail .mr-bk-stay-banner,
+html.dark .mr-bk-detail .mr-bk-table th {
+    background: var(--gogo-subtle, rgba(255, 255, 255, .04));
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .09));
+}
+html.dark .mr-bk-detail .mr-bk-date-chip,
+html.dark .mr-bk-detail .mr-bk-pay-metric,
+html.dark .mr-bk-detail .mr-bk-contact-item,
+html.dark .mr-bk-detail .mr-bk-notify-box,
+html.dark .mr-bk-detail .mr-bk-ref {
+    background: var(--gogo-subtle, rgba(255, 255, 255, .05));
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .1));
+    color: var(--gogo-text, #e2e8f0);
+}
+html.dark .mr-bk-detail .mr-bk-kpi__value,
+html.dark .mr-bk-detail .mr-bk-date-chip strong,
+html.dark .mr-bk-detail .mr-bk-card__title {
+    color: var(--gogo-text-strong, #f8fafc);
+}
+html.dark .mr-bk-detail .mr-bk-table tfoot .mr-bk-total-row th,
+html.dark .mr-bk-detail .mr-bk-table tfoot .mr-bk-total-row td {
+    background: rgba(167, 139, 250, .12);
+    border-top-color: rgba(167, 139, 250, .35);
+}
+html.dark .mr-bk-detail .mr-bk-pay-metric--paid {
+    background: rgba(16, 185, 129, .14);
+    border-color: rgba(16, 185, 129, .32);
+}
+html.dark .mr-bk-detail .mr-bk-pay-metric--due {
+    background: rgba(245, 158, 11, .14);
+    border-color: rgba(245, 158, 11, .34);
+}
+@media (max-width: 1199.98px) {
+    .mr-bk-detail .mr-bk-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 575.98px) {
+    .mr-bk-detail .mr-bk-kpi-strip,
+    .mr-bk-detail .mr-bk-pay-metrics {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
 <div class="container-fluid">
     <div class="row">
-        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-5 mr-booking-sheet">
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-5 mr-booking-sheet mr-bk-detail">
             <?php
             $contentHeaderTitle = sprintf($text('MR_BOOKING_TITLE', 'Booking %s'), $booking['reference']);
             $contentHeaderIcon = defined('ICON') ? ICON : 'calendar-check';
-            $contentHeaderSubtitle = '<p class="mb-0 mt-1"><span class="badge bg-' . $statusTones[$status] . '">' . $e($statusLabel($status)) . '</span> '
+            $contentHeaderSubtitle = '<p class="mb-0 mt-1 d-flex flex-wrap align-items-center gap-2">'
+                . '<span class="badge rounded-pill bg-' . $statusTones[$status] . '">' . $e($statusLabel($status)) . '</span>'
+                . (!$imported ? '<span class="badge rounded-pill bg-' . $payBadgeTone . '">' . $e($payBadgeLabel) . '</span>' : '')
+                . ($unplacedRooms > 0 ? '<span class="badge rounded-pill bg-warning text-dark"><i class="fa-light fa-triangle-exclamation"></i> ' . $e($unplacedRooms === 1 ? '1 room to assign' : $unplacedRooms . ' rooms to assign') . '</span>' : '')
                 . ($status === BookingStatus::CANCELLED && ($booking['cancelled_by'] ?? '') === 'guest'
-                    ? '<span class="badge bg-light text-dark border">' . $e(sprintf($text('MR_CANCELLED_BY_GUEST', 'Cancelled online by the guest on %s'), date('Y-m-d H:i', (int) $booking['cancel_date']))) . '</span> '
+                    ? '<span class="badge rounded-pill bg-light text-dark border">' . $e(sprintf($text('MR_CANCELLED_BY_GUEST', 'Cancelled online by the guest on %s'), $formatTimestamp((int) $booking['cancel_date']))) . '</span>'
                     : '')
-                . ($imported ? '<span class="mr-platform mr-platform-' . $e($bookingOrigin['platform']) . '">' . $e($platformLabel) . '</span> ' : '')
-                . '<span class="text-muted small">' . $e(sprintf($imported ? $text('MR_IMPORTED_AT', 'Imported on %s') : $text('MR_BOOKED_AT', 'Booked on %s'), date('Y-m-d H:i', (int) $booking['add_date']))) . '</span></p>';
+                . ($imported ? '<span class="mr-platform mr-platform-' . $e($bookingOrigin['platform']) . '">' . $e($platformLabel) . '</span>' : '')
+                . '<span class="text-muted small"><i class="fa-light fa-clock"></i> ' . $e(sprintf($imported ? $text('MR_IMPORTED_AT', 'Imported on %s') : $text('MR_BOOKED_AT', 'Booked on %s'), $formatTimestamp((int) $booking['add_date']))) . '</span></p>';
             $contentHeaderActions = ($canEdit && $status !== BookingStatus::CANCELLED && !$imported
                     ? '<a class="btn btn-primary" href="module=booking&amp;view=edit&amp;id=' . (int) $booking['id'] . '"><i class="fa-light fa-fw fa-pen"></i> ' . $e($text('MR_EDIT', 'Change')) . '</a> '
                     : '')
@@ -72,28 +477,67 @@ $amount = static function ($value) use ($format, $imported) {
             require SYSBASE . PMS_ADMIN_FOLDER . '/views/partials/content_header.php';
             ?>
 
-            <div class="row g-4">
+            <!-- Quick-Glance KPI Strip for Receptionist / Manager -->
+            <div class="mr-bk-kpi-strip">
+                <div class="mr-bk-kpi">
+                    <span class="mr-bk-kpi__icon"><i class="fa-light fa-calendar-range" aria-hidden="true"></i></span>
+                    <div>
+                        <div class="mr-bk-kpi__label"><?php echo $e($text('MR_STAY', 'Stay')); ?></div>
+                        <div class="mr-bk-kpi__value"><?php echo $e(sprintf((int) $booking['nights'] > 1 ? $text('MR_NIGHTS', '%d nights') : $text('MR_NIGHT', '%d night'), (int) $booking['nights'])); ?></div>
+                        <div class="mr-bk-kpi__sub"><?php echo $e($format->dayDate($arrival)); ?> → <?php echo $e($format->dayDate($departure)); ?></div>
+                    </div>
+                </div>
+                <div class="mr-bk-kpi">
+                    <span class="mr-bk-kpi__icon"><i class="fa-light fa-user-group" aria-hidden="true"></i></span>
+                    <div>
+                        <div class="mr-bk-kpi__label"><?php echo $e($text('MR_GUESTS', 'Guests')); ?></div>
+                        <div class="mr-bk-kpi__value"><?php echo $e($totalGuestsSummary); ?></div>
+                        <div class="mr-bk-kpi__sub"><?php echo count($booking['rooms'] ?? []); ?> <?php echo count($booking['rooms'] ?? []) === 1 ? 'room' : 'rooms'; ?></div>
+                    </div>
+                </div>
+                <div class="mr-bk-kpi mr-bk-kpi--paid">
+                    <span class="mr-bk-kpi__icon"><i class="fa-light fa-circle-check" aria-hidden="true"></i></span>
+                    <div>
+                        <div class="mr-bk-kpi__label"><?php echo $e($text('MR_AMOUNT_PAID_LABEL', 'Paid')); ?></div>
+                        <div class="mr-bk-kpi__value text-success"><?php echo $e($amount($booking['paid'])); ?></div>
+                        <div class="mr-bk-kpi__sub"><?php echo $e($text('MR_TOTAL', 'Total')); ?>: <?php echo $e($amount($booking['total'])); ?></div>
+                    </div>
+                </div>
+                <div class="mr-bk-kpi mr-bk-kpi--balance<?php echo $balanceCents <= 0 ? ' is-settled' : ''; ?>">
+                    <span class="mr-bk-kpi__icon"><i class="fa-light <?php echo $balanceCents <= 0 ? 'fa-badge-check' : 'fa-wallet'; ?>" aria-hidden="true"></i></span>
+                    <div>
+                        <div class="mr-bk-kpi__label"><?php echo $e($text('MR_BALANCE', 'Balance Due')); ?></div>
+                        <div class="mr-bk-kpi__value <?php echo $balanceCents <= 0 ? 'text-success' : 'text-warning-emphasis'; ?>"><?php echo $e($cents($bookingBalance)); ?></div>
+                        <div class="mr-bk-kpi__sub"><?php echo $balanceCents <= 0 ? 'Fully settled' : $paidPct . '% collected'; ?></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 align-items-start">
+                <!-- Main Column -->
                 <div class="col-xl-8">
-                    <div class="card mb-4">
-                        <div class="card-body">
-                            <h2 class="h5 mb-3"><?php echo $e($bookingHotel['title']); ?></h2>
-                            <div class="row g-3 mb-2">
-                                <div class="col-sm-4">
-                                    <div class="text-muted small text-uppercase"><?php echo $e($text('MR_ARRIVAL', 'Arrival')); ?></div>
+                    <!-- Stay & Charge Breakdown -->
+                    <div class="card mr-bk-card mb-4">
+                        <div class="mr-bk-card__head">
+                            <h2 class="mr-bk-card__title"><i class="fa-light fa-hotel" aria-hidden="true"></i> <?php echo $e($bookingHotel['title']); ?></h2>
+                            <span class="badge bg-light text-dark border"><?php echo $e(sprintf((int) $booking['nights'] > 1 ? $text('MR_NIGHTS', '%d nights') : $text('MR_NIGHT', '%d night'), (int) $booking['nights'])); ?></span>
+                        </div>
+                        <div class="mr-bk-stay-banner">
+                            <div class="mr-bk-stay-dates">
+                                <div class="mr-bk-date-chip">
+                                    <small><?php echo $e($text('MR_ARRIVAL', 'Check-in')); ?></small>
                                     <strong><?php echo $e($format->dayDate($arrival)); ?> <?php echo (int) substr($arrival, 0, 4); ?></strong>
                                 </div>
-                                <div class="col-sm-4">
-                                    <div class="text-muted small text-uppercase"><?php echo $e($text('MR_DEPARTURE', 'Departure')); ?></div>
+                                <i class="fa-light fa-arrow-right text-muted" aria-hidden="true"></i>
+                                <div class="mr-bk-date-chip">
+                                    <small><?php echo $e($text('MR_DEPARTURE', 'Check-out')); ?></small>
                                     <strong><?php echo $e($format->dayDate($departure)); ?> <?php echo (int) substr($departure, 0, 4); ?></strong>
-                                </div>
-                                <div class="col-sm-4">
-                                    <div class="text-muted small text-uppercase"><?php echo $e($text('MR_STAY', 'Stay')); ?></div>
-                                    <strong><?php echo $e(sprintf((int) $booking['nights'] > 1 ? $text('MR_NIGHTS', '%d nights') : $text('MR_NIGHT', '%d night'), (int) $booking['nights'])); ?></strong>
                                 </div>
                             </div>
                         </div>
+
                         <div class="table-responsive">
-                            <table class="table mb-0 align-middle">
+                            <table class="table mr-bk-table mb-0 align-middle">
                                 <thead>
                                     <tr>
                                         <th><?php echo $e($text('MR_ROOM', 'Room')); ?></th>
@@ -103,98 +547,141 @@ $amount = static function ($value) use ($format, $imported) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php foreach ($booking['rooms'] as $room): ?>
+                                    <?php foreach ($booking['rooms'] as $room):
+                                        $planTitle = (string) $room['rate_plan_title'];
+                                        $nonRefundLabel = (string) $text('MR_NON_REFUNDABLE', 'Non-refundable');
+                                        $showNonRefundBadge = !(int) $room['refundable'] && $normalizeText($planTitle) !== $normalizeText($nonRefundLabel); ?>
                                         <tr>
                                             <td>
-                                                <strong><?php echo $e($room['room_title']); ?></strong>
-                                                <?php if ($room['unit'] !== null && isset($bookingUnits[(int) $room['id_room']][(int) $room['unit']])): ?>
-                                                    <span class="badge bg-light text-dark border"><?php echo $e($bookingUnits[(int) $room['id_room']][(int) $room['unit']]); ?></span>
-                                                <?php elseif ($room['unit'] === null): ?>
-                                                    <span class="badge bg-warning text-dark"><?php echo $e($text('MR_TO_PLACE', 'To place')); ?></span>
-                                                <?php endif; ?>
+                                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                                    <strong><?php echo $e($room['room_title']); ?></strong>
+                                                    <?php if ($room['unit'] !== null && isset($bookingUnits[(int) $room['id_room']][(int) $room['unit']])): ?>
+                                                        <span class="mr-bk-room-badge"><?php echo $e($bookingUnits[(int) $room['id_room']][(int) $room['unit']]); ?></span>
+                                                    <?php elseif ($room['unit'] === null): ?>
+                                                        <span class="badge bg-warning text-dark"><?php echo $e($text('MR_TO_PLACE', 'To place')); ?></span>
+                                                    <?php endif; ?>
+                                                </div>
                                             </td>
                                             <td>
-                                                <?php echo $e($room['rate_plan_title']); ?>
-                                                <?php if (!(int) $room['refundable']): ?><span class="badge bg-light text-dark border"><?php echo $e($text('MR_NON_REFUNDABLE', 'Non-refundable')); ?></span><?php endif; ?>
+                                                <span><?php echo $e($planTitle); ?></span>
+                                                <?php if ($showNonRefundBadge): ?>
+                                                    <span class="badge bg-light text-dark border ms-1"><?php echo $e($nonRefundLabel); ?></span>
+                                                <?php endif; ?>
                                             </td>
                                             <td><?php echo $e($imported && (int) $room['adults'] === 0 ? '—' : $guests((int) $room['adults'], $room['children_ages'])); ?></td>
-                                            <td class="text-end"><?php echo $e($amount($room['amount'])); ?></td>
+                                            <td class="text-end fw-semibold text-nowrap"><?php echo $e($amount($room['amount'])); ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                     <?php foreach ($booking['services'] ?? [] as $service): ?>
-                                        <tr>
+                                        <tr class="mr-bk-subrow">
                                             <td colspan="3">
-                                                <i class="fa-light fa-fw fa-plus text-muted"></i> <?php echo $e($service['title']); ?><?php echo (int) $service['quantity'] > 1 ? ' × ' . (int) $service['quantity'] : ''; ?>
-                                                <?php if ((int) $service['mandatory'] === 1): ?><span class="badge bg-light text-dark border"><?php echo $e($text('MR_SERVICE_MANDATORY', 'Mandatory')); ?></span><?php endif; ?>
+                                                <i class="fa-light fa-fw fa-bell-concierge text-muted me-1" aria-hidden="true"></i>
+                                                <?php echo $e($service['title']); ?><?php echo (int) $service['quantity'] > 1 ? ' <span class="text-muted">× ' . (int) $service['quantity'] . '</span>' : ''; ?>
+                                                <?php if ((int) $service['mandatory'] === 1): ?><span class="badge bg-light text-dark border ms-1"><?php echo $e($text('MR_SERVICE_MANDATORY', 'Mandatory')); ?></span><?php endif; ?>
                                             </td>
-                                            <td class="text-end"><?php echo $e($amount($service['amount'])); ?></td>
+                                            <td class="text-end text-nowrap"><?php echo $e($amount($service['amount'])); ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                     <?php foreach ($booking['activities'] ?? [] as $activity): ?>
-                                        <tr>
-                                            <td colspan="2"><i class="fa-light fa-fw fa-person-hiking text-muted"></i> <?php echo $e($activity['title']); ?> · <?php echo $e(gmdate('Y-m-d', (int) $activity['date']) . ' ' . $activity['time']); ?></td>
+                                        <tr class="mr-bk-subrow">
+                                            <td colspan="2">
+                                                <i class="fa-light fa-fw fa-person-hiking text-muted me-1" aria-hidden="true"></i>
+                                                <?php echo $e($activity['title']); ?>
+                                                <span class="text-muted small ms-1">· <?php echo $e(date('M j, Y', (int) $activity['date']) . ' · ' . $formatClock((string) $activity['time'])); ?></span>
+                                            </td>
                                             <td><?php echo $e(sprintf($text('MR_GUESTS_ADULTS', '%d adult(s)'), (int) $activity['adults']) . ((int) $activity['children'] > 0 ? ', ' . sprintf($text('MR_PARTICIPANT_CHILDREN', '%d child(ren)'), (int) $activity['children']) : '')); ?></td>
-                                            <td class="text-end"><?php echo $e($amount($activity['amount'])); ?></td>
+                                            <td class="text-end text-nowrap"><?php echo $e($amount($activity['amount'])); ?></td>
                                         </tr>
                                     <?php endforeach; ?>
                                     <?php if ((float) ($booking['discount_amount'] ?? 0) > 0): ?>
-                                        <tr class="text-success">
-                                            <td colspan="3"><i class="fa-light fa-fw fa-ticket"></i> <?php echo $e((string) $booking['coupon_code'] !== '' ? sprintf($text('MR_DISCOUNT', 'Promo code %s'), $booking['coupon_code']) : $text('MR_DISCOUNT_LABEL', 'Discount')); ?></td>
-                                            <td class="text-end">− <?php echo $e($amount($booking['discount_amount'])); ?></td>
+                                        <tr class="mr-bk-subrow text-success">
+                                            <td colspan="3"><i class="fa-light fa-fw fa-ticket me-1" aria-hidden="true"></i> <?php echo $e((string) $booking['coupon_code'] !== '' ? sprintf($text('MR_DISCOUNT', 'Promo code %s'), $booking['coupon_code']) : $text('MR_DISCOUNT_LABEL', 'Discount')); ?></td>
+                                            <td class="text-end text-nowrap">− <?php echo $e($amount($booking['discount_amount'])); ?></td>
                                         </tr>
                                     <?php endif; ?>
                                 </tbody>
                                 <tfoot>
                                     <?php foreach ($booking['taxes'] as $tax): ?>
-                                        <tr class="<?php echo (int) $tax['included'] === 1 ? 'text-muted' : ''; ?>">
+                                        <tr class="mr-bk-subrow <?php echo (int) $tax['included'] === 1 ? 'text-muted' : ''; ?>">
                                             <td colspan="3"><?php echo $e($tax['name']); ?><?php echo (int) $tax['included'] === 1 ? ' (' . $e($text('MR_INCLUDED', 'included')) . ')' : ''; ?></td>
-                                            <td class="text-end"><?php echo $e($amount($tax['amount'])); ?></td>
+                                            <td class="text-end text-nowrap"><?php echo $e($amount($tax['amount'])); ?></td>
                                         </tr>
                                     <?php endforeach; ?>
-                                    <tr>
+                                    <tr class="mr-bk-total-row">
                                         <th colspan="3"><?php echo $e($text('MR_TOTAL', 'Total')); ?></th>
-                                        <th class="text-end"><?php echo $e($amount($booking['total'])); ?></th>
+                                        <th class="text-end text-nowrap"><?php echo $e($amount($booking['total'])); ?></th>
                                     </tr>
+                                    <?php if (!$imported && $paidFloat > 0): ?>
+                                        <tr class="mr-bk-balance-row text-success">
+                                            <td colspan="3"><i class="fa-light fa-fw fa-check me-1" aria-hidden="true"></i> <?php echo $e($text('MR_AMOUNT_PAID_LABEL', 'Paid')); ?></td>
+                                            <td class="text-end fw-semibold text-nowrap">− <?php echo $e($amount($booking['paid'])); ?></td>
+                                        </tr>
+                                        <tr class="mr-bk-balance-row">
+                                            <td colspan="3"><strong><?php echo $e($text('MR_BALANCE', 'Balance due')); ?></strong></td>
+                                            <td class="text-end fw-bold text-nowrap <?php echo $balanceCents > 0 ? 'text-warning-emphasis' : 'text-success'; ?>"><?php echo $e($cents($bookingBalance)); ?></td>
+                                        </tr>
+                                    <?php endif; ?>
                                 </tfoot>
                             </table>
                         </div>
                     </div>
 
-                    <div class="card mb-4">
-                        <div class="card-body">
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                                <h2 class="h6 text-uppercase text-muted mb-0"><?php echo $e($text('MR_PAYMENTS', 'Payments')); ?></h2>
+                    <!-- Payments Card -->
+                    <div class="card mr-bk-card mb-4">
+                        <div class="mr-bk-card__head">
+                            <div class="d-flex align-items-center gap-2">
+                                <h2 class="mr-bk-card__title"><i class="fa-light fa-credit-card" aria-hidden="true"></i> <?php echo $e($text('MR_PAYMENTS', 'Payments')); ?></h2>
                                 <?php if (!$imported): ?>
-                                    <span class="small text-muted"><?php echo $e(sprintf($text('MR_CHOSEN_METHOD', 'Chosen by the guest: %s'), $methodLabel((string) $booking['payment_method']))); ?></span>
+                                    <span class="badge rounded-pill bg-<?php echo $payBadgeTone; ?>"><?php echo $e($payBadgeLabel); ?></span>
                                 <?php endif; ?>
                             </div>
-                            <div class="row g-3 text-center mb-3">
-                                <div class="col-4">
-                                    <div class="text-muted small"><?php echo $e($text('MR_PREPAYMENT_ASKED', 'Prepayment asked')); ?></div>
+                            <?php if (!$imported): ?>
+                                <div class="d-flex align-items-center gap-2 small text-muted">
+                                    <span><?php echo $e($text('MR_CHOSEN_METHOD_SHORT', 'Method:')); ?></span>
+                                    <?php if ($isXendit((string) $booking['payment_method'])): ?>
+                                        <img src="<?php echo HtmlUtils::url($xenditLogoUrl); ?>" alt="Xendit" class="mr-bk-xendit-logo">
+                                    <?php else: ?>
+                                        <strong class="text-body"><?php echo $e($methodLabel((string) $booking['payment_method'])); ?></strong>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="card-body">
+                            <div class="mr-bk-pay-metrics">
+                                <div class="mr-bk-pay-metric">
+                                    <small><?php echo $e($text('MR_PREPAYMENT_ASKED', 'Amount asked')); ?></small>
                                     <strong><?php echo $e($amount($booking['due_now'])); ?></strong>
                                 </div>
-                                <div class="col-4">
-                                    <div class="text-muted small"><?php echo $e($text('MR_AMOUNT_PAID_LABEL', 'Paid')); ?></div>
+                                <div class="mr-bk-pay-metric mr-bk-pay-metric--paid">
+                                    <small><?php echo $e($text('MR_AMOUNT_PAID_LABEL', 'Paid')); ?></small>
                                     <strong class="text-success"><?php echo $e($amount($booking['paid'])); ?></strong>
                                 </div>
-                                <div class="col-4">
-                                    <div class="text-muted small"><?php echo $e($text('MR_BALANCE', 'Balance')); ?></div>
-                                    <strong><?php echo $e($cents($bookingBalance)); ?></strong>
+                                <div class="mr-bk-pay-metric<?php echo $balanceCents > 0 ? ' mr-bk-pay-metric--due' : ' mr-bk-pay-metric--paid'; ?>">
+                                    <small><?php echo $e($text('MR_BALANCE', 'Balance')); ?></small>
+                                    <strong class="<?php echo $balanceCents > 0 ? 'text-warning-emphasis' : 'text-success'; ?>"><?php echo $e($cents($bookingBalance)); ?></strong>
                                 </div>
                             </div>
+
+                            <?php if (!$imported && $totalFloat > 0): ?>
+                                <div class="mr-bk-progress" role="progressbar" aria-valuenow="<?php echo $paidPct; ?>" aria-valuemin="0" aria-valuemax="100" aria-label="Payment progress">
+                                    <div class="mr-bk-progress__bar" style="width: <?php echo $paidPct; ?>%;"></div>
+                                </div>
+                            <?php endif; ?>
+
                             <?php if ($status === BookingStatus::AWAITING_PAYMENT): ?>
-                                <div class="alert alert-info small py-2">
+                                <div class="alert alert-info small py-2 mb-3">
+                                    <i class="fa-light fa-fw fa-hourglass-half" aria-hidden="true"></i>
                                     <?php echo $e(sprintf($text('MR_AWAITING_AMOUNT', 'Awaiting a prepayment of %s.'), $cents($bookingDue))); ?>
                                     <?php if ($deadline !== ''): ?> <?php echo $e(sprintf($text('MR_HELD_UNTIL', 'Rooms held until %s, then released.'), $deadline)); ?><?php endif; ?>
                                     <?php if (($booking['reminded_at'] ?? null) !== null): ?>
-                                        <br><i class="fa-light fa-fw fa-envelope" aria-hidden="true"></i> <?php echo $e(sprintf($text('MR_REMINDER_SENT', 'Payment reminder sent on %s.'), date('Y-m-d H:i', (int) $booking['reminded_at']))); ?>
+                                        <br><i class="fa-light fa-fw fa-envelope" aria-hidden="true"></i> <?php echo $e(sprintf($text('MR_REMINDER_SENT', 'Payment reminder sent on %s.'), $formatTimestamp((int) $booking['reminded_at']))); ?>
                                     <?php endif; ?>
                                 </div>
                             <?php endif; ?>
 
                             <?php if ($bookingPayments !== []): ?>
                                 <div class="table-responsive">
-                                    <table class="table table-sm align-middle mb-3">
+                                    <table class="table table-sm mr-bk-table align-middle mb-3">
                                         <thead>
                                             <tr>
                                                 <th><?php echo $e($text('MR_DATE', 'Date')); ?></th>
@@ -207,15 +694,30 @@ $amount = static function ($value) use ($format, $imported) {
                                         </thead>
                                         <tbody>
                                             <?php foreach ($bookingPayments as $payment):
-                                                $reference = trim(implode(' · ', array_filter([(string) $payment['transaction_ref'], (string) $payment['note']]))); ?>
+                                                $reference = trim(implode(' · ', array_filter([(string) $payment['transaction_ref'], (string) $payment['note']])));
+                                                $displayRef = $reference !== '' ? $reference : (string) $payment['provider_ref']; ?>
                                                 <tr class="<?php echo $payment['status'] === PaymentRepository::PAID ? '' : 'text-muted'; ?>">
-                                                    <td class="text-nowrap"><?php echo $e(date('Y-m-d H:i', (int) ($payment['paid_date'] ?: $payment['add_date']))); ?></td>
-                                                    <td><?php echo $e($methodLabel((string) $payment['method'])); ?></td>
-                                                    <td class="small text-break"><?php echo $e($reference !== '' ? $reference : (string) $payment['provider_ref']); ?></td>
-                                                    <td><span class="badge bg-<?php echo $e($paymentTones[$payment['status']] ?? 'secondary'); ?>"><?php echo $e($text('MR_PAYMENT_STATUS_' . strtoupper((string) $payment['status']), (string) $payment['status'])); ?></span></td>
-                                                    <td class="text-end text-nowrap"><?php echo $e($amount($payment['amount'])); ?>
+                                                    <td class="text-nowrap small"><?php echo $e($formatTimestamp((int) ($payment['paid_date'] ?: $payment['add_date']))); ?></td>
+                                                    <td>
+                                                        <?php if ($isXendit((string) $payment['method'])): ?>
+                                                            <img src="<?php echo HtmlUtils::url($xenditLogoUrl); ?>" alt="Xendit" class="mr-bk-xendit-logo me-1">
+                                                            <span class="small text-muted d-block"><?php echo $e($methodLabel((string) $payment['method'])); ?></span>
+                                                        <?php else: ?>
+                                                            <?php echo $e($methodLabel((string) $payment['method'])); ?>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                    <td class="text-break">
+                                                        <?php if ($displayRef !== ''): ?>
+                                                            <span class="mr-bk-ref"><?php echo $e($displayRef); ?></span>
+                                                        <?php else: ?>
+                                                            <span class="text-muted small">—</span>
+                                                        <?php endif; ?>
+                                                    </td>
+                                                    <td><span class="badge rounded-pill bg-<?php echo $e($paymentTones[$payment['status']] ?? 'secondary'); ?>"><?php echo $e($text('MR_PAYMENT_STATUS_' . strtoupper((string) $payment['status']), (string) $payment['status'])); ?></span></td>
+                                                    <td class="text-end text-nowrap fw-semibold">
+                                                        <?php echo $e($amount($payment['amount'])); ?>
                                                         <?php if (trim((string) ($payment['charged_currency'] ?? '')) !== ''): ?>
-                                                            <div class="small text-muted"><?php echo $e(sprintf($text('MR_PAYMENT_CHARGED', 'Charged: %s'), number_format((float) $payment['charged_amount'], 2, '.', ' ') . ' ' . $payment['charged_currency'])); ?></div>
+                                                            <div class="small text-muted fw-normal"><?php echo $e(sprintf($text('MR_PAYMENT_CHARGED', 'Charged: %s'), number_format((float) $payment['charged_amount'], 2, '.', ' ') . ' ' . $payment['charged_currency'])); ?></div>
                                                         <?php endif; ?>
                                                     </td>
                                                     <td class="text-end">
@@ -238,65 +740,75 @@ $amount = static function ($value) use ($format, $imported) {
                             <?php if ($canEdit && $status !== BookingStatus::CANCELLED): ?>
                                 <details class="mr-record-payment"<?php echo $status === BookingStatus::AWAITING_PAYMENT && !PaymentMethod::isOnline((string) $booking['payment_method']) ? ' open' : ''; ?>>
                                     <summary class="btn btn-sm btn-primary"><i class="fa-light fa-plus"></i> <?php echo $e($text('MR_RECORD_PAYMENT', 'Record a payment')); ?></summary>
-                                    <form method="post" action="" class="row g-2 align-items-end mt-2">
-                                        <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
-                                        <input type="hidden" name="do" value="record_payment">
-                                        <div class="col-sm-3">
-                                            <label class="form-label small" for="mr-pay-amount"><?php echo $e($text('MR_AMOUNT', 'Amount')); ?></label>
-                                            <input class="form-control" type="text" inputmode="decimal" name="amount" id="mr-pay-amount" required value="<?php echo $e(number_format(($bookingDue > 0 ? $bookingDue : $bookingBalance) / 100, 2, '.', '')); ?>">
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <label class="form-label small" for="mr-pay-method"><?php echo $e($text('MR_PAYMENT_METHOD', 'Method')); ?></label>
-                                            <select class="form-select" name="method" id="mr-pay-method">
-                                                <?php foreach (PaymentMethod::RECORDED as $method): ?>
-                                                    <option value="<?php echo $e($method); ?>"<?php echo $method === $booking['payment_method'] ? ' selected' : ''; ?>><?php echo $e($methodLabel($method)); ?></option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <label class="form-label small" for="mr-pay-date"><?php echo $e($text('MR_DATE', 'Date')); ?></label>
-                                            <input class="form-control" type="date" name="date" id="mr-pay-date" required value="<?php echo $e(date('Y-m-d')); ?>">
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <label class="form-label small" for="mr-pay-note"><?php echo $e($text('MR_PAYMENT_NOTE', 'Reference or note')); ?></label>
-                                            <input class="form-control" type="text" name="note" id="mr-pay-note" maxlength="250">
-                                        </div>
-                                        <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                            <div class="form-check">
-                                                <input class="form-check-input" type="checkbox" name="notify" value="1" id="mr-pay-notify"<?php echo $status === BookingStatus::AWAITING_PAYMENT ? ' checked' : ''; ?>>
-                                                <label class="form-check-label small" for="mr-pay-notify"><?php echo $e($text('MR_NOTIFY_CONFIRMATION', 'Send the confirmation to the guest when the booking is confirmed')); ?></label>
+                                    <div class="mr-bk-record-box">
+                                        <form method="post" action="" class="row g-2 align-items-end">
+                                            <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                            <input type="hidden" name="do" value="record_payment">
+                                            <div class="col-sm-3">
+                                                <label class="form-label small fw-semibold" for="mr-pay-amount"><?php echo $e($text('MR_AMOUNT', 'Amount')); ?></label>
+                                                <input class="form-control" type="text" inputmode="decimal" name="amount" id="mr-pay-amount" required value="<?php echo $e(number_format(($bookingDue > 0 ? $bookingDue : $bookingBalance) / 100, 2, '.', '')); ?>">
                                             </div>
-                                            <button type="submit" class="btn btn-success"><i class="fa-light fa-check"></i> <?php echo $e($text('MR_SAVE_PAYMENT', 'Save the payment')); ?></button>
-                                        </div>
-                                    </form>
+                                            <div class="col-sm-3">
+                                                <label class="form-label small fw-semibold" for="mr-pay-method"><?php echo $e($text('MR_PAYMENT_METHOD', 'Method')); ?></label>
+                                                <select class="form-select" name="method" id="mr-pay-method">
+                                                    <?php foreach (PaymentMethod::RECORDED as $method): ?>
+                                                        <option value="<?php echo $e($method); ?>"<?php echo $method === $booking['payment_method'] ? ' selected' : ''; ?>><?php echo $e($methodLabel($method)); ?></option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <label class="form-label small fw-semibold" for="mr-pay-date"><?php echo $e($text('MR_DATE', 'Date')); ?></label>
+                                                <input class="form-control" type="date" name="date" id="mr-pay-date" required value="<?php echo $e(date('Y-m-d')); ?>">
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <label class="form-label small fw-semibold" for="mr-pay-note"><?php echo $e($text('MR_PAYMENT_NOTE', 'Reference or note')); ?></label>
+                                                <input class="form-control" type="text" name="note" id="mr-pay-note" maxlength="250" placeholder="OR #, ref...">
+                                            </div>
+                                            <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="notify" value="1" id="mr-pay-notify"<?php echo $status === BookingStatus::AWAITING_PAYMENT ? ' checked' : ''; ?>>
+                                                    <label class="form-check-label small" for="mr-pay-notify"><?php echo $e($text('MR_NOTIFY_CONFIRMATION', 'Send the confirmation to the guest when the booking is confirmed')); ?></label>
+                                                </div>
+                                                <button type="submit" class="btn btn-success"><i class="fa-light fa-check"></i> <?php echo $e($text('MR_SAVE_PAYMENT', 'Save the payment')); ?></button>
+                                            </div>
+                                        </form>
+                                    </div>
                                 </details>
                             <?php endif; ?>
                         </div>
                     </div>
 
                     <?php if (trim((string) $booking['comments']) !== ''): ?>
-                        <div class="card mb-4">
+                        <div class="card mr-bk-card mb-4">
+                            <div class="mr-bk-card__head">
+                                <h2 class="mr-bk-card__title"><i class="fa-light fa-comment-dots" aria-hidden="true"></i> <?php echo $e($text('MR_COMMENTS', 'Special requests')); ?></h2>
+                            </div>
                             <div class="card-body">
-                                <h2 class="h6 text-uppercase text-muted"><?php echo $e($text('MR_COMMENTS', 'Special requests')); ?></h2>
                                 <p class="mb-0"><?php echo nl2br($e($booking['comments']), false); ?></p>
                             </div>
                         </div>
                     <?php endif; ?>
+
                     <?php if (!$imported && trim((string) ($booking['notes'] ?? '')) !== ''): ?>
-                        <div class="card mb-4 border-warning">
+                        <div class="card mr-bk-card mb-4 border-warning">
+                            <div class="mr-bk-card__head">
+                                <h2 class="mr-bk-card__title"><i class="fa-light fa-lock text-warning" aria-hidden="true"></i> <?php echo $e($text('MR_NOTES', 'Notes of the hotel')); ?></h2>
+                            </div>
                             <div class="card-body">
-                                <h2 class="h6 text-uppercase text-muted"><i class="fa-light fa-lock" aria-hidden="true"></i> <?php echo $e($text('MR_NOTES', 'Notes of the hotel')); ?></h2>
                                 <p class="mb-0"><?php echo nl2br($e($booking['notes']), false); ?></p>
                             </div>
                         </div>
                     <?php endif; ?>
                 </div>
 
+                <!-- Right Sidebar -->
                 <div class="col-xl-4">
                     <?php if ($nextStatuses !== []): ?>
-                        <div class="card mb-4 border-primary">
+                        <div class="card mr-bk-card mb-4">
+                            <div class="mr-bk-card__head">
+                                <h2 class="mr-bk-card__title"><i class="fa-light fa-bolt" aria-hidden="true"></i> <?php echo $e($text('MR_ACTIONS', 'Actions')); ?></h2>
+                            </div>
                             <div class="card-body">
-                                <h2 class="h6 text-uppercase text-muted"><?php echo $e($text('MR_ACTIONS', 'Actions')); ?></h2>
                                 <form method="post" action="" class="d-grid gap-2">
                                     <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
                                     <input type="hidden" name="do" value="status">
@@ -311,9 +823,11 @@ $amount = static function ($value) use ($format, $imported) {
                                     <?php if (in_array(BookingStatus::CANCELLED, $nextStatuses, true)): ?>
                                         <button type="submit" name="status" value="<?php echo BookingStatus::CANCELLED; ?>" class="btn btn-outline-danger" data-gogo-confirm="<?php echo $e($text('MR_CONFIRM_CANCEL', 'Cancel this booking? Its rooms will be for sale again.')); ?>"><i class="fa-light fa-fw fa-ban"></i> <?php echo $e($status === BookingStatus::PENDING ? $text('MR_REFUSE_REQUEST', 'Refuse the request') : $text('MR_CANCEL_BOOKING', 'Cancel the booking')); ?></button>
                                     <?php endif; ?>
-                                    <div class="form-check mt-1">
-                                        <input class="form-check-input" type="checkbox" name="notify" value="1" id="mr-notify" checked>
-                                        <label class="form-check-label small" for="mr-notify"><?php echo $e($text('MR_NOTIFY_GUEST', 'Notify the guest by e-mail')); ?></label>
+                                    <div class="mr-bk-notify-box mt-1">
+                                        <div class="form-check mb-0">
+                                            <input class="form-check-input" type="checkbox" name="notify" value="1" id="mr-notify" checked>
+                                            <label class="form-check-label small" for="mr-notify"><?php echo $e($text('MR_NOTIFY_GUEST', 'Notify the guest by e-mail')); ?></label>
+                                        </div>
                                     </div>
                                 </form>
                             </div>
@@ -321,9 +835,11 @@ $amount = static function ($value) use ($format, $imported) {
                     <?php endif; ?>
 
                     <?php if ($imported): ?>
-                        <div class="card mb-4 border-info">
+                        <div class="card mr-bk-card mb-4 border-info">
+                            <div class="mr-bk-card__head">
+                                <h2 class="mr-bk-card__title"><i class="fa-light fa-calendar" aria-hidden="true"></i> <?php echo $e(sprintf($text('MR_IMPORTED_FROM', 'Imported from %s'), $platformLabel)); ?></h2>
+                            </div>
                             <div class="card-body">
-                                <h2 class="h6 text-uppercase text-muted"><i class="fa-light fa-fw fa-calendar" aria-hidden="true"></i> <?php echo $e(sprintf($text('MR_IMPORTED_FROM', 'Imported from %s'), $platformLabel)); ?></h2>
                                 <p class="small mb-2"><?php echo $e(sprintf($text('MR_IMPORTED_NOTICE', 'Its dates and its room follow the calendar of %s: change or cancel it on the platform, the next read brings the change here.'), $platformLabel)); ?></p>
                                 <?php if ((string) ($bookingOrigin['summary'] ?? '') !== ''): ?>
                                     <p class="small text-muted mb-2">« <?php echo $e($bookingOrigin['summary']); ?> »</p>
@@ -344,10 +860,13 @@ $amount = static function ($value) use ($format, $imported) {
                                 <?php endif; ?>
                             </div>
                         </div>
+
                         <?php if ($canEdit && $status !== BookingStatus::CANCELLED): ?>
-                            <div class="card mb-4">
+                            <div class="card mr-bk-card mb-4">
+                                <div class="mr-bk-card__head">
+                                    <h2 class="mr-bk-card__title"><i class="fa-light fa-user" aria-hidden="true"></i> <?php echo $e($text('MR_GUEST', 'Guest')); ?></h2>
+                                </div>
                                 <div class="card-body">
-                                    <h2 class="h6 text-uppercase text-muted"><?php echo $e($text('MR_GUEST', 'Guest')); ?></h2>
                                     <p class="small text-muted"><?php echo $e($text('MR_IMPORTED_GUEST_NOTICE', 'The platforms do not share the guest: add what you know, and the amount to collect at the hotel if the guest pays here.')); ?></p>
                                     <form method="post" action="" class="row g-2">
                                         <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
@@ -384,22 +903,46 @@ $amount = static function ($value) use ($format, $imported) {
                     <?php endif; ?>
 
                     <?php if (!$imported || !$canEdit || $status === BookingStatus::CANCELLED): ?>
-                    <div class="card mb-4">
-                        <div class="card-body">
-                            <h2 class="h6 text-uppercase text-muted"><?php echo $e($text('MR_GUEST', 'Guest')); ?></h2>
-                            <p class="mb-1"><strong><?php echo $e(trim($booking['firstname'] . ' ' . $booking['lastname'])); ?></strong></p>
-                            <?php if ((string) $booking['company'] !== ''): ?><p class="mb-1"><?php echo $e($booking['company']); ?></p><?php endif; ?>
-                            <?php $source = (string) ($booking['source'] ?? 'website'); ?>
-                            <p class="mb-1 small text-muted"><?php echo $e(sprintf($text('MR_BOOKED_BY', 'Booked by: %s'), $text('MR_SOURCE_' . strtoupper($source), $source))); ?></p>
-                            <p class="mb-1"><i class="fa-light fa-fw fa-envelope"></i> <a href="mailto:<?php echo $e($booking['email']); ?>"><?php echo $e($booking['email']); ?></a></p>
-                            <p class="mb-1"><i class="fa-light fa-fw fa-phone"></i> <a href="tel:<?php echo $e(preg_replace('/[^0-9+]/', '', (string) $booking['phone'])); ?>"><?php echo $e($booking['phone']); ?></a></p>
-                            <?php
-                            $address = array_filter([(string) $booking['address'], trim($booking['postcode'] . ' ' . $booking['city']), (string) $booking['country']]);
-                            if ($address !== []): ?>
-                                <p class="mb-0 text-muted"><?php echo implode('<br>', array_map($e, $address)); ?></p>
-                            <?php endif; ?>
+                        <div class="card mr-bk-card mb-4">
+                            <div class="mr-bk-card__head">
+                                <h2 class="mr-bk-card__title"><i class="fa-light fa-user" aria-hidden="true"></i> <?php echo $e($text('MR_GUEST', 'Guest')); ?></h2>
+                                <?php $source = (string) ($booking['source'] ?? 'website'); ?>
+                                <span class="badge bg-light text-dark border"><?php echo $e($text('MR_SOURCE_' . strtoupper($source), ucfirst($source))); ?></span>
+                            </div>
+                            <div class="card-body">
+                                <div class="mr-bk-guest-head">
+                                    <span class="mr-bk-avatar" aria-hidden="true"><?php echo $e($initials); ?></span>
+                                    <div>
+                                        <div class="fw-bold fs-6"><?php echo $e($guestFullName !== '' ? $guestFullName : 'Guest'); ?></div>
+                                        <?php if ((string) $booking['company'] !== ''): ?>
+                                            <div class="small text-muted"><i class="fa-light fa-building me-1" aria-hidden="true"></i><?php echo $e($booking['company']); ?></div>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                                <ul class="mr-bk-contact-list">
+                                    <?php if (trim((string) $booking['email']) !== ''): ?>
+                                        <li class="mr-bk-contact-item">
+                                            <i class="fa-light fa-fw fa-envelope" aria-hidden="true"></i>
+                                            <a href="mailto:<?php echo $e($booking['email']); ?>"><?php echo $e($booking['email']); ?></a>
+                                        </li>
+                                    <?php endif; ?>
+                                    <?php if (trim((string) $booking['phone']) !== ''): ?>
+                                        <li class="mr-bk-contact-item">
+                                            <i class="fa-light fa-fw fa-phone" aria-hidden="true"></i>
+                                            <a href="tel:<?php echo $e(preg_replace('/[^0-9+]/', '', (string) $booking['phone'])); ?>"><?php echo $e($booking['phone']); ?></a>
+                                        </li>
+                                    <?php endif; ?>
+                                    <?php
+                                    $address = array_filter([(string) $booking['address'], trim($booking['postcode'] . ' ' . $booking['city']), (string) $booking['country']]);
+                                    if ($address !== []): ?>
+                                        <li class="mr-bk-contact-item">
+                                            <i class="fa-light fa-fw fa-location-dot" aria-hidden="true"></i>
+                                            <span class="text-muted"><?php echo implode('<br>', array_map($e, $address)); ?></span>
+                                        </li>
+                                    <?php endif; ?>
+                                </ul>
+                            </div>
                         </div>
-                    </div>
                     <?php endif; ?>
                 </div>
             </div>
