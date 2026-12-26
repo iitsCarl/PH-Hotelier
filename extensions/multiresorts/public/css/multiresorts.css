@@ -5233,3 +5233,265 @@ select[data-mr-loc-select][hidden] {
     font-variant-numeric: tabular-nums;
     color: #16243d;
 }
+
+/* ============================================================================
+   Luxury Booking Confirmation / Guest Receipt Page Redesign
+   ============================================================================ */
+
+.mr-booking .mr-panel {
+    border: 1px solid #e6ebf4;
+    border-radius: 1.25rem;
+    background: #ffffff;
+    box-shadow: 0 12px 34px rgba(15, 37, 87, 0.06);
+    padding: 1.5rem 1.65rem;
+    overflow: hidden;
+}
+
+.mr-booking .col-lg-8 > .mr-panel > .mr-panel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: -1.5rem -1.65rem 1.4rem;
+    padding: 1.1rem 1.65rem;
+    background: linear-gradient(135deg, #16243d 0%, #243b67 100%);
+    border-bottom: 3px solid #f59e2d;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.mr-booking .mr-panel__head .mr-reference {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.85rem;
+    border-radius: 0.65rem;
+    background: rgba(255, 255, 255, 0.13);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #ffd089;
+    font-family: "Urbanist", monospace;
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.mr-booking .col-lg-8 > .mr-panel > h2 {
+    font-family: "Urbanist", sans-serif;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #16243d;
+    margin-bottom: 0.3rem;
+}
+
+.mr-booking .col-lg-8 > .mr-panel > h2 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.mr-booking .col-lg-8 > .mr-panel > h2 a:hover {
+    color: #d97706;
+}
+
+.mr-booking .col-lg-8 > .mr-panel > p.text-muted i.fa-location-dot {
+    color: #f59e2d;
+    margin-right: 0.3rem;
+}
+
+/* Check-in / Check-out / Length of stay mini-cards */
+.mr-booking .mr-stay-dates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 1.15rem 0 1.4rem;
+    padding: 0;
+    border: 0;
+}
+
+.mr-booking .mr-stay-dates > div {
+    padding: 0.85rem 1rem;
+    border: 1px solid #e7ebf3;
+    border-radius: 0.9rem;
+    background: #f6f8fc;
+}
+
+.mr-booking .mr-stay-dates dt {
+    margin-bottom: 0.3rem;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b768d;
+}
+
+.mr-booking .mr-stay-dates dd {
+    margin: 0;
+    font-family: "Urbanist", sans-serif;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #16243d;
+    line-height: 1.3;
+}
+
+.mr-booking .mr-stay-dates dd small {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #d97706;
+}
+
+@media (max-width: 767.98px) {
+    .mr-booking .mr-stay-dates {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Line items (rooms, extras, activities) */
+.mr-booking .mr-lines {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid #edf1f7;
+}
+
+.mr-booking .mr-lines li {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.95rem 0.5rem;
+    border-bottom: 1px dashed #e5eaf3;
+    transition: background-color 140ms ease;
+}
+
+.mr-booking .mr-lines li:hover {
+    background: #fafbfe;
+    border-radius: 0.55rem;
+}
+
+.mr-booking .mr-lines li strong {
+    display: block;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #16243d;
+}
+
+.mr-booking .mr-lines li small {
+    display: block;
+    font-size: 0.84rem;
+    color: #64748b;
+    margin-top: 0.1rem;
+}
+
+.mr-booking .mr-lines li > span {
+    font-family: "Urbanist", sans-serif;
+    font-size: 1.02rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #16243d;
+    white-space: nowrap;
+}
+
+/* Taxes & Total summary strip */
+.mr-booking .mr-totals {
+    margin: 0.75rem 0 0;
+    padding: 0;
+}
+
+.mr-booking .mr-totals li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.35rem 0.5rem;
+    font-size: 0.92rem;
+    color: #526079;
+}
+
+.mr-booking .mr-totals li.is-included {
+    font-size: 0.86rem;
+    color: #7c8aa3;
+}
+
+.mr-booking .mr-totals .mr-totals__total {
+    margin-top: 0.65rem;
+    padding: 0.95rem 1.1rem;
+    border-radius: 0.9rem;
+    border: 1px solid #e7ebf3;
+    background: #f6f8fc;
+    font-family: "Urbanist", sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #16243d;
+}
+
+/* Payment status panel */
+.mr-booking .mr-payment-state {
+    margin-top: 1.25rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: 0.95rem;
+    border: 1px solid #dcefe6;
+    border-left: 4px solid #0f7b52;
+    background: #f3fbf7;
+}
+
+.mr-booking .mr-payment-state.is-due {
+    border-color: #f8e3be;
+    border-left-color: #f59e2d;
+    background: #fffaf0;
+}
+
+.mr-booking .mr-payment-state h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.55rem;
+    font-family: "Urbanist", sans-serif;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #16243d;
+}
+
+.mr-booking .mr-payment-state h3 i {
+    color: #0f7b52;
+}
+
+.mr-booking .mr-payment-state.is-due h3 i {
+    color: #d97706;
+}
+
+.mr-booking .mr-payment-state p {
+    font-size: 0.94rem;
+    color: #2d3c57;
+}
+
+/* Right sidebar info & cancellation cards */
+.mr-booking .col-lg-4 .mr-panel,
+.mr-booking .mr-cancel {
+    border: 1px solid #e6ebf4;
+    border-radius: 1.1rem;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgba(15, 37, 87, 0.05);
+    padding: 1.25rem 1.35rem;
+}
+
+.mr-booking .col-lg-4 .mr-panel h2,
+.mr-booking .col-lg-4 .mr-panel h3,
+.mr-booking .mr-cancel h2 {
+    font-family: "Urbanist", sans-serif;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #d97706 !important;
+    margin-bottom: 0.55rem;
+}
+
+.mr-booking .col-lg-4 .mr-panel i {
+    color: #f59e2d;
+    margin-right: 0.25rem;
+}
