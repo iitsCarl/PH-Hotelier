@@ -5,8 +5,7 @@ namespace Pandao\Extensions\Multiresorts\Payments;
 /**
  * Payment settings in force for a hotel: those of the site (extension
  * settings), replaced by the hotel's own values when it has some. A hotel may
- * use its own Stripe, PayPal or PayHere account: the guests then pay the
- * hotel directly.
+ * use its own Xendit account: the guests then pay the hotel directly.
  */
 final class PaymentConfig
 {
@@ -20,9 +19,6 @@ final class PaymentConfig
     public const HOTEL_KEYS = [
         'methods', 'prepayment', 'prepayment_rate', 'prepayment_amount', 'prepayment_threshold',
         'transfer_details', 'check_details',
-        'stripe_public_key', 'stripe_secret_key', 'stripe_webhook_secret',
-        'paypal_client_id', 'paypal_secret',
-        'payhere_merchant_id', 'payhere_secret',
         'xendit_secret_key', 'xendit_callback_token'
     ];
 
@@ -44,12 +40,6 @@ final class PaymentConfig
     public $transferDetails;
     /** @var string */
     public $checkDetails;
-    /** @var array{public:string,secret:string,webhook:string,own:bool} */
-    public $stripe;
-    /** @var array{client:string,secret:string,sandbox:bool,own:bool} */
-    public $paypal;
-    /** @var array{merchant:string,secret:string,sandbox:bool,own:bool} */
-    public $payhere;
     /** @var array{secret:string,callback:string,sandbox:bool,own:bool} */
     public $xendit;
 
@@ -76,30 +66,6 @@ final class PaymentConfig
         $config->checkDetails = trim((string) $value('check_details'));
 
         // A hotel's own account replaces the whole account of the site.
-        $ownStripe = trim((string) ($hotel['stripe_secret_key'] ?? '')) !== '';
-        $stripe = $ownStripe ? $hotel : $site;
-        $config->stripe = [
-            'public' => trim((string) ($stripe['stripe_public_key'] ?? '')),
-            'secret' => trim((string) ($stripe['stripe_secret_key'] ?? '')),
-            'webhook' => trim((string) ($stripe['stripe_webhook_secret'] ?? '')),
-            'own' => $ownStripe
-        ];
-        $ownPaypal = trim((string) ($hotel['paypal_secret'] ?? '')) !== '' && trim((string) ($hotel['paypal_client_id'] ?? '')) !== '';
-        $paypal = $ownPaypal ? $hotel : $site;
-        $config->paypal = [
-            'client' => trim((string) ($paypal['paypal_client_id'] ?? '')),
-            'secret' => trim((string) ($paypal['paypal_secret'] ?? '')),
-            'sandbox' => !empty($site['paypal_sandbox']),
-            'own' => $ownPaypal
-        ];
-        $ownPayhere = trim((string) ($hotel['payhere_secret'] ?? '')) !== '' && trim((string) ($hotel['payhere_merchant_id'] ?? '')) !== '';
-        $payhere = $ownPayhere ? $hotel : $site;
-        $config->payhere = [
-            'merchant' => trim((string) ($payhere['payhere_merchant_id'] ?? '')),
-            'secret' => trim((string) ($payhere['payhere_secret'] ?? '')),
-            'sandbox' => !empty($site['payhere_sandbox']),
-            'own' => $ownPayhere
-        ];
         $ownXendit = trim((string) ($hotel['xendit_secret_key'] ?? '')) !== '';
         $xendit = $ownXendit ? $hotel : $site;
         $config->xendit = [
@@ -128,12 +94,6 @@ final class PaymentConfig
     public function isUsable(string $method): bool
     {
         switch ($method) {
-            case PaymentMethod::STRIPE:
-                return $this->stripe['public'] !== '' && $this->stripe['secret'] !== '';
-            case PaymentMethod::PAYPAL:
-                return $this->paypal['client'] !== '' && $this->paypal['secret'] !== '';
-            case PaymentMethod::PAYHERE:
-                return $this->payhere['merchant'] !== '' && $this->payhere['secret'] !== '';
             case PaymentMethod::XENDIT:
                 return $this->xendit['secret'] !== '';
             case PaymentMethod::TRANSFER:

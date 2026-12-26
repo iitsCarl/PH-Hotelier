@@ -117,7 +117,7 @@ $maxParty = min(50, $activity->capacity);
                                         <span class="mr-sessions__times">
                                             <?php foreach ($day['slots'] as $slot): ?>
                                                 <span class="mr-session<?php echo $slot['left'] === 0 ? ' is-full' : ''; ?>">
-                                                    <strong><?php echo HtmlUtils::escape($slot['time']); ?></strong>
+                                                    <strong><?php echo HtmlUtils::escape(ViewHelper::time((string) $slot['time'])); ?></strong>
                                                     <small><?php echo $slot['left'] === 0 ? $t('MR_CALENDAR_FULL', 'Full') : HtmlUtils::escape(sprintf(ViewHelper::text('MR_ACTIVITY_PLACES_LEFT', '%d places left'), $slot['left'])); ?></small>
                                                 </span>
                                             <?php endforeach; ?>
@@ -166,7 +166,7 @@ $maxParty = min(50, $activity->capacity);
                                 <select class="form-select" id="mr-book-slot" name="slot" required data-mr-book-slot>
                                     <?php foreach ($bookSlots as $day): ?>
                                         <?php foreach ($day['slots'] as $slot):
-                                            $label = ViewHelper::date($day['date'], 'EEE d MMM') . ' · ' . $slot['time'];
+                                            $label = ViewHelper::date($day['date'], 'EEE d MMM') . ' · ' . ViewHelper::time((string) $slot['time']);
                                             if ($slot['left'] > 0 && $firstLeft === null) {
                                                 $firstLeft = $slot['left'];
                                             } ?>

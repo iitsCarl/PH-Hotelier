@@ -37,7 +37,7 @@ final class PlanningScreen extends ModuleController
         }
         $today = Stay::today();
         $length = (int) ($_GET['days'] ?? 0);
-        $length = in_array($length, Planning::LENGTHS, true) ? $length : 30;
+        $length = in_array($length, Planning::LENGTHS, true) ? $length : 60;
         $first = is_string($_GET['from'] ?? null) && Stay::isDate($_GET['from']) ? $_GET['from'] : Stay::addDays($today, -2);
 
         $planning = new Planning($first, $length, $today);

@@ -1,0 +1,319 @@
+/* ==========================================================================
+   PH Hotelier — Elegant Check-in / Check-out Time Picker (Light & Dark)
+   Styled to match the GogoTemplate Purple design tokens & motion system.
+   ========================================================================== */
+
+.mr-tp-field {
+    position: relative;
+}
+
+.mr-tp-control {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 0.7rem 0.55rem 0.6rem;
+    background: var(--gogo-paper, #ffffff);
+    border: 1px solid var(--gogo-border, #e5e5ec);
+    border-radius: var(--border-radius-md, 1rem);
+    box-shadow: var(--shadow-2xs, 0 2px 6px rgba(0, 0, 0, 0.04));
+    cursor: pointer;
+    transition:
+        border-color var(--gogo-dur, 260ms) var(--gogo-ease, ease),
+        box-shadow var(--gogo-dur, 260ms) var(--gogo-ease, ease),
+        background-color var(--gogo-dur-fast, 160ms) ease;
+}
+
+.mr-tp-control:hover {
+    border-color: hsla(var(--primary, 306 58% 47%) / 0.45);
+    box-shadow: var(--shadow-xs, 0 4px 12px rgba(0, 0, 0, 0.06));
+}
+
+.mr-tp-field.is-open .mr-tp-control {
+    border-color: var(--gogo-primary, #be32b0);
+    box-shadow: 0 0 0 3px hsla(var(--primary, 306 58% 47%) / 0.18);
+}
+
+.mr-tp-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--border-radius-2xs, 0.75rem);
+    background: linear-gradient(135deg, hsla(var(--primary, 306 58% 47%) / 0.14), hsla(var(--secondary, 267 66% 60%) / 0.16));
+    color: var(--gogo-primary, #be32b0);
+    font-size: 1.15rem;
+    flex: 0 0 auto;
+    transition: transform var(--gogo-dur, 260ms) var(--gogo-ease-spring, ease);
+}
+
+.mr-tp-control:hover .mr-tp-icon {
+    transform: scale(1.06);
+}
+
+.mr-tp-control--checkout .mr-tp-icon {
+    background: linear-gradient(135deg, hsla(var(--accent-1, 214 66% 60%) / 0.16), hsla(var(--accent-2, 177 56% 55%) / 0.18));
+    color: hsl(var(--accent-1-dark, 214 66% 50%));
+}
+
+.mr-tp-values {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1 1 auto;
+    line-height: 1.25;
+}
+
+.mr-tp-main {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+}
+
+.mr-tp-display {
+    font-family: var(--font-heading, "Urbanist", sans-serif);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--gogo-text-strong, #2c2f3a);
+    letter-spacing: -0.01em;
+}
+
+.mr-tp-24h {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    background: var(--gogo-subtle, #f4f4f8);
+    color: var(--gogo-text-secondary, #6b7080);
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.mr-tp-sub {
+    color: var(--gogo-text-secondary, #6b7080);
+    font-size: 0.82rem;
+    margin-top: 0.12rem;
+}
+
+.mr-tp-caret {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    color: var(--gogo-text-secondary, #6b7080);
+    background: var(--gogo-subtle, #f4f4f8);
+    transition: transform var(--gogo-dur, 260ms) var(--gogo-ease, ease), color 160ms ease, background-color 160ms ease;
+    flex: 0 0 auto;
+}
+
+.mr-tp-field.is-open .mr-tp-caret {
+    transform: rotate(180deg);
+    background: var(--gogo-primary-soft, rgba(190, 50, 176, 0.12));
+    color: var(--gogo-primary, #be32b0);
+}
+
+/* Native input stays tucked inside form for accessibility/validation */
+.mr-tp-native-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+/* Popover panel */
+.mr-tp-popover {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    z-index: 1050;
+    width: min(360px, 100%);
+    padding: 1rem;
+    background: var(--gogo-paper, #ffffff);
+    border: 1px solid var(--gogo-border-soft, #e5e5ec);
+    border-radius: var(--border-radius-xl, 1.25rem);
+    box-shadow: var(--shadow-lg, 0 14px 36px rgba(0, 0, 0, 0.14));
+    display: none;
+}
+
+.mr-tp-field.is-open .mr-tp-popover {
+    display: block;
+    animation: gogo-drop-in 200ms var(--gogo-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.mr-tp-presets-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gogo-text-secondary, #6b7080);
+    margin-bottom: 0.45rem;
+}
+
+.mr-tp-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.9rem;
+}
+
+.mr-tp-preset {
+    border: 1px solid var(--gogo-border, #e5e5ec);
+    background: var(--gogo-subtle, #f6f6fa);
+    color: var(--gogo-text, #424552);
+    border-radius: 999px;
+    padding: 0.28rem 0.7rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 150ms ease;
+}
+
+.mr-tp-preset:hover {
+    border-color: hsla(var(--primary, 306 58% 47%) / 0.45);
+    color: var(--gogo-primary, #be32b0);
+    background: var(--gogo-primary-soft, rgba(190, 50, 176, 0.1));
+}
+
+.mr-tp-preset.is-active {
+    background: var(--gogo-primary, #be32b0);
+    border-color: var(--gogo-primary, #be32b0);
+    color: #ffffff;
+    box-shadow: 0 3px 10px hsla(var(--primary, 306 58% 47%) / 0.28);
+}
+
+.mr-tp-selectors {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 0.65rem;
+    align-items: start;
+}
+
+.mr-tp-col-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gogo-text-secondary, #6b7080);
+    margin-bottom: 0.35rem;
+    text-align: center;
+}
+
+.mr-tp-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.25rem;
+    max-height: 185px;
+    overflow-y: auto;
+    padding: 0.25rem;
+    border-radius: var(--border-radius-2xs, 0.75rem);
+    background: var(--gogo-subtle, #f6f6fa);
+    border: 1px solid var(--gogo-border-soft, #e5e5ec);
+}
+
+.mr-tp-list--minutes {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.mr-tp-option {
+    border: 0;
+    background: transparent;
+    color: var(--gogo-text, #424552);
+    border-radius: var(--border-radius-4xs, 0.5rem);
+    padding: 0.42rem 0.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.mr-tp-option:hover {
+    background: var(--gogo-primary-soft, rgba(190, 50, 176, 0.12));
+    color: var(--gogo-primary, #be32b0);
+}
+
+.mr-tp-option.is-active {
+    background: var(--gogo-primary, #be32b0);
+    color: #ffffff;
+    box-shadow: 0 2px 8px hsla(var(--primary, 306 58% 47%) / 0.25);
+}
+
+.mr-tp-meridiem {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.mr-tp-meridiem-btn {
+    border: 1px solid var(--gogo-border, #e5e5ec);
+    background: var(--gogo-subtle, #f6f6fa);
+    color: var(--gogo-text, #424552);
+    border-radius: var(--border-radius-4xs, 0.5rem);
+    padding: 0.55rem 0.7rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 140ms ease;
+}
+
+.mr-tp-meridiem-btn:hover {
+    border-color: hsla(var(--primary, 306 58% 47%) / 0.45);
+    color: var(--gogo-primary, #be32b0);
+}
+
+.mr-tp-meridiem-btn.is-active {
+    background: var(--gogo-secondary, #9154dc);
+    border-color: var(--gogo-secondary, #9154dc);
+    color: #ffffff;
+    box-shadow: 0 2px 8px hsla(var(--secondary, 267 66% 60%) / 0.28);
+}
+
+.mr-tp-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.85rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--gogo-border-soft, #e5e5ec);
+}
+
+.mr-tp-preview {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--gogo-text-secondary, #6b7080);
+}
+
+.mr-tp-preview strong {
+    color: var(--gogo-text-strong, #2c2f3a);
+}
+
+/* Dark mode polish */
+html.dark .mr-tp-control,
+html.dark .mr-tp-popover {
+    background: var(--gogo-paper);
+    border-color: var(--gogo-border-soft);
+}
+
+html.dark .mr-tp-24h,
+html.dark .mr-tp-caret,
+html.dark .mr-tp-list,
+html.dark .mr-tp-preset,
+html.dark .mr-tp-meridiem-btn {
+    background: var(--gogo-subtle);
+    border-color: var(--gogo-border-soft);
+    color: var(--gogo-text);
+}
+
+html.dark .mr-tp-display,
+html.dark .mr-tp-preview strong {
+    color: var(--gogo-text-strong);
+}

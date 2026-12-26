@@ -7,7 +7,7 @@ use Pandao\Extensions\Multiresorts\Currency\ExchangeRates;
 use Pandao\Extensions\Multiresorts\Pricing\Stay;
 
 /**
- * Section "Exchange rates" of the diagnostic screen of Pandao CMS (filter
+ * Section "Exchange rates" of the diagnostic screen of DevCarl CMS (filter
  * admin.diagnostics), for a site with more than one currency: the last
  * rates of the European Central Bank, and each currency shown without a
  * rate, whose prices stay in the main currency.

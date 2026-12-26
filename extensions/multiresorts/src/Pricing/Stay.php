@@ -111,7 +111,7 @@ final class Stay
 
     /**
      * Current date in a time zone, by default the one of the site
-     * (PMS_TIME_ZONE, set as the PHP default by Pandao CMS). The UTC date
+     * (PMS_TIME_ZONE, set as the PHP default by DevCarl CMS). The UTC date
      * would be wrong for part of the day: from 20:00 in Martinique it is
      * already the next day in UTC.
      */

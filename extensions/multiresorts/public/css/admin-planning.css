@@ -89,33 +89,57 @@
 /* Grid: a label column and one column per day */
 
 .mr-planning {
-    --mr-day: 2.6rem;
-    --mr-label: 11rem;
+    --mr-day: 3.1rem;
+    --mr-label: 12.5rem;
     position: relative;
 }
 
-.mr-planning.is-14 { --mr-day: 4.5rem; }
-.mr-planning.is-60 { --mr-day: 2rem; }
+.mr-planning.is-14 { --mr-day: 4.8rem; }
+.mr-planning.is-60 { --mr-day: 2.9rem; }
 
 @media (max-width: 767.98px) {
-    .mr-planning { --mr-label: 7.5rem; }
-    .mr-planning.is-14 { --mr-day: 3rem; }
+    .mr-planning { --mr-label: 8.5rem; --mr-day: 2.8rem; }
+    .mr-planning.is-14 { --mr-day: 3.4rem; }
+    .mr-planning.is-60 { --mr-day: 2.6rem; }
 }
 
 .mr-planning__scroll {
     background: #fff;
     border: 1px solid var(--mr-line);
-    border-radius: .5rem;
+    border-radius: .85rem;
     max-height: calc(100vh - 12rem);
     min-height: 20rem;
-    overflow: auto;
+    overflow-x: auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    max-width: 100%;
+}
+
+.mr-planning__scroll::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.mr-planning__scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.mr-planning__scroll::-webkit-scrollbar-thumb {
+    background: var(--gogo-border, #d0d3dc);
+    border-radius: 999px;
+}
+
+.mr-planning__scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--gogo-primary, var(--mr-accent));
 }
 
 .mr-planning__grid {
     display: grid;
-    font-size: .78rem;
+    font-size: .82rem;
     grid-template-columns: var(--mr-label) repeat(var(--mr-days), var(--mr-day));
-    min-width: min-content;
+    width: max-content;
+    min-width: 100%;
     position: relative;
 }
 

@@ -1,6 +1,6 @@
 # Ressources tierces
 
-Pandao CMS embarque des icônes, des polices, des photos et une vidéo créées par d’autres. Toutes peuvent être redistribuées avec un produit vendu ; ce fichier donne leur licence et leur source. Une ressource ajoutée au dépôt y reçoit sa ligne, après vérification de sa licence.
+DevCarl CMS embarque des icônes, des polices, des photos et une vidéo créées par d’autres. Toutes peuvent être redistribuées avec un produit vendu ; ce fichier donne leur licence et leur source. Une ressource ajoutée au dépôt y reçoit sa ligne, après vérification de sa licence.
 
 ## Icônes
 
@@ -20,7 +20,7 @@ L’administration charge Sora et Urbanist depuis Google Fonts (licence SIL Open
 
 ## Logo de substitution
 
-Le logo « Brand Name » du thème par défaut (`templates/default/assets/images/logo.png`, `footer-logo.png`, `favicon.png`, `apple-touch-icon.png`, `header-mail.png`) et le marqueur de la carte (`marker.png`) sont dessinés pour Pandao CMS, avec la police Urbanist : ils remplacent un logo d’exemple d’origine inconnue. Le client les remplace par les siens dans les paramètres (image de marque).
+Le logo « Brand Name » du thème par défaut (`templates/default/assets/images/logo.png`, `footer-logo.png`, `favicon.png`, `apple-touch-icon.png`, `header-mail.png`) et le marqueur de la carte (`marker.png`) sont dessinés pour DevCarl CMS, avec la police Urbanist : ils remplacent un logo d’exemple d’origine inconnue. Le client les remplace par les siens dans les paramètres (image de marque).
 
 ## Photos et vidéo d’exemple
 

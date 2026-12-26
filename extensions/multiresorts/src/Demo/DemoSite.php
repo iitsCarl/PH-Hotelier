@@ -7,7 +7,7 @@ use PDO;
 use RuntimeException;
 
 /**
- * A hotel website in place of the samples of Pandao CMS ("Best CMS Ever" and
+ * A hotel website in place of the samples of DevCarl CMS ("Best CMS Ever" and
  * lorem ipsum before 8.1.1, texts presenting the CMS since): slides of
  * hotels, blocks of the home page, text of the footer, travel articles in the
  * blog, and the sample page out of the menu. A sample is known by a fragment
@@ -19,13 +19,13 @@ use RuntimeException;
  */
 final class DemoSite
 {
-    /** Legends of the sample slides of Pandao CMS, before 8.1.1 and since, in English, French and Arabic. */
+    /** Legends of the sample slides of DevCarl CMS, before 8.1.1 and since, in English, French and Arabic. */
     private const SAMPLE_SLIDES = [
         'Best CMS Ever',
-        'Your website, your way<br><small>Pandao CMS', 'Votre site, à votre façon<br><small>Pandao CMS', 'موقعكم كما تريدونه<br><small>Pandao CMS',
+        'Your website, your way<br><small>DevCarl CMS', 'Votre site, à votre façon<br><small>DevCarl CMS', 'موقعكم كما تريدونه<br><small>DevCarl CMS',
         'In every language<br><small>Right to left included', 'Dans toutes les langues<br><small>De droite à gauche comprises', 'بكل اللغات<br><small>ومن اليمين إلى اليسار أيضًا'
     ];
-    /** Texts of the sample articles of Pandao CMS, before 8.1.1 and since, in English, French and Arabic. */
+    /** Texts of the sample articles of DevCarl CMS, before 8.1.1 and since, in English, French and Arabic. */
     private const SAMPLE_ARTICLES = [
         'Nullam molestie, nunc eu consequat varius',
         'Every piece of content is edited in the same kind of form', 'Chaque contenu se modifie dans le même genre de formulaire', 'يُحرَّر كل محتوى في النوع نفسه من النماذج',
@@ -253,7 +253,7 @@ final class DemoSite
     }
 
     /**
-     * The widgets whose content is still the sample of Pandao CMS.
+     * The widgets whose content is still the sample of DevCarl CMS.
      */
     private function widgets(): int
     {
@@ -418,7 +418,7 @@ final class DemoSite
      * Whether rows still hold the sample they were installed with, in every
      * language: changed in one of them, the content is the site's own. Each
      * row holds one of the fragments (a sample in one language, or of one
-     * version of Pandao CMS).
+     * version of DevCarl CMS).
      *
      * @param array<int,array<string,mixed>> $rows
      * @param string|string[] $fragments

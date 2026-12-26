@@ -6,7 +6,7 @@ use RuntimeException;
 
 /**
  * Constants of config/config.php, replaced in place the way the settings of
- * Pandao CMS write them: each define() keeps its line and its comment, and
+ * DevCarl CMS write them: each define() keeps its line and its comment, and
  * the file is replaced at once, never left half written.
  */
 final class ConfigFile

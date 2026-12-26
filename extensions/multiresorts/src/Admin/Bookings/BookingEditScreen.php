@@ -17,6 +17,7 @@ use Pandao\Extensions\Multiresorts\Payments\PaymentMethod;
 use Pandao\Extensions\Multiresorts\Pricing\Stay;
 use Pandao\Extensions\Multiresorts\Repositories\AvailabilityRequestRepository;
 use Pandao\Extensions\Multiresorts\Repositories\BookingRepository;
+use Pandao\Extensions\Multiresorts\ViewHelper;
 
 /**
  * Booking made or changed by the hotel (module=booking&view=edit): a guest
@@ -136,7 +137,7 @@ final class BookingEditScreen extends ModuleController
     public static function warningText(array $warning, RatesFormat $format, callable $text): string
     {
         if (($warning['kind'] ?? '') === 'activity') {
-            return sprintf($text('MR_WARNING_ACTIVITY_FULL', '%1$s: %3$d participant(s) more than the places left on %2$s.'), $warning['title'], $format->date($warning['date'], true) . ' ' . ($warning['time'] ?? ''), $warning['over']);
+            return sprintf($text('MR_WARNING_ACTIVITY_FULL', '%1$s: %3$d participant(s) more than the places left on %2$s.'), $warning['title'], $format->date($warning['date'], true) . ' ' . ViewHelper::time((string) ($warning['time'] ?? '')), $warning['over']);
         }
 
         return sprintf($text('MR_WARNING_OVERBOOKED', '%1$s: %3$d room(s) more than open on %2$s.'), $warning['title'], $format->date($warning['date'], true), $warning['over']);
@@ -154,7 +155,7 @@ final class BookingEditScreen extends ModuleController
         $choices = [];
         foreach ($slots as $key => $slot) {
             $places = $slot['left'] > 0 ? sprintf($text('MR_PLACES_LEFT_SHORT', '%d left'), $slot['left']) : $text('MR_SESSION_FULL', 'full');
-            $choices[] = ['value' => (string) $key, 'label' => $format->dayDate($slot['date']) . ' · ' . $slot['time'] . ' · ' . $places, 'full' => $slot['left'] <= 0];
+            $choices[] = ['value' => (string) $key, 'label' => $format->dayDate($slot['date']) . ' · ' . ViewHelper::time((string) $slot['time']) . ' · ' . $places, 'full' => $slot['left'] <= 0];
         }
         if ($selected !== '' && !isset($slots[$selected])) {
             $choices[] = ['value' => $selected, 'label' => $selected, 'full' => true];

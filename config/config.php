@@ -3,7 +3,7 @@ define('PMS_SITE_TITLE', 'PH Hotelier');
 define('PMS_TIME_ZONE', 'Asia/Manila');
 define('PMS_DATE_FORMAT', '%B %e, %Y');
 define('PMS_TIME_FORMAT', '%I:%M%P');
-define('PMS_CURRENCY_ENABLED', 1);
+define('PMS_CURRENCY_ENABLED', 0);
 define('PMS_CURRENCY_POS', 'before'); // "before" or "after"
 define('PMS_LANG_ENABLED', 0);
 define('PMS_ADMIN_LANG_FILE', 'en.ini');
@@ -11,16 +11,16 @@ define('PMS_ENABLE_COOKIES_NOTICE', 1);
 define('PMS_MAINTENANCE_MODE', 0);
 define('PMS_MAINTENANCE_MSG', '<h1><i class="fa-light fa-rocket-launch fa-fw"></i> Coming soon...</h1><p>We are sorry, our website is down for maintenance.</p>');
 define('PMS_TEMPLATE', 'default');
-define('PMS_MAIN_COLOR', '#0f2557');
-define('PMS_HIGHLIGHT_COLOR', '#3b6bc3');
+define('PMS_MAIN_COLOR', '#f7a02b');
+define('PMS_HIGHLIGHT_COLOR', '#454545');
 define('PMS_CANONICAL_URL', 'http://127.0.0.1:8080'); // Required public origin, e.g. https://www.example.com
 define('PMS_TRUST_PROXY_HEADERS', '0');
 define('PMS_TRUSTED_PROXIES', ''); // Comma-separated proxy IP addresses
 define('PMS_OWNER', 'PH Hotelier');
 define('PMS_EMAIL', 'carloziled@gmail.com');
-define('PMS_ADDRESS', 'Santorini 847 00, Greece');
-define('PMS_PHONE', '+44 20 7946 0000');
-define('PMS_MOBILE', '+44 7700 900077');
+define('PMS_ADDRESS', 'Mabuhay Rd, General Santos City (Dadiangas), South Cotabato');
+define('PMS_PHONE', '(083) 553 9988');
+define('PMS_MOBILE', '+63 9940284057');
 define('PMS_CALL_BAR', 0); // 1: on phones, buttons to call and to write fixed at the bottom of the screen
 define('PMS_FAX', '');
 define('PMS_DB_NAME', 'hoteldatafiles');

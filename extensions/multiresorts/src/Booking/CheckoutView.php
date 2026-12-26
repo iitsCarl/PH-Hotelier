@@ -3,7 +3,6 @@
 namespace Pandao\Extensions\Multiresorts\Booking;
 
 use Pandao\Extensions\Multiresorts\Currency\ExchangeRates;
-use Pandao\Extensions\Multiresorts\Payments\PayHereGateway;
 use Pandao\Extensions\Multiresorts\Payments\PaymentMethod;
 use Pandao\Extensions\Multiresorts\Pricing\Stay;
 use Pandao\Extensions\Multiresorts\Repositories\ActivityRepository;
@@ -123,10 +122,7 @@ final class CheckoutView
             'checkoutUrl' => rtrim(DOCBASE, '/') . '/' . (PMS_LANG_ENABLED ? PMS_LANG_TAG . '/' : '') . 'xhr/action/mr_checkout',
             'paymentOptions' => $options,
             'paymentSelected' => isset($options[$payment]) ? $payment : (string) array_key_first($options),
-            // PayHere charges the cards of Sri Lanka in rupees: the choice is given when the site sells in another currency.
-            'paymentRupees' => isset($options[PaymentMethod::PAYHERE])
-                ? self::rupees($db, defined('PMS_DEFAULT_CURRENCY_CODE') ? (string) PMS_DEFAULT_CURRENCY_CODE : '', (int) $options[PaymentMethod::PAYHERE], $rupees)
-                : null,
+            'paymentRupees' => null,
             'paymentDays' => $config !== null ? $config->paymentDays : 0,
             'isRequest' => $hotel !== null && $hotel->bookingMode === BookingStatus::MODE_REQUEST
         ];
@@ -143,12 +139,7 @@ final class CheckoutView
      */
     public static function rupees($db, string $currency, int $due, bool $checked): ?array
     {
-        $rate = Settings::rupeeRate($db, $currency);
-        if ($due <= 0 || !PayHereGateway::offersLocal($currency, $rate)) {
-            return null;
-        }
-
-        return ['amount' => ViewHelper::amountIn(ExchangeRates::convert($due, (float) $rate), PayHereGateway::LOCAL), 'checked' => $checked];
+        return null;
     }
 
     /**

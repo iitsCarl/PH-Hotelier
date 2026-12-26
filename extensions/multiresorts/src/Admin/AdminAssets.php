@@ -20,7 +20,7 @@ final class AdminAssets
 
     public static function head($adminContext): void
     {
-        // The dashboard, a page of Pandao CMS without module: the start of the catalogue comes first.
+        // The dashboard, a page of DevCarl CMS without module: the start of the catalogue comes first.
         if (!defined('MODULE') && ($_GET['module'] ?? '') === 'dashboard') {
             echo '<script src="' . HtmlUtils::escape(UrlUtils::extensionAsset('multiresorts', 'js/admin-dashboard.js')) . '" defer></script>' . "\n";
             return;
@@ -29,6 +29,10 @@ final class AdminAssets
             return;
         }
         echo '<link rel="stylesheet" href="' . HtmlUtils::escape(UrlUtils::extensionAsset('multiresorts', 'css/icons.css')) . '">' . "\n";
+        if (MODULE === 'hotel') {
+            echo '<link rel="stylesheet" href="' . HtmlUtils::escape(UrlUtils::extensionAsset('multiresorts', 'css/admin-time-picker.css')) . '">' . "\n"
+                . '<script src="' . HtmlUtils::escape(UrlUtils::extensionAsset('multiresorts', 'js/admin-time-picker.js')) . '" defer></script>' . "\n";
+        }
         if (!in_array(MODULE, self::PICKER_MODULES, true)) {
             return;
         }

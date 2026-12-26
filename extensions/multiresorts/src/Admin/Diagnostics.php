@@ -10,7 +10,7 @@ use Pandao\Extensions\Multiresorts\Settings;
 use PDO;
 
 /**
- * Section "Platform calendars" of the diagnostic screen of Pandao CMS
+ * Section "Platform calendars" of the diagnostic screen of DevCarl CMS
  * (filter admin.diagnostics): the calendars read from the platforms and
  * shared with them, the last successful read, the calendars no longer read
  * with their error, and the stays of a platform that overlap a booking.

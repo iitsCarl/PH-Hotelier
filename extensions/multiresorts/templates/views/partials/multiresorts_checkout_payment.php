@@ -44,13 +44,6 @@ $paymentRupees = $paymentRupees ?? null;
         </label>
     <?php endforeach; ?>
 </div>
-<?php if ($paymentRupees !== null && !$isRequest):
-    // Cards issued in Sri Lanka pay PayHere in rupees: shown with PayHere, ticked for a guest of Sri Lanka. ?>
-    <div class="form-check mr-pay-rupees" data-mr-rupees<?php echo $paymentSelected === PaymentMethod::PAYHERE ? '' : ' hidden'; ?>>
-        <input class="form-check-input" type="checkbox" name="pay_rupees" id="mr-pay-rupees" value="1" data-button="<?php echo $e(sprintf($t('MR_PAY_AND_BOOK', 'Pay %s and book'), $paymentRupees['amount'])); ?>"<?php echo $paymentRupees['checked'] ? ' checked' : ''; ?>>
-        <label class="form-check-label" for="mr-pay-rupees"><?php echo $e(sprintf($t('MR_PAY_IN_RUPEES', 'Pay in Sri Lankan rupees: %s (card issued in Sri Lanka)'), $paymentRupees['amount'])); ?></label>
-    </div>
-<?php endif; ?>
 <?php if ($isRequest && array_filter(array_keys($paymentOptions), [PaymentMethod::class, 'isPrepaid']) !== []): ?>
     <p class="small text-muted mt-2 mb-0"><?php echo $e($t('MR_REQUEST_PAYMENT_NOTE', 'Nothing is charged before the hotel accepts your request; the prepayment is then asked by e-mail.')); ?></p>
 <?php endif; ?>

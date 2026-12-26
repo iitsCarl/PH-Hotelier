@@ -9,7 +9,6 @@ use Pandao\Extensions\Multiresorts\Currency\ExchangeRateStore;
 use Pandao\Extensions\Multiresorts\Maps\MapConfig;
 use Pandao\Extensions\Multiresorts\Pricing\StandardTerms;
 use Pandao\Extensions\Multiresorts\Pricing\Stay;
-use Pandao\Extensions\Multiresorts\Payments\PayHereGateway;
 use Pandao\Extensions\Multiresorts\Payments\PaymentConfig;
 use Pandao\Extensions\Multiresorts\Payments\PaymentMethod;
 
@@ -38,11 +37,11 @@ final class Settings
     }
 
     /**
-     * Tabs and fields declared to Pandao CMS.
+     * Tabs and fields declared to DevCarl CMS.
      */
     public static function tabs(): array
     {
-        $onlineOrDeferred = [PaymentMethod::STRIPE, PaymentMethod::PAYPAL, PaymentMethod::PAYHERE, PaymentMethod::XENDIT, PaymentMethod::TRANSFER, PaymentMethod::CHECK];
+        $onlineOrDeferred = [PaymentMethod::XENDIT, PaymentMethod::TRANSFER, PaymentMethod::CHECK];
 
         $tabs = [
             'payment' => ['label' => '[MR_SETTINGS_PAYMENT]', 'icon' => 'credit-card', 'fields' => [
@@ -52,9 +51,6 @@ final class Settings
                     'notice' => '[MR_PAYMENT_METHODS_NOTICE]',
                     'options' => [
                         PaymentMethod::ARRIVAL => '[MR_METHOD_ARRIVAL]',
-                        PaymentMethod::STRIPE => '[MR_METHOD_STRIPE]',
-                        PaymentMethod::PAYPAL => '[MR_METHOD_PAYPAL]',
-                        PaymentMethod::PAYHERE => '[MR_METHOD_PAYHERE]',
                         PaymentMethod::XENDIT => '[MR_METHOD_XENDIT]',
                         PaymentMethod::TRANSFER => '[MR_METHOD_TRANSFER]',
                         PaymentMethod::CHECK => '[MR_METHOD_CHECK]'
@@ -87,21 +83,6 @@ final class Settings
                 'transfer_details' => ['type' => 'textarea', 'label' => '[MR_TRANSFER_DETAILS]', 'notice' => '[MR_TRANSFER_DETAILS_NOTICE]', 'maxlength' => 1000, 'required' => true, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::TRANSFER]],
                 'check_heading' => ['type' => 'heading', 'label' => '[MR_METHOD_CHECK]', 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::CHECK]],
                 'check_details' => ['type' => 'textarea', 'label' => '[MR_CHECK_DETAILS]', 'notice' => '[MR_CHECK_DETAILS_NOTICE]', 'maxlength' => 1000, 'required' => true, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::CHECK]],
-
-                'stripe_heading' => ['type' => 'heading', 'label' => 'Stripe', 'notice' => '[MR_STRIPE_NOTICE]', 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::STRIPE]],
-                'stripe_public_key' => ['type' => 'text', 'label' => '[MR_STRIPE_PUBLIC_KEY]', 'placeholder' => 'pk_live_…', 'maxlength' => 255, 'required' => true, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::STRIPE]],
-                'stripe_secret_key' => ['type' => 'secret', 'label' => '[MR_STRIPE_SECRET_KEY]', 'placeholder' => 'sk_live_…', 'maxlength' => 255, 'required' => true, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::STRIPE]],
-                'stripe_webhook_secret' => ['type' => 'secret', 'label' => '[MR_STRIPE_WEBHOOK_SECRET]', 'notice' => '[MR_STRIPE_WEBHOOK_NOTICE]', 'placeholder' => 'whsec_…', 'maxlength' => 255, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::STRIPE]],
-
-                'paypal_heading' => ['type' => 'heading', 'label' => 'PayPal', 'notice' => '[MR_PAYPAL_NOTICE]', 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::PAYPAL]],
-                'paypal_client_id' => ['type' => 'text', 'label' => '[MR_PAYPAL_CLIENT_ID]', 'maxlength' => 255, 'required' => true, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::PAYPAL]],
-                'paypal_secret' => ['type' => 'secret', 'label' => '[MR_PAYPAL_SECRET]', 'maxlength' => 255, 'required' => true, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::PAYPAL]],
-                'paypal_sandbox' => ['type' => 'toggle', 'label' => '[MR_PAYPAL_SANDBOX]', 'notice' => '[MR_PAYPAL_SANDBOX_NOTICE]', 'default' => false, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::PAYPAL]],
-
-                'payhere_heading' => ['type' => 'heading', 'label' => 'PayHere', 'notice' => '[MR_PAYHERE_NOTICE]', 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::PAYHERE]],
-                'payhere_merchant_id' => ['type' => 'text', 'label' => '[MR_PAYHERE_MERCHANT_ID]', 'maxlength' => 40, 'required' => true, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::PAYHERE]],
-                'payhere_secret' => ['type' => 'secret', 'label' => '[MR_PAYHERE_SECRET]', 'notice' => '[MR_PAYHERE_SECRET_NOTICE]', 'maxlength' => 255, 'required' => true, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::PAYHERE]],
-                'payhere_sandbox' => ['type' => 'toggle', 'label' => '[MR_PAYHERE_SANDBOX]', 'notice' => '[MR_PAYHERE_SANDBOX_NOTICE]', 'default' => false, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::PAYHERE]],
 
                 'xendit_heading' => ['type' => 'heading', 'label' => 'Xendit', 'notice' => '[MR_XENDIT_NOTICE]', 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::XENDIT]],
                 'xendit_secret_key' => ['type' => 'secret', 'label' => '[MR_XENDIT_SECRET_KEY]', 'placeholder' => 'xnd_development_…', 'maxlength' => 255, 'required' => true, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::XENDIT]],
@@ -245,32 +226,7 @@ final class Settings
      */
     public static function chargeable($db, PaymentConfig $config): PaymentConfig
     {
-        $main = defined('PMS_DEFAULT_CURRENCY_CODE') ? (string) PMS_DEFAULT_CURRENCY_CODE : '';
-        if ($config->offers(PaymentMethod::PAYHERE) && $main !== '' && PayHereGateway::charge($main, false, self::rupeeRate($db, $main)) === null) {
-            $config->withdraw(PaymentMethod::PAYHERE);
-        }
-
         return $config;
-    }
-
-    /**
-     * Rupees of Sri Lanka for one unit of a currency, when it is the main
-     * currency of the site and the site has this rate (Exchange rates: the
-     * one typed, the European Central Bank publishing none for the rupee);
-     * null otherwise. It is the rate PayHere charges a guest in rupees at.
-     */
-    public static function rupeeRate($db, string $currency): ?float
-    {
-        $main = defined('PMS_DEFAULT_CURRENCY_CODE') ? strtoupper((string) PMS_DEFAULT_CURRENCY_CODE) : '';
-        $currency = strtoupper(trim($currency));
-        if ($currency === '' || $currency !== $main || $currency === PayHereGateway::LOCAL) {
-            return null;
-        }
-        try {
-            return (new ExchangeRateStore($db))->rate($currency, PayHereGateway::LOCAL, Stay::today());
-        } catch (\Throwable $exception) {
-            return null;
-        }
     }
 
     /**

@@ -16,7 +16,7 @@ use Pandao\Extensions\Multiresorts\ViewHelper;
  * (setting "currency_by_country"). The first page of a visit carries a small
  * script, which sends the time zone of the browser once (XHR mr_currency);
  * the country found (CountryCurrency) gives its currency, chosen for the
- * visit as the currency menu of Pandao CMS chooses one, when the site offers
+ * visit as the currency menu of DevCarl CMS chooses one, when the site offers
  * it and has its rate. The page is shown again when it showed prices. A
  * currency the visitor chose is never replaced, robots are left in the main
  * currency, and guests always pay in it.
@@ -97,7 +97,7 @@ final class CurrencyGuess
             echo json_encode(['changed' => false]);
             return;
         }
-        // As the currency menu of Pandao CMS keeps a choice: the code alone, checked again on each request.
+        // As the currency menu of DevCarl CMS keeps a choice: the code alone, checked again on each request.
         $_SESSION['currency'] = ['code' => $currency, 'by' => 'country'];
         echo json_encode(['changed' => true, 'currency' => $currency]);
     }
@@ -108,7 +108,7 @@ final class CurrencyGuess
     }
 
     /**
-     * Whether the site lets its visitors choose a currency (Settings of Pandao CMS).
+     * Whether the site lets its visitors choose a currency (Settings of DevCarl CMS).
      */
     private static function selector(): bool
     {

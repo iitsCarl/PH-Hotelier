@@ -20,7 +20,7 @@ class ExtensionsController extends Controller
 
     private const REASON_KEYS = [
         ExtensionException::MANIFEST => ['EXTENSION_ERROR_MANIFEST', 'The extension.json file is missing or invalid.'],
-        ExtensionException::INCOMPATIBLE => ['EXTENSION_ERROR_INCOMPATIBLE', 'This extension does not support the installed version of Pandao CMS or PHP.'],
+        ExtensionException::INCOMPATIBLE => ['EXTENSION_ERROR_INCOMPATIBLE', 'This extension does not support the installed version of DevCarl CMS or PHP.'],
         ExtensionException::CLASS_UNAVAILABLE => ['EXTENSION_ERROR_CLASS', 'The Extension class of this extension cannot be loaded.'],
         ExtensionException::REGISTRATION => ['EXTENSION_ERROR_REGISTRATION', 'The routes declared by this extension are invalid. Details are in the server error log.'],
         ExtensionException::MIGRATION => ['EXTENSION_ERROR_MIGRATION', 'A database migration of this extension failed. Details are in the server error log.'],

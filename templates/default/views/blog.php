@@ -33,7 +33,7 @@ AssetsManager::addJs(DOCBASE . 'assets/vendor/star-rating/star-rating-4.0.7.js')
                 <section class="blog-wrapper news-wrapper">
                     <div class="row">
                         <?php
-                        $sidebarColumnWidth = $hasLeftWidgets && $hasRightWidgets ? 3 : 4;
+                        $sidebarColumnWidth = 3;
                         $mainColumnWidth = 12
                             - ($hasLeftWidgets ? $sidebarColumnWidth : 0)
                             - ($hasRightWidgets ? $sidebarColumnWidth : 0);
@@ -48,7 +48,7 @@ AssetsManager::addJs(DOCBASE . 'assets/vendor/star-rating/star-rating-4.0.7.js')
                         } ?>
 
                         <div class="col-12 col-lg-<?php echo (int) $mainColumnWidth; ?>">
-                            <?php $initialArticleLimit = 5; ?>
+                            <?php $initialArticleLimit = 6; ?>
                             <div class="blog-posts lazy-wrapper" itemscope itemtype="http://schema.org/Blog"
                                 data-loader="xhr/views/get_articles_blog"
                                 data-mode="click"
@@ -65,7 +65,7 @@ AssetsManager::addJs(DOCBASE . 'assets/vendor/star-rating/star-rating-4.0.7.js')
                                 <?php
                                 $allArticles = $articles;
                                 $articles = array_slice($articles, 0, $initialArticleLimit, true);
-                                $gridColumns = 12;
+                                $gridColumns = 4;
                                 require UrlUtils::getFromTemplate('views/partials/get_articles_blog.php', false);
                                 $articles = $allArticles;
                                 unset($allArticles); ?>

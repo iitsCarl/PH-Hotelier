@@ -9,6 +9,7 @@ use Pandao\Extensions\Multiresorts\Models\Hotel;
 use Pandao\Extensions\Multiresorts\Payments\PaymentMethod;
 use Pandao\Extensions\Multiresorts\Payments\PaymentService;
 use Pandao\Extensions\Multiresorts\Settings;
+use Pandao\Extensions\Multiresorts\ViewHelper;
 
 /**
  * E-mails of a booking, from the templates of the E-mails module in the
@@ -222,7 +223,7 @@ final class BookingMailer
         }
         foreach ($booking['activities'] ?? [] as $activity) {
             $rooms .= '<tr style="border-top:1px solid #e5e5ee"><td colspan="2">' . $e($activity['title']) . '<br><small>'
-                . $e($this->date(gmdate('Y-m-d', (int) $activity['date']), $locale) . ' ' . $activity['time']) . '</small></td>'
+                . $e($this->date(gmdate('Y-m-d', (int) $activity['date']), $locale) . ' ' . ViewHelper::time((string) $activity['time'])) . '</small></td>'
                 . '<td>' . $e($this->guestsText($lang, (int) $activity['adults'], array_fill(0, (int) $activity['children'], -1))) . '</td>'
                 . '<td align="right">' . $e($this->money((string) $activity['amount'], $currency, $locale)) . '</td></tr>';
         }
@@ -408,8 +409,8 @@ final class BookingMailer
             'email' => (string) $hotel->email,
             'phone' => (string) $hotel->phone,
             'address' => (string) $hotel->address,
-            'check_in' => (string) $hotel->checkIn,
-            'check_out' => (string) $hotel->checkOut
+            'check_in' => ViewHelper::time((string) $hotel->checkIn),
+            'check_out' => ViewHelper::time((string) $hotel->checkOut)
         ];
     }
 

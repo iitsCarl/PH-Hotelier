@@ -7,7 +7,7 @@ use PDO;
 
 /**
  * Extensions shipped with the site, such as the extension of a package that
- * brings Pandao CMS with it: the installer notes those it finds in
+ * brings DevCarl CMS with it: the installer notes those it finds in
  * extensions/, and they are enabled the first time an administrator logs in,
  * in the administration, as the Enable button of the Extensions page does.
  * An extension added later is enabled from that page. When one of them

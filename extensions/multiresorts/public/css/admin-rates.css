@@ -250,6 +250,575 @@
     top: 0;
 }
 
+/* ==========================================================================
+   Friendly & High-Readability Rates Calendar Redesign (Light & Dark)
+   ========================================================================== */
+
+.mr-cal-toolbar {
+    border-radius: 1.1rem;
+    position: relative;
+    z-index: 20;
+    overflow: visible;
+}
+
+.mr-cal-month-title {
+    font-family: var(--font-heading, "Urbanist", sans-serif);
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--gogo-text-strong, #2c2f3a);
+    letter-spacing: -0.015em;
+}
+
+.mr-cal-month-input {
+    border-radius: 0.75rem;
+    min-width: 11rem;
+}
+
+.mr-cal-tip {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+    color: var(--gogo-text-secondary, #626675);
+}
+
+.mr-cal-tip i {
+    color: var(--gogo-primary, var(--mr-accent));
+    font-size: 1rem;
+    flex: 0 0 auto;
+}
+
+.mr-calendar-card {
+    border-radius: 1.15rem;
+    box-shadow: var(--shadow-sm, 0 6px 20px rgba(0, 0, 0, 0.06));
+}
+
+.mr-calendar {
+    font-size: 0.92rem;
+}
+
+.mr-calendar th,
+.mr-calendar td {
+    padding: 0.55rem 0.4rem;
+    border-bottom: 1px solid var(--mr-line);
+    border-right: 1px solid var(--mr-line);
+}
+
+.mr-calendar thead th {
+    padding: 0.7rem 0.4rem;
+    background: var(--gogo-subtle, #f7f7fb);
+}
+
+.mr-calendar .mr-room-col {
+    min-width: 13.5rem;
+    max-width: 15.5rem;
+    padding: 0.75rem 1rem;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.04);
+}
+
+.mr-room-col-heading {
+    display: block;
+    font-family: var(--font-heading, "Urbanist", sans-serif);
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--gogo-text-strong, #2c2f3a);
+}
+
+.mr-room-col-sub {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--gogo-text-secondary, #6b7080);
+    margin-top: 0.1rem;
+}
+
+.mr-room-title {
+    font-family: var(--font-heading, "Urbanist", sans-serif);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gogo-text-strong, #2c2f3a);
+    line-height: 1.25;
+}
+
+.mr-room-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.3rem;
+}
+
+.mr-room-stock-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    background: var(--gogo-subtle, #f2f2f7);
+    color: var(--gogo-text-secondary, #5a5e6d);
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.mr-room-draft-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    background: hsla(var(--warning, 25 82% 60%) / 0.18);
+    color: hsl(25 75% 32%);
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.mr-day {
+    min-width: 5.15rem;
+    vertical-align: top;
+}
+
+.mr-dow {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--gogo-text-secondary, #6b7080);
+}
+
+.mr-day.is-weekend .mr-dow {
+    color: var(--gogo-primary, var(--mr-accent));
+}
+
+.mr-dom {
+    font-family: var(--font-heading, "Urbanist", sans-serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--gogo-text-strong, #2c2f3a);
+    margin-top: 0.1rem;
+}
+
+.mr-day.is-today .mr-dom {
+    background: var(--gogo-primary, var(--mr-accent));
+    color: #ffffff;
+    border-radius: 999px;
+    min-width: 2rem;
+    height: 2rem;
+    line-height: 2rem;
+    padding: 0 0.45rem;
+    box-shadow: 0 3px 10px hsla(var(--primary, 306 58% 47%) / 0.32);
+}
+
+.mr-today-tag {
+    display: block;
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gogo-primary, var(--mr-accent));
+    margin-top: 0.18rem;
+}
+
+.mr-cell {
+    min-width: 5.15rem;
+    height: 4.8rem;
+    padding: 0.55rem 0.35rem;
+    transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.mr-cell:hover:not(.is-selected) {
+    background: var(--gogo-primary-soft, rgba(190, 50, 176, 0.06)) !important;
+}
+
+.mr-calendar .is-weekend {
+    background: hsla(var(--primary, 306 58% 47%) / 0.035);
+}
+
+.mr-cell.is-past {
+    background: var(--gogo-subtle, #f9f9fb);
+    opacity: 0.55;
+}
+
+.mr-day.is-past {
+    opacity: 0.58;
+}
+
+.mr-cell.is-today {
+    box-shadow: inset 3px 0 0 var(--gogo-primary, var(--mr-accent)), inset -1px 0 0 hsla(var(--primary, 306 58% 47%) / 0.25);
+    background: hsla(var(--primary, 306 58% 47%) / 0.06) !important;
+}
+
+.mr-price {
+    font-family: var(--font-heading, "Urbanist", sans-serif);
+    font-size: 1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--gogo-text-strong, #232631);
+    line-height: 1.2;
+}
+
+.mr-left-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.32rem;
+    padding: 0.14rem 0.52rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.mr-left-pill.is-open {
+    background: rgba(25, 135, 84, 0.13);
+    color: #146c43;
+}
+
+.mr-left-pill.is-low {
+    background: rgba(245, 158, 11, 0.18);
+    color: #9a5700;
+}
+
+.mr-left-pill.is-full {
+    background: rgba(220, 53, 69, 0.15);
+    color: #b02a37;
+}
+
+.mr-left-pill.is-stop {
+    background: rgba(108, 117, 125, 0.16);
+    color: #495057;
+}
+
+.mr-flags {
+    margin-top: 0.25rem;
+    gap: 0.25rem;
+}
+
+.mr-flag {
+    background: var(--gogo-secondary-soft, rgba(145, 84, 220, 0.14));
+    color: var(--gogo-secondary-dark, #6c32b8);
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.08rem 0.42rem;
+}
+
+.mr-legend-card {
+    border-radius: 1rem;
+}
+
+.mr-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1.25rem;
+    font-size: 0.86rem;
+    color: var(--gogo-text-secondary, #5a5e6d);
+}
+
+.mr-legend .list-inline-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    margin-right: 0;
+}
+
+.mr-legend-price {
+    font-family: var(--font-heading, "Urbanist", sans-serif);
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--gogo-text-strong, #232631);
+}
+
+.mr-swatch.is-weekend-swatch {
+    background: hsla(var(--primary, 306 58% 47%) / 0.12);
+    border-color: hsla(var(--primary, 306 58% 47%) / 0.3);
+    border-radius: 0.35rem;
+}
+
+/* Dark mode polish */
+html.dark .mr-calendar thead th {
+    background: #232428;
+}
+
+html.dark .mr-calendar .mr-room-col {
+    background: #212226;
+}
+
+html.dark .mr-room-col-heading,
+html.dark .mr-room-title,
+html.dark .mr-dom,
+html.dark .mr-price,
+html.dark .mr-legend-price,
+html.dark .mr-cal-month-title {
+    color: #f0f2f5;
+}
+
+html.dark .mr-room-stock-pill {
+    background: rgba(255, 255, 255, 0.08);
+    color: #c2c6d0;
+}
+
+html.dark .mr-left-pill.is-open {
+    background: rgba(74, 222, 128, 0.18);
+    color: #86efac;
+}
+
+html.dark .mr-left-pill.is-low {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fde68a;
+}
+
+html.dark .mr-left-pill.is-full {
+    background: rgba(248, 113, 113, 0.22);
+    color: #fca5a5;
+}
+
+html.dark .mr-left-pill.is-stop {
+    background: rgba(156, 163, 175, 0.2);
+    color: #d1d5db;
+}
+
+html.dark .mr-cell.is-past {
+    background: #1b1c20;
+}
+
+html.dark .mr-calendar .is-weekend {
+    background: hsla(var(--primary, 306 58% 47%) / 0.08);
+}
+
+html.dark .mr-cell.is-stop {
+    background: repeating-linear-gradient(135deg, rgba(248, 113, 113, 0.16), rgba(248, 113, 113, 0.16) 5px, #212226 5px, #212226 10px);
+}
+
+html.dark .mr-cell.is-full {
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05) 5px, #212226 5px, #212226 10px);
+}
+
+html.dark .mr-flag {
+    background: hsla(var(--secondary, 267 66% 60%) / 0.24);
+    color: hsl(var(--secondary-light, 267 66% 74%));
+}
+
+.mr-legend-card .mr-left-pill {
+    margin-top: 0;
+}
+
+/* ==========================================================================
+   Custom Gogo-styled Month Picker (replaces ugly native month dropdown)
+   ========================================================================== */
+
+.mr-mp {
+    position: relative;
+    display: inline-block;
+}
+
+.mr-mp-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 44px;
+    padding: 0 0.95rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--gogo-border, #dedee6);
+    background: var(--gogo-paper, #ffffff);
+    color: var(--gogo-text-strong, #2c2f3a);
+    font-family: var(--font-body, "Mulish", sans-serif);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-2xs, 0 2px 6px rgba(0, 0, 0, 0.04));
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        background-color 180ms ease,
+        color 180ms ease;
+}
+
+.mr-mp-trigger:hover {
+    border-color: hsla(var(--primary, 306 58% 47%) / 0.45);
+    color: var(--gogo-primary, var(--mr-accent));
+}
+
+.mr-mp.is-open .mr-mp-trigger {
+    border-color: var(--gogo-primary, var(--mr-accent));
+    box-shadow: 0 0 0 3px hsla(var(--primary, 306 58% 47%) / 0.18);
+}
+
+.mr-mp-icon {
+    color: var(--gogo-primary, var(--mr-accent));
+    font-size: 1rem;
+}
+
+.mr-mp-caret {
+    font-size: 0.78rem;
+    color: var(--gogo-text-secondary, #6b7080);
+    transition: transform 200ms var(--gogo-ease, ease);
+}
+
+.mr-mp.is-open .mr-mp-caret {
+    transform: rotate(180deg);
+    color: var(--gogo-primary, var(--mr-accent));
+}
+
+.mr-mp-popover {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.55rem);
+    left: 0;
+    z-index: 1060;
+    width: 288px;
+    padding: 1rem;
+    background: var(--gogo-paper, #ffffff);
+    border: 1px solid var(--gogo-border-soft, #e5e5ec);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-lg, 0 14px 36px rgba(0, 0, 0, 0.14));
+}
+
+.mr-mp.is-open .mr-mp-popover {
+    display: block;
+    animation: gogo-drop-in 200ms var(--gogo-ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.mr-mp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--gogo-border-soft, #ececf2);
+}
+
+.mr-mp-year {
+    font-family: var(--font-heading, "Urbanist", sans-serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--gogo-text-strong, #2c2f3a);
+    font-variant-numeric: tabular-nums;
+}
+
+.mr-mp-year-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 1px solid var(--gogo-border-soft, #e5e5ec);
+    border-radius: 0.7rem;
+    background: var(--gogo-subtle, #f6f6fa);
+    color: var(--gogo-text, #424552);
+    cursor: pointer;
+    transition: all 150ms ease;
+}
+
+.mr-mp-year-btn:hover {
+    background: var(--gogo-primary-soft, rgba(190, 50, 176, 0.12));
+    border-color: hsla(var(--primary, 306 58% 47%) / 0.35);
+    color: var(--gogo-primary, var(--mr-accent));
+}
+
+.mr-mp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+}
+
+.mr-mp-month {
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    padding: 0.62rem 0.25rem;
+    background: var(--gogo-subtle, #f6f6fa);
+    color: var(--gogo-text, #3f4250);
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 150ms ease;
+}
+
+.mr-mp-month:hover {
+    background: var(--gogo-primary-soft, rgba(190, 50, 176, 0.12));
+    color: var(--gogo-primary, var(--mr-accent));
+    transform: translateY(-1px);
+}
+
+.mr-mp-month.is-current {
+    border-color: hsla(var(--primary, 306 58% 47%) / 0.45);
+    color: var(--gogo-primary, var(--mr-accent));
+}
+
+.mr-mp-month.is-selected {
+    background: var(--gogo-primary, var(--mr-accent));
+    border-color: var(--gogo-primary, var(--mr-accent));
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 4px 12px hsla(var(--primary, 306 58% 47%) / 0.3);
+}
+
+.mr-mp-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.85rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--gogo-border-soft, #ececf2);
+}
+
+.mr-mp-action {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    background: var(--gogo-primary-soft, rgba(190, 50, 176, 0.12));
+    color: var(--gogo-primary, var(--mr-accent));
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 150ms ease;
+}
+
+.mr-mp-action:hover {
+    background: var(--gogo-primary, var(--mr-accent));
+    color: #ffffff;
+}
+
+.mr-mp-close {
+    border: 0;
+    background: transparent;
+    color: var(--gogo-text-secondary, #6b7080);
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 0.35rem 0.5rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.mr-mp-close:hover {
+    background: var(--gogo-subtle, #f2f2f7);
+    color: var(--gogo-text-strong, #2c2f3a);
+}
+
+html.dark .mr-mp-trigger,
+html.dark .mr-mp-popover {
+    background: #25262a;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+html.dark .mr-mp-trigger,
+html.dark .mr-mp-year {
+    color: #f0f2f5;
+}
+
+html.dark .mr-mp-year-btn,
+html.dark .mr-mp-month {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.06);
+    color: #e4e6eb;
+}
+
+html.dark .mr-mp-month.is-selected {
+    background: var(--gogo-primary, var(--mr-accent));
+    border-color: var(--gogo-primary, var(--mr-accent));
+    color: #ffffff;
+}
+
 .mr-year-grid {
     border-left: 1px dashed var(--mr-line);
     bottom: 0;

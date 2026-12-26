@@ -40,9 +40,6 @@ $offerText = static function (string $title, string $mealPlan) use ($mealText): 
 };
 $methodIcons = [
     PaymentMethod::ARRIVAL => 'fa-hotel',
-    PaymentMethod::STRIPE => 'fa-credit-card',
-    PaymentMethod::PAYPAL => 'fa-wallet',
-    PaymentMethod::PAYHERE => 'fa-credit-card',
     PaymentMethod::XENDIT => 'fa-credit-card',
     PaymentMethod::TRANSFER => 'fa-building-columns',
     PaymentMethod::CHECK => 'fa-money-check-pen'

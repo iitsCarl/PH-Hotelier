@@ -187,8 +187,21 @@ $card = static function (array $booking) use ($account, $states, $e, $t): void {
                         $error = $ownerForm->errors[$field] ?? ''; ?>
                         <div class="<?php echo $col; ?>">
                             <label class="form-label" for="mr-owner-<?php echo $field; ?>"><?php echo $e($t($labelKey, $labelFallback)); ?><?php echo $required ? ' <span class="text-danger" aria-hidden="true">*</span>' : ''; ?></label>
-                            <input type="<?php echo $type; ?>" class="form-control<?php echo $error !== '' ? ' is-invalid' : ''; ?>" id="mr-owner-<?php echo $field; ?>" name="<?php echo $field; ?>"
-                                   value="<?php echo $e($ownerForm->values[$field]); ?>" maxlength="<?php echo OwnerApplication::FIELDS[$field]; ?>" autocomplete="<?php echo $autocomplete; ?>"<?php echo $type === 'number' ? ' min="1" step="1"' : ''; ?><?php echo $required ? ' required' : ''; ?>>
+                            <?php if ($field === 'country'):
+                                $selectedCountry = trim((string) $ownerForm->values[$field]) !== '' ? trim((string) $ownerForm->values[$field]) : 'Philippines';
+                                $countryList = ViewHelper::countries();
+                                if (!in_array($selectedCountry, $countryList, true)) {
+                                    array_unshift($countryList, $selectedCountry);
+                                } ?>
+                                <select class="form-select<?php echo $error !== '' ? ' is-invalid' : ''; ?>" id="mr-owner-country" name="country" autocomplete="country-name"<?php echo $required ? ' required' : ''; ?>>
+                                    <?php foreach ($countryList as $countryName): ?>
+                                        <option value="<?php echo $e($countryName); ?>"<?php echo strcasecmp($countryName, $selectedCountry) === 0 ? ' selected' : ''; ?>><?php echo $e($countryName); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            <?php else: ?>
+                                <input type="<?php echo $type; ?>" class="form-control<?php echo $error !== '' ? ' is-invalid' : ''; ?>" id="mr-owner-<?php echo $field; ?>" name="<?php echo $field; ?>"
+                                       value="<?php echo $e($ownerForm->values[$field]); ?>" maxlength="<?php echo OwnerApplication::FIELDS[$field]; ?>" autocomplete="<?php echo $autocomplete; ?>"<?php echo $type === 'number' ? ' min="1" step="1"' : ''; ?><?php echo $required ? ' required' : ''; ?>>
+                            <?php endif; ?>
                             <?php if ($error !== ''): ?>
                                 <div class="invalid-feedback"><?php echo $e($t($error, $error)); ?></div>
                             <?php endif; ?>
@@ -207,22 +220,41 @@ $card = static function (array $booking) use ($account, $states, $e, $t): void {
             <input type="hidden" name="csrf_token" value="<?php echo $e($account['csrf']); ?>">
             <input type="hidden" name="back" value="<?php echo $e($account['pagePath']); ?>">
             <p class="text-muted"><?php echo $e($t('MR_DETAILS_NOTICE', 'They fill in your next bookings.')); ?></p>
-            <div class="row g-3">
+            <div class="row g-3" data-mr-location-group>
                 <?php foreach ([
                     ['firstname', 'MR_FIRSTNAME', 'First name', 'given-name', 'text', 'col-sm-6', true],
                     ['lastname', 'MR_LASTNAME', 'Last name', 'family-name', 'text', 'col-sm-6', true],
                     ['phone', 'MR_PHONE', 'Phone', 'tel', 'tel', 'col-sm-6', false],
                     ['company', 'MR_COMPANY', 'Company', 'organization', 'text', 'col-sm-6', false],
-                    ['address', 'MR_ADDRESS', 'Address', 'street-address', 'text', 'col-12', false],
-                    ['postcode', 'MR_POSTCODE', 'Postcode', 'postal-code', 'text', 'col-sm-4', false],
-                    ['city', 'MR_CITY', 'City', 'address-level2', 'text', 'col-sm-8', false],
-                    ['country', 'MR_COUNTRY', 'Country', 'country-name', 'text', 'col-12', false]
+                    ['country', 'MR_COUNTRY', 'Country', 'country-name', 'text', 'col-sm-6', false],
+                    ['postcode', 'MR_POSTCODE', 'Postcode', 'postal-code', 'text', 'col-sm-6', false],
+                    ['province', 'MR_PROVINCE', 'Province / State', 'address-level1', 'text', 'col-sm-6', false],
+                    ['city', 'MR_CITY', 'City / Municipality', 'address-level2', 'text', 'col-sm-6', false],
+                    ['barangay', 'MR_BARANGAY', 'Barangay / District', 'off', 'text', 'col-sm-6', false],
+                    ['address', 'MR_ADDRESS', 'Street address', 'street-address', 'text', 'col-sm-6', false]
                 ] as [$field, $labelKey, $labelFallback, $autocomplete, $type, $col, $required]):
-                    $error = $details->errors[$field] ?? ''; ?>
-                    <div class="<?php echo $col; ?>">
+                    $isVirtual = in_array($field, ['province', 'barangay'], true);
+                    $error = $isVirtual ? '' : ($details->errors[$field] ?? '');
+                    $fieldVal = $isVirtual ? '' : $details->values[$field]; ?>
+                    <div class="<?php echo $col; ?>"<?php if (in_array($field, ['province', 'city', 'barangay'], true)) echo ' data-mr-loc-field="' . $field . '"'; ?>>
                         <label class="form-label" for="mr-account-<?php echo $field; ?>"><?php echo $e($t($labelKey, $labelFallback)); ?><?php echo $required ? ' <span class="text-danger" aria-hidden="true">*</span>' : ''; ?></label>
-                        <input type="<?php echo $type; ?>" class="form-control<?php echo $error !== '' ? ' is-invalid' : ''; ?>" id="mr-account-<?php echo $field; ?>" name="<?php echo $field; ?>"
-                               value="<?php echo $e($details->values[$field]); ?>" maxlength="<?php echo CustomerDetails::FIELDS[$field]; ?>" autocomplete="<?php echo $autocomplete; ?>"<?php echo $required ? ' required' : ''; ?>>
+                        <?php if ($field === 'country'):
+                            $selectedCountry = trim((string) $fieldVal) !== '' ? trim((string) $fieldVal) : 'Philippines';
+                            $countryList = ViewHelper::countries();
+                            if (!in_array($selectedCountry, $countryList, true)) {
+                                array_unshift($countryList, $selectedCountry);
+                            } ?>
+                            <select class="form-select<?php echo $error !== '' ? ' is-invalid' : ''; ?>" id="mr-account-country" name="country" autocomplete="country-name"<?php echo $required ? ' required' : ''; ?>>
+                                <?php foreach ($countryList as $countryName): ?>
+                                    <option value="<?php echo $e($countryName); ?>"<?php echo strcasecmp($countryName, $selectedCountry) === 0 ? ' selected' : ''; ?>><?php echo $e($countryName); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        <?php elseif (in_array($field, ['province', 'city', 'barangay'], true)): ?>
+                            <input type="text" class="form-control<?php echo $error !== '' ? ' is-invalid' : ''; ?>" id="mr-account-<?php echo $field; ?>" name="<?php echo $field; ?>" value="<?php echo $e($fieldVal); ?>" maxlength="100" autocomplete="<?php echo $autocomplete; ?>" data-mr-loc-input>
+                        <?php else: ?>
+                            <input type="<?php echo $type; ?>" class="form-control<?php echo $error !== '' ? ' is-invalid' : ''; ?>" id="mr-account-<?php echo $field; ?>" name="<?php echo $field; ?>"
+                                   value="<?php echo $e($fieldVal); ?>" maxlength="<?php echo CustomerDetails::FIELDS[$field]; ?>" autocomplete="<?php echo $autocomplete; ?>"<?php echo $required ? ' required' : ''; ?>>
+                        <?php endif; ?>
                         <?php if ($error !== ''): ?>
                             <div class="invalid-feedback"><?php echo $e($t($error, $error)); ?></div>
                         <?php endif; ?>
@@ -234,6 +266,7 @@ $card = static function (array $booking) use ($account, $states, $e, $t): void {
                     <div id="mr-account-email-help" class="form-text"><?php echo $e($t('MR_EMAIL_LOCKED', 'Your e-mail address identifies your account and your bookings: it is not changed here.')); ?></div>
                 </div>
             </div>
+            <script src="<?php echo HtmlUtils::url(Pandao\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'js/location-autofill.js')); ?>" defer></script>
             <button type="submit" class="btn btn-primary mt-4"><?php echo $e($t('MR_SAVE', 'Save')); ?></button>
         </form>
     <?php endif; ?>

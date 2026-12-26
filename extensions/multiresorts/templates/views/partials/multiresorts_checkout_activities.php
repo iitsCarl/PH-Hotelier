@@ -37,7 +37,7 @@ $duration = static function (int $minutes): string {
                 <i class="fa-light fa-circle-check" aria-hidden="true"></i>
                 <div>
                     <strong><?php echo $e($line['activity'] !== null ? $line['activity']->title : ''); ?></strong>
-                    <small><?php echo $e(sprintf($t('MR_ACTIVITY_ON', '%1$s at %2$s'), ViewHelper::date($item['date'], 'EEEE d MMMM'), $item['time']) . ' · ' . SelectionSummary::guests((int) $item['adults'], (int) $item['children'])); ?></small>
+                    <small><?php echo $e(sprintf($t('MR_ACTIVITY_ON', '%1$s at %2$s'), ViewHelper::date($item['date'], 'EEEE d MMMM'), ViewHelper::time((string) $item['time'])) . ' · ' . SelectionSummary::guests((int) $item['adults'], (int) $item['children'])); ?></small>
                     <?php if ($line['error'] !== null): ?><small class="text-danger"><?php echo $e($t($line['error'], $line['error'])); ?></small><?php endif; ?>
                 </div>
                 <span><?php echo $line['error'] === null ? ViewHelper::cents($line['amount']) : ''; ?></span>
@@ -87,7 +87,7 @@ $duration = static function (int $minutes): string {
                         <?php foreach ($days as $date => $daySlots): ?>
                             <optgroup label="<?php echo $e(ViewHelper::date($date, 'EEEE d MMMM')); ?>">
                                 <?php foreach ($daySlots as $key => $slot): ?>
-                                    <option value="<?php echo $e($key); ?>"><?php echo $e($slot['time'] . ' · ' . sprintf($t('MR_ACTIVITY_PLACES_LEFT', '%d places left'), $slot['left'])); ?></option>
+                                    <option value="<?php echo $e($key); ?>"><?php echo $e(ViewHelper::time((string) $slot['time']) . ' · ' . sprintf($t('MR_ACTIVITY_PLACES_LEFT', '%d places left'), $slot['left'])); ?></option>
                                 <?php endforeach; ?>
                             </optgroup>
                         <?php endforeach; ?>

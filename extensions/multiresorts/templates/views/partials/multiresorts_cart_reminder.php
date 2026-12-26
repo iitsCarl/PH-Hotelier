@@ -32,22 +32,25 @@ $dates = $reminder['arrival'] === $reminder['departure']
         <img class="mr-cart-reminder__image" src="<?php echo $e($reminder['image']); ?>" alt="" width="64" height="64">
     <?php endif; ?>
     <div class="mr-cart-reminder__body">
-        <p class="mr-cart-reminder__title"><?php echo $e($t('MR_CART_REMINDER_TITLE', 'Complete your booking')); ?></p>
+        <p class="mr-cart-reminder__title"><span class="mr-cart-reminder__dot" aria-hidden="true"></span><?php echo $e($t('MR_CART_REMINDER_TITLE', 'Complete your booking')); ?></p>
         <p class="mr-cart-reminder__stay">
             <strong><?php echo $e($reminder['hotel']); ?></strong>
-            <span><?php echo $e($dates); ?></span>
-            <span><?php echo $e($activityOnly ? $rooms : $nights . ' · ' . $rooms); ?></span>
+            <span class="mr-cart-reminder__dates"><?php echo $e($dates); ?></span>
+            <span class="mr-cart-reminder__meta"><?php echo $e($activityOnly ? $rooms : $nights . ' · ' . $rooms); ?></span>
         </p>
         <?php if ($reminder['bookable']): ?>
             <p class="mr-cart-reminder__footer">
-                <span class="mr-cart-reminder__total"><?php echo ViewHelper::cents((int) $reminder['total']); ?></span>
-                <a class="mr-cart-reminder__action" href="<?php echo HtmlUtils::url($reminder['bookingUrl']); ?>"><?php echo $e($t('MR_CART_REMINDER_ACTION', 'Continue')); ?></a>
+                <span class="mr-cart-reminder__total-wrap">
+                    <small class="mr-cart-reminder__total-label"><?php echo $e($t('MR_TOTAL', 'Total')); ?></small>
+                    <span class="mr-cart-reminder__total"><?php echo ViewHelper::cents((int) $reminder['total']); ?></span>
+                </span>
+                <a class="mr-cart-reminder__action" href="<?php echo HtmlUtils::url($reminder['bookingUrl']); ?>"><?php echo $e($t('MR_CART_REMINDER_ACTION', 'Continue')); ?> <span class="mr-cart-reminder__arrow" aria-hidden="true">&rarr;</span></a>
             </p>
         <?php else: ?>
             <p class="mr-cart-reminder__gone"><?php echo $e($activityOnly ? $t('MR_CART_REMINDER_GONE_ACTIVITY', 'These sessions are no longer available.') : $t('MR_CART_REMINDER_GONE', 'These rooms are no longer available for these dates.')); ?></p>
             <?php if ($reminder['roomsUrl'] !== ''): ?>
                 <p class="mr-cart-reminder__footer">
-                    <a class="mr-cart-reminder__action" href="<?php echo HtmlUtils::url($reminder['roomsUrl']); ?>"><?php echo $e($t('MR_CART_REMINDER_OTHER', 'See the rooms available')); ?></a>
+                    <a class="mr-cart-reminder__action" href="<?php echo HtmlUtils::url($reminder['roomsUrl']); ?>"><?php echo $e($t('MR_CART_REMINDER_OTHER', 'See the rooms available')); ?> <span class="mr-cart-reminder__arrow" aria-hidden="true">&rarr;</span></a>
                 </p>
             <?php endif; ?>
         <?php endif; ?>

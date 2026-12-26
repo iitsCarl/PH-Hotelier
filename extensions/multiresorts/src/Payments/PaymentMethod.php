@@ -9,25 +9,20 @@ final class PaymentMethod
 {
     /** Everything is paid at the hotel. */
     public const ARRIVAL = 'arrival';
-    /** Card, Apple Pay, Google Pay… on a Stripe Checkout page. */
-    public const STRIPE = 'stripe';
-    public const PAYPAL = 'paypal';
-    /** Card or wallet on the checkout page of PayHere (Sri Lanka), in rupees or in the currency of the site. */
-    public const PAYHERE = 'payhere';
     /** Card, GCash, Maya, GrabPay, QRPh, e-wallet or bank transfer on a Xendit Invoice page. */
     public const XENDIT = 'xendit';
     /** Bank transfer; the hotel records the payment when it arrives. */
     public const TRANSFER = 'transfer';
     public const CHECK = 'check';
 
-    public const ALL = [self::ARRIVAL, self::STRIPE, self::PAYPAL, self::PAYHERE, self::XENDIT, self::TRANSFER, self::CHECK];
+    public const ALL = [self::ARRIVAL, self::XENDIT, self::TRANSFER, self::CHECK];
     /** Paid at once on the page of a payment provider. */
-    public const ONLINE = [self::STRIPE, self::PAYPAL, self::PAYHERE, self::XENDIT];
+    public const ONLINE = [self::XENDIT];
     /** Paid later by the guest, recorded by the hotel. */
     public const DEFERRED = [self::TRANSFER, self::CHECK];
 
     /** Payments recorded by the hotel in the administration. */
-    public const RECORDED = ['card', 'cash', self::TRANSFER, self::CHECK, self::STRIPE, self::PAYPAL, self::XENDIT, 'other'];
+    public const RECORDED = ['card', 'cash', self::TRANSFER, self::CHECK, self::XENDIT, 'other'];
 
     /** @var string[] Ways to pay online added by a module outside the extension. */
     private static $added = [];

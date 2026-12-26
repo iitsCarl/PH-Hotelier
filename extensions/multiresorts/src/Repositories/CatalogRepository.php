@@ -543,7 +543,7 @@ final class CatalogRepository
     }
 
     /**
-     * Names of the themes of hotels (tags of Pandao CMS, published, in the
+     * Names of the themes of hotels (tags of DevCarl CMS, published, in the
      * language of the page), in the order of the Tags module; a theme no
      * longer published is left out.
      *

@@ -122,15 +122,7 @@ final class PaymentService
             throw new PaymentException('This booking cannot be paid online now.');
         }
 
-        $currency = (string) ($booking['currency'] ?: (defined('PMS_DEFAULT_CURRENCY_CODE') ? PMS_DEFAULT_CURRENCY_CODE : 'EUR'));
-        // PayHere charges in the currency of the booking, or in rupees at the rate of the site.
-        $charge = null;
-        if ($method === PaymentMethod::PAYHERE) {
-            $charge = PayHereGateway::charge($currency, !empty($options['rupees']), Settings::rupeeRate($this->db, $currency));
-            if ($charge === null) {
-                throw new PaymentException('PayHere does not charge in ' . $currency . ', and the site has no rate for the rupee.');
-            }
-        }
+        $currency = (string) ($booking['currency'] ?: (defined('PMS_DEFAULT_CURRENCY_CODE') ? PMS_DEFAULT_CURRENCY_CODE : 'PHP'));
         $paymentId = $this->payments->create((int) $booking['id'], $method, PaymentRepository::PENDING, $amount, $currency);
         // The rooms stay held while the payment page is open.
         $until = time() + self::PAGE_MINUTES * 60;
@@ -154,35 +146,12 @@ final class PaymentService
         ];
 
         try {
-            if ($method === PaymentMethod::STRIPE) {
-                $page = (new StripeGateway($config->stripe['secret'], $this->http))->createCheckout($payment + [
-                    'success_url' => $link . $separator . 'payment=stripe&session_id={CHECKOUT_SESSION_ID}'
-                ]);
-            } elseif ($method === PaymentMethod::PAYHERE) {
-                $charged = ExchangeRates::convert($amount, $charge['rate']);
-                if ($charge['currency'] !== strtoupper($currency)) {
-                    $this->payments->setCharged($paymentId, $charged, $charge['currency']);
-                }
-                $page = (new PayHereGateway($config->payhere['merchant'], $config->payhere['secret'], $config->payhere['sandbox']))->checkout([
-                    'amount' => $charged,
-                    'currency' => $charge['currency'],
-                    'success_url' => $link . $separator . 'payment=payhere',
-                    'notify_url' => (string) ($options['notify_url'] ?? ''),
-                    'firstname' => (string) ($booking['firstname'] ?? ''),
-                    'lastname' => (string) ($booking['lastname'] ?? ''),
-                    'phone' => (string) ($booking['phone'] ?? ''),
-                    'address' => (string) ($booking['address'] ?? ''),
-                    'city' => (string) ($booking['city'] ?? ''),
-                    'country' => (string) ($booking['country'] ?? '')
-                ] + $payment);
-            } elseif ($method === PaymentMethod::XENDIT) {
+            if ($method === PaymentMethod::XENDIT) {
                 $page = (new XenditGateway($config->xendit['secret'], $this->http))->createInvoice($payment + [
                     'success_url' => $link . $separator . 'payment=xendit&payment_id=' . $paymentId
                 ]);
             } else {
-                $page = (new PayPalGateway($config->paypal['client'], $config->paypal['secret'], $config->paypal['sandbox'], $this->http))->createOrder($payment + [
-                    'success_url' => $link . $separator . 'payment=paypal'
-                ]);
+                throw new PaymentException('Unsupported online payment method.');
             }
         } catch (PaymentException $exception) {
             $this->payments->close($paymentId, PaymentRepository::FAILED, $exception->getMessage());
@@ -191,107 +160,6 @@ final class PaymentService
         $this->payments->setProviderRef($paymentId, $page['id']);
 
         return ['url' => $page['url'], 'fields' => $page['fields'] ?? []];
-    }
-
-    /**
-     * The guest comes back from Stripe: "paid", "processing" (a bank debit
-     * confirmed later) or "failed".
-     */
-    public function returnFromStripe(array $booking, string $sessionId): string
-    {
-        $payment = $this->payments->findByProvider(PaymentMethod::STRIPE, $sessionId);
-        if ($payment === null || (int) $payment['id_booking'] !== (int) $booking['id']) {
-            return 'failed';
-        }
-        if ($payment['status'] === PaymentRepository::PAID) {
-            return 'paid';
-        }
-
-        $session = (new StripeGateway($this->config($booking)->stripe['secret'], $this->http))->retrieveCheckout($sessionId);
-
-        return $this->stripeSession($session) ?? 'failed';
-    }
-
-    /**
-     * The guest comes back from PayPal after approving the order: it is
-     * captured, unless the booking is no longer held.
-     */
-    public function returnFromPayPal(array $booking, string $orderId): string
-    {
-        $payment = $this->payments->findByProvider(PaymentMethod::PAYPAL, $orderId);
-        if ($payment === null || (int) $payment['id_booking'] !== (int) $booking['id']) {
-            return 'failed';
-        }
-        if ($payment['status'] === PaymentRepository::PAID) {
-            return 'paid';
-        }
-        if (!$this->canPayOnline($booking, time())) {
-            $this->payments->close((int) $payment['id'], PaymentRepository::CANCELLED, 'Booking no longer awaiting its payment.');
-            return 'expired';
-        }
-
-        $config = $this->config($booking);
-        $capture = (new PayPalGateway($config->paypal['client'], $config->paypal['secret'], $config->paypal['sandbox'], $this->http))->capture($orderId);
-        if ($capture['status'] !== 'COMPLETED' || $capture['capture'] === '') {
-            $this->payments->close((int) $payment['id'], PaymentRepository::FAILED, 'PayPal order ' . $capture['status']);
-            return 'failed';
-        }
-        $this->complete($payment, $capture['capture'], $capture['amount']);
-
-        return 'paid';
-    }
-
-    /**
-     * The guest comes back from PayHere, whose address says nothing of the
-     * payment: its notification does, usually before the guest is back, and
-     * is waited for a few seconds. "paid", "processing" while it has not
-     * come, or "failed".
-     */
-    public function returnFromPayHere(array $booking, string $order): string
-    {
-        $payment = PayHereGateway::isOrder($order) ? $this->payments->findByProvider(PaymentMethod::PAYHERE, $order) : null;
-        if ($payment === null || (int) $payment['id_booking'] !== (int) $booking['id']) {
-            return 'failed';
-        }
-        for ($wait = 0; $payment['status'] === PaymentRepository::PENDING && $wait < self::NOTIFICATION_WAITS; $wait++) {
-            usleep(500000);
-            $payment = $this->payments->find((int) $payment['id']) ?? $payment;
-        }
-        if ($payment['status'] === PaymentRepository::PAID) {
-            return 'paid';
-        }
-
-        return $payment['status'] === PaymentRepository::PENDING ? 'processing' : 'failed';
-    }
-
-    /**
-     * Notification of PayHere, whose signature was checked (what it means:
-     * PayHereGateway::outcome()). A payment made is recorded once, for the
-     * amount of the booking it paid, when PayHere charged what the site
-     * asked; a payment refused or left stays open; a chargeback is no longer
-     * counted as paid.
-     *
-     * @param array $payment Payment of the site named by the notification.
-     * @param array{payment:string,amount:int,currency:string,status:int,method:string,message:string} $notice See PayHereGateway::notification().
-     */
-    public function payHereNotification(array $payment, array $notice): void
-    {
-        switch (PayHereGateway::outcome($payment, $notice)) {
-            case 'paid':
-                $this->complete($payment, $notice['payment'], self::cents($payment['amount']));
-                break;
-            case 'chargeback':
-                if ($this->payments->markChargedBack((int) $payment['id'], 'PayHere')) {
-                    $this->payments->refreshPaid((int) $payment['id_booking']);
-                }
-                break;
-            case 'mismatch':
-                [$expected, $currency] = PayHereGateway::asked($payment);
-                $charged = PayHereGateway::value($notice['amount']) . ' ' . $notice['currency'];
-                error_log('Multiresorts: PayHere notified ' . $charged . ' for the payment ' . (int) $payment['id'] . ', asked ' . PayHereGateway::value($expected) . ' ' . $currency . ': not recorded.');
-                $this->payments->close((int) $payment['id'], PaymentRepository::FAILED, 'PayHere charged ' . $charged . ' instead of ' . PayHereGateway::value($expected) . ' ' . $currency);
-                break;
-        }
     }
 
     /**
@@ -323,30 +191,6 @@ final class PaymentService
     public function xenditEvent(array $event): void
     {
         $this->xenditInvoice($event);
-    }
-
-    /**
-     * Event of the Stripe webhook, whose signature was checked.
-     */
-    public function stripeEvent(array $event): void
-    {
-        $session = $event['data']['object'] ?? null;
-        if (!is_array($session) || ($session['object'] ?? '') !== 'checkout.session') {
-            return;
-        }
-        switch ($event['type'] ?? '') {
-            case 'checkout.session.completed':
-            case 'checkout.session.async_payment_succeeded':
-                $this->stripeSession($session);
-                break;
-            case 'checkout.session.expired':
-            case 'checkout.session.async_payment_failed':
-                $payment = is_string($session['id'] ?? null) ? $this->payments->findByProvider(PaymentMethod::STRIPE, $session['id']) : null;
-                if ($payment !== null) {
-                    $this->payments->close((int) $payment['id'], $event['type'] === 'checkout.session.expired' ? PaymentRepository::CANCELLED : PaymentRepository::FAILED, (string) $event['type']);
-                }
-                break;
-        }
     }
 
     /**
@@ -420,17 +264,11 @@ final class PaymentService
             $currency = (string) ($payment['currency'] ?: ($booking['currency'] ?? ''));
             $line = ['method' => $method, 'amount' => $amount, 'currency' => $currency, 'state' => 'manual'];
             $transaction = trim((string) $payment['transaction_ref']);
-            if (in_array($method, [PaymentMethod::STRIPE, PaymentMethod::PAYPAL, PaymentMethod::XENDIT], true) && $transaction !== '') {
+            if ($method === PaymentMethod::XENDIT && $transaction !== '') {
                 try {
                     $config = $config ?? $this->config($booking);
-                    if ($method === PaymentMethod::STRIPE) {
-                        $refund = (new StripeGateway($config->stripe['secret'], $this->http))->refund($transaction, $amount, (int) $payment['id']);
-                    } elseif ($method === PaymentMethod::XENDIT) {
-                        $invoiceId = trim((string) ($payment['provider_ref'] ?? ''));
-                        $refund = (new XenditGateway($config->xendit['secret'], $this->http))->refund($invoiceId, $amount, $currency, (int) $payment['id']);
-                    } else {
-                        $refund = (new PayPalGateway($config->paypal['client'], $config->paypal['secret'], $config->paypal['sandbox'], $this->http))->refund($transaction, $amount, $currency, (int) $payment['id']);
-                    }
+                    $invoiceId = trim((string) ($payment['provider_ref'] ?? ''));
+                    $refund = (new XenditGateway($config->xendit['secret'], $this->http))->refund($invoiceId, $amount, $currency, (int) $payment['id']);
                     $this->payments->markRefunded((int) $payment['id'], $refund['id'] . ($refund['status'] !== '' ? ' (' . $refund['status'] . ')' : ''));
                     $line['state'] = 'refunded';
                 } catch (\Throwable $exception) {
@@ -503,23 +341,6 @@ final class PaymentService
         }
 
         return $cancelled;
-    }
-
-    /**
-     * @return string|null "paid", "processing" or null when unknown.
-     */
-    private function stripeSession(array $session): ?string
-    {
-        $payment = is_string($session['id'] ?? null) ? $this->payments->findByProvider(PaymentMethod::STRIPE, $session['id']) : null;
-        if ($payment === null) {
-            return null;
-        }
-        if (($session['payment_status'] ?? '') === 'paid') {
-            $this->complete($payment, (string) ($session['payment_intent'] ?? ''), (int) ($session['amount_total'] ?? 0));
-            return 'paid';
-        }
-
-        return ($session['status'] ?? '') === 'complete' ? 'processing' : null;
     }
 
     /**

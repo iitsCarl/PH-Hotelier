@@ -45,6 +45,23 @@ final class CustomerDetails
         }
         $details->consent = ($post['consent'] ?? '') === '1';
 
+        // Merge optional province/barangay into address when submitted separately so
+        // existing pm_booking / pm_customer schemas keep the complete location cleanly.
+        $parts = [];
+        $brgy = trim((string) preg_replace('/\s+/u', ' ', is_scalar($post['barangay'] ?? null) ? (string) $post['barangay'] : ''));
+        $prov = trim((string) preg_replace('/\s+/u', ' ', is_scalar($post['province'] ?? null) ? (string) $post['province'] : ''));
+        $isPH = strcasecmp($details->values['country'], 'Philippines') === 0;
+        if ($brgy !== '' && stripos($details->values['address'], $brgy) === false) {
+            $parts[] = ($isPH && stripos($brgy, 'brgy') !== 0 && stripos($brgy, 'barangay') !== 0) ? 'Brgy. ' . $brgy : $brgy;
+        }
+        if ($prov !== '' && stripos($details->values['address'], $prov) === false) {
+            $parts[] = $prov;
+        }
+        if ($parts !== []) {
+            $prefix = $details->values['address'] !== '' ? $details->values['address'] . ', ' : '';
+            $details->values['address'] = mb_substr($prefix . implode(', ', $parts), 0, self::FIELDS['address']);
+        }
+
         return $details;
     }
 

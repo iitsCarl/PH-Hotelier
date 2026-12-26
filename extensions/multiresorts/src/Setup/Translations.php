@@ -7,13 +7,13 @@ use PDO;
 /**
  * The languages the extension writes in English, in their own words. Its migrations and its demo content write
  * French and English, and English for every other language; translations/<tag>.json gives, table by table and
- * column by column, each English value with its translation (ar.json: the Arabic that Pandao CMS ships). Only a
- * value still copied changes: the same as in English, or as in the main language, from which Pandao CMS fills a
+ * column by column, each English value with its translation (ar.json: the Arabic that DevCarl CMS ships). Only a
+ * value still copied changes: the same as in English, or as in the main language, from which DevCarl CMS fills a
  * language added in the administration. A text the site wrote stays as it is, and nothing is added or removed.
  *
  * Applied by migration 0081 and by every later migration that adds texts or content, after the demo catalogue
  * installed from the dashboard, after the edition put its words on the site, and to a language added in the
- * administration (action language.completed of Pandao CMS; an older core never dispatches it). A missing or broken
+ * administration (action language.completed of DevCarl CMS; an older core never dispatches it). A missing or broken
  * catalogue translates nothing, and a failure never stops a migration nor a request.
  */
 final class Translations
@@ -39,7 +39,7 @@ final class Translations
         $this->db = $db;
     }
 
-    /** language.completed action of Pandao CMS: a language added in the administration, once it has its rows. */
+    /** language.completed action of DevCarl CMS: a language added in the administration, once it has its rows. */
     public function completed($langId = null): void
     {
         if ($this->db instanceof PDO && (int) $langId > 0) {
@@ -189,7 +189,7 @@ final class Translations
     }
 
     /**
-     * The tables of translations of the site: those whose primary key holds the language (as Pandao CMS tells them:
+     * The tables of translations of the site: those whose primary key holds the language (as DevCarl CMS tells them:
      * pm_booking, keyed by its id alone, is no translation), with the other columns of their key and the type of
      * each column.
      *

@@ -1,48 +1,71 @@
-/* Card "Complete your booking" at the bottom of the pages of the site, whatever the theme. */
+/* Card "Complete your booking" — luxury PH Hotelier floating resume card */
 
 .mr-cart-reminder {
     position: fixed;
-    right: 1rem;
-    bottom: 1rem;
+    right: 1.25rem;
+    bottom: 1.25rem;
     z-index: 1040;
     display: flex;
-    gap: .75rem;
+    gap: 0.9rem;
     align-items: flex-start;
-    width: 22rem;
+    width: 24.5rem;
     max-width: calc(100vw - 2rem);
-    padding: .85rem 2.25rem .85rem .85rem;
-    border-radius: .75rem;
-    background: #fff;
-    color: #1f2433;
-    box-shadow: 0 .5rem 1.75rem rgba(20, 24, 40, .22);
-    font-size: .9rem;
+    padding: 0.95rem 1.05rem 1rem;
+    border: 1px solid rgba(22, 36, 61, 0.09);
+    border-top: 3px solid #f59e2d;
+    border-radius: 1.15rem;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    color: #16243d;
+    box-shadow: 0 22px 52px rgba(15, 37, 87, 0.18), 0 4px 14px rgba(15, 37, 87, 0.06);
+    font-size: 0.9rem;
     line-height: 1.35;
-    animation: mr-cart-reminder-in .25s ease-out;
+    animation: mr-cart-reminder-in 0.32s cubic-bezier(0.2, 0.85, 0.25, 1);
 }
 
 .mr-cart-reminder[hidden] {
     display: none;
 }
 
+.mr-cart-reminder.is-gone {
+    border-top-color: #d9534f;
+}
+
 @keyframes mr-cart-reminder-in {
     from {
         opacity: 0;
-        transform: translateY(.75rem);
+        transform: translateY(1rem) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes mr-cart-reminder-pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(245, 158, 45, 0.45);
+    }
+    50% {
+        box-shadow: 0 0 0 5px rgba(245, 158, 45, 0);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .mr-cart-reminder {
+    .mr-cart-reminder,
+    .mr-cart-reminder__dot {
         animation: none;
     }
 }
 
 .mr-cart-reminder__image {
     flex: none;
-    width: 64px;
-    height: 64px;
-    border-radius: .5rem;
+    width: 78px;
+    height: 78px;
+    border-radius: 0.8rem;
     object-fit: cover;
+    box-shadow: 0 6px 16px rgba(15, 37, 87, 0.14);
 }
 
 .mr-cart-reminder__body {
@@ -51,90 +74,180 @@
 }
 
 .mr-cart-reminder p {
-    margin: 0 0 .25rem;
+    margin: 0;
 }
 
 .mr-cart-reminder__title {
-    font-weight: 700;
-    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-right: 1.9rem;
+    margin-bottom: 0.25rem !important;
+    font-family: "Urbanist", sans-serif;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #d97706;
+}
+
+.mr-cart-reminder.is-gone .mr-cart-reminder__title {
+    color: #b42318;
+}
+
+.mr-cart-reminder__dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: #f59e2d;
+    animation: mr-cart-reminder-pulse 2.2s ease-in-out infinite;
+}
+
+.mr-cart-reminder.is-gone .mr-cart-reminder__dot {
+    background: #d9534f;
+    animation: none;
 }
 
 .mr-cart-reminder__stay {
-    color: #4a5063;
+    color: #526079;
 }
 
-/* The hotel, the dates, then the nights and rooms, each on its line. */
-.mr-cart-reminder__stay strong,
-.mr-cart-reminder__stay span {
+.mr-cart-reminder__stay strong {
     display: block;
+    margin-bottom: 0.2rem;
+    font-family: "Urbanist", sans-serif;
+    font-size: 1.06rem;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #16243d;
+}
+
+.mr-cart-reminder__dates,
+.mr-cart-reminder__meta {
+    display: block;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: #4f5e78;
+}
+
+.mr-cart-reminder__dates {
+    font-weight: 600;
+    color: #2d3c57;
 }
 
 .mr-cart-reminder__footer {
     display: flex;
-    flex-wrap: wrap;
-    gap: .25rem .75rem;
+    gap: 0.75rem;
     align-items: center;
     justify-content: space-between;
-    margin-top: .35rem !important;
+    margin-top: 0.72rem !important;
+    padding-top: 0.68rem;
+    border-top: 1px solid #edf1f7;
+}
+
+.mr-cart-reminder__total-wrap {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+}
+
+.mr-cart-reminder__total-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #7c8aa3;
 }
 
 .mr-cart-reminder__total {
-    font-weight: 700;
-    font-size: 1.05rem;
+    font-family: "Urbanist", sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: #16243d;
 }
 
 .mr-cart-reminder__gone {
-    color: #a3342b;
+    margin-top: 0.45rem !important;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #b42318;
 }
 
 .mr-cart-reminder__action {
-    display: inline-block;
-    padding: .4rem .9rem;
-    border-radius: .4rem;
-    background: #2f5bd3;
-    color: #fff;
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.54rem 1.15rem;
+    border-radius: 9999px;
+    background: #16243d;
+    color: #ffffff;
+    font-family: "Urbanist", sans-serif;
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
     text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 6px 14px rgba(22, 36, 61, 0.22);
+    transition: background-color 180ms ease, transform 150ms ease, box-shadow 180ms ease;
+}
+
+.mr-cart-reminder__arrow {
+    display: inline-block;
+    transition: transform 160ms ease;
 }
 
 .mr-cart-reminder__action:hover,
 .mr-cart-reminder__action:focus-visible {
-    background: #2349b0;
-    color: #fff;
+    background: #f59e2d;
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(245, 158, 45, 0.32);
+}
+
+.mr-cart-reminder__action:hover .mr-cart-reminder__arrow,
+.mr-cart-reminder__action:focus-visible .mr-cart-reminder__arrow {
+    transform: translateX(3px);
 }
 
 .mr-cart-reminder__close {
     position: absolute;
-    top: .35rem;
-    right: .45rem;
-    width: 1.75rem;
-    height: 1.75rem;
+    top: 0.72rem;
+    right: 0.72rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    padding: 0;
     border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: #6b7185;
-    font-size: 1.35rem;
+    border-radius: 9999px;
+    background: #f4f6fb;
+    color: #5b6982;
+    font-size: 1.15rem;
     line-height: 1;
     cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
 
 .mr-cart-reminder__close:hover,
 .mr-cart-reminder__close:focus-visible {
-    background: #eef0f5;
-    color: #1f2433;
+    background: #16243d;
+    color: #ffffff;
+    transform: rotate(90deg);
 }
 
-/* On a phone, a band along the bottom of the screen, without the picture, above the contact buttons of the core
-   (Settings › Contact) while they show. */
+/* Mobile bottom toast bar */
 @media (max-width: 575.98px) {
     .mr-cart-reminder {
-        right: .5rem;
-        bottom: .5rem;
-        left: .5rem;
+        right: 0.6rem;
+        bottom: 0.6rem;
+        left: 0.6rem;
         margin-bottom: var(--pms-bottom-bar, 0px);
         width: auto;
         max-width: none;
-        padding: .7rem 2.25rem .7rem .85rem;
+        padding: 0.85rem 0.95rem;
     }
 
     .mr-cart-reminder__image {

@@ -71,14 +71,23 @@ $maxUnits = $roomQuote !== null ? min($roomQuote->availableUnits, \Pandao\Extens
             <?php endif; ?>
             <ul class="mr-room-card__specs nostyle">
                 <?php if ($room->maxPeople > 0): ?>
-                    <li><i class="fa-light fa-fw fa-user-group" aria-hidden="true"></i> <?php echo HtmlUtils::escape(sprintf(ViewHelper::text('MR_MAX_GUESTS', 'Up to %d guests'), $room->maxPeople)); ?></li>
+                    <li class="mr-spec-meta"><i class="fa-light fa-fw fa-user-group" aria-hidden="true"></i> <?php echo HtmlUtils::escape(sprintf(ViewHelper::text('MR_MAX_GUESTS', 'Up to %d guests'), $room->maxPeople)); ?></li>
                 <?php endif; ?>
                 <?php if ($room->size !== null): ?>
-                    <li><i class="fa-light fa-fw fa-ruler-combined" aria-hidden="true"></i> <?php echo HtmlUtils::escape(sprintf(ViewHelper::text('MR_ROOM_SIZE', '%d m²'), $room->size)); ?></li>
+                    <li class="mr-spec-meta"><i class="fa-light fa-fw fa-ruler-combined" aria-hidden="true"></i> <?php echo HtmlUtils::escape(sprintf(ViewHelper::text('MR_ROOM_SIZE', '%d m²'), $room->size)); ?></li>
                 <?php endif; ?>
-                <?php foreach (array_slice($room->facilities, 0, 4) as $facility): ?>
-                    <li><i class="fa-light fa-fw fa-<?php echo HtmlUtils::classNames($facility->icon !== '' ? $facility->icon : 'check'); ?>" aria-hidden="true"></i> <?php echo HtmlUtils::escape($facility->name); ?></li>
-                <?php endforeach; ?>
+                <?php
+                $visibleFacilities = array_slice($room->facilities, 0, 6);
+                $extraCount = count($room->facilities) - count($visibleFacilities);
+                foreach ($visibleFacilities as $facility): ?>
+                    <li class="mr-spec-icon" data-mr-tip="<?php echo HtmlUtils::escape($facility->name); ?>" tabindex="0" role="img" aria-label="<?php echo HtmlUtils::escape($facility->name); ?>">
+                        <i class="fa-light fa-fw fa-<?php echo HtmlUtils::classNames($facility->icon !== '' ? $facility->icon : 'check'); ?>" aria-hidden="true"></i>
+                    </li>
+                <?php endforeach;
+                if ($extraCount > 0):
+                    $moreLabel = '+' . $extraCount . ' more amenities'; ?>
+                    <li class="mr-spec-icon mr-spec-icon--more" data-mr-tip="<?php echo HtmlUtils::escape($moreLabel); ?>" tabindex="0" aria-label="<?php echo HtmlUtils::escape($moreLabel); ?>">+<?php echo $extraCount; ?></li>
+                <?php endif; ?>
             </ul>
             <?php if (trim(strip_tags($roomText)) !== '' || $room->descr !== '' || count($room->facilities) > 4): ?>
                 <details class="mr-room-card__details">

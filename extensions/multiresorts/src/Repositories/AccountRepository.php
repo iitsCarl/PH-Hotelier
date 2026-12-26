@@ -23,7 +23,7 @@ final class AccountRepository
 
     /**
      * Bookings of a user: made while signed in, or with the e-mail address of
-     * the account, which Pandao CMS has checked. Stays imported from the
+     * the account, which DevCarl CMS has checked. Stays imported from the
      * calendars of the platforms are not the guest's bookings on this site.
      *
      * @return array<int,array<string,mixed>>

@@ -316,7 +316,26 @@ final class ViewHelper
             }
         }
 
-        return (new \DateTimeImmutable('@' . $timestamp))->setTimezone(new \DateTimeZone($timezone))->format('Y-m-d H:i');
+        return (new \DateTimeImmutable('@' . $timestamp))->setTimezone(new \DateTimeZone($timezone))->format('Y-m-d g:i A');
+    }
+
+    /**
+     * Clock time ("10:00", "17:00") formatted as 12-hour ("10:00 AM",
+     * "5:00 PM"). Not escaped.
+     */
+    public static function time(string $time): string
+    {
+        if (preg_match('/^(\d{1,2}):(\d{2})/', trim($time), $match)) {
+            $hour = (int) $match[1];
+            if ($hour >= 0 && $hour <= 23) {
+                $period = $hour >= 12 ? 'PM' : 'AM';
+                $hour12 = $hour % 12 === 0 ? 12 : $hour % 12;
+
+                return $hour12 . ':' . $match[2] . ' ' . $period;
+            }
+        }
+
+        return $time;
     }
 
     /**
@@ -386,6 +405,33 @@ final class ViewHelper
         }
 
         return false;
+    }
+
+    /**
+     * All country names from pm_country in alphabetical order (cached).
+     *
+     * @return string[]
+     */
+    public static function countries(): array
+    {
+        static $countries = null;
+        if ($countries !== null) {
+            return $countries;
+        }
+        try {
+            $stmt = SiteContext::get()->getDb()->query('SELECT name FROM pm_country ORDER BY name ASC');
+            $rows = $stmt ? $stmt->fetchAll(\PDO::FETCH_COLUMN) : [];
+            $countries = array_values(array_filter(array_map('strval', $rows), static function (string $name): bool {
+                return trim($name) !== '';
+            }));
+        } catch (\Throwable $e) {
+            $countries = [];
+        }
+        if ($countries === []) {
+            $countries = ['Philippines'];
+        }
+
+        return $countries;
     }
 
     /**

@@ -38,30 +38,4 @@ if(PMS_LANG_ENABLED){
         </div>
         <?php
     }
-}
-if(PMS_CURRENCY_ENABLED){
-    if(count($currencies) > 0){ ?>
-         <div class="dropdown mt20 float-start">
-            <button class="dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <span><?php echo HtmlUtils::escape(PMS_CURRENCY_CODE); ?></span><span class="hidden-sm hidden-md"> <?php echo HtmlUtils::escape(PMS_CURRENCY_SIGN); ?></span> <span class="caret"></span>
-            </button>
-            <ul class="dropdown-menu">
-                <?php
-                foreach($currencies as $row){ ?>
-                    <li>
-                        <form method="post" action="<?php echo HtmlUtils::url(DOCBASE . 'currency'); ?>">
-                            <input type="hidden" name="csrf_token" value="<?php echo HtmlUtils::escape(Csrf::generateToken()); ?>">
-                            <input type="hidden" name="currency_id" value="<?php echo (int) $row['id']; ?>">
-                            <input type="hidden" name="return_path" value="<?php echo HtmlUtils::escape($returnPath); ?>">
-                            <button type="submit" class="dropdown-item<?php if ((string) $row['code'] === PMS_CURRENCY_CODE) echo ' active'; ?>">
-                                <?php echo HtmlUtils::escape($row['code'].' '.$row['sign']); ?>
-                            </button>
-                        </form>
-                    </li>
-                    <?php
-                } ?>
-            </ul>
-        </div>
-        <?php
-    }
 } ?>

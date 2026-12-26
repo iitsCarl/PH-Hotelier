@@ -123,38 +123,51 @@ if (count($ratesHotels) > 1) {
                 $previousMonth = gmdate('Y-m', gmmktime(0, 0, 0, (int) substr($ratesMonth, 5, 2) - 1, 1, (int) substr($ratesMonth, 0, 4)));
                 $nextMonth = gmdate('Y-m', gmmktime(0, 0, 0, (int) substr($ratesMonth, 5, 2) + 1, 1, (int) substr($ratesMonth, 0, 4)));
                 ?>
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                    <div class="btn-group" role="group">
-                        <a class="btn btn-sm btn-outline-secondary" href="<?php echo $e($screenUrl(['month' => $previousMonth])); ?>" title="<?php echo $e($text('MR_PREVIOUS_MONTH', 'Previous month')); ?>"><i class="fa-light fa-fw fa-chevron-left"></i></a>
-                        <a class="btn btn-sm btn-outline-secondary" href="<?php echo $e($screenUrl(['month' => substr($ratesToday, 0, 7)])); ?>"><?php echo $e($text('MR_TODAY', 'Today')); ?></a>
-                        <a class="btn btn-sm btn-outline-secondary" href="<?php echo $e($screenUrl(['month' => $nextMonth])); ?>" title="<?php echo $e($text('MR_NEXT_MONTH', 'Next month')); ?>"><i class="fa-light fa-fw fa-chevron-right"></i></a>
+                <div class="card mr-cal-toolbar mb-3">
+                    <div class="card-body py-3 px-3 px-md-4">
+                        <div class="d-flex flex-wrap align-items-center gap-3">
+                            <div class="btn-group mr-nav-group" role="group" aria-label="Month navigation">
+                                <a class="btn btn-outline-secondary" href="<?php echo $e($screenUrl(['month' => $previousMonth])); ?>" title="<?php echo $e($text('MR_PREVIOUS_MONTH', 'Previous month')); ?>"><i class="fa-light fa-fw fa-chevron-left"></i></a>
+                                <a class="btn btn-outline-secondary fw-semibold" href="<?php echo $e($screenUrl(['month' => substr($ratesToday, 0, 7)])); ?>"><?php echo $e($text('MR_TODAY', 'Today')); ?></a>
+                                <a class="btn btn-outline-secondary" href="<?php echo $e($screenUrl(['month' => $nextMonth])); ?>" title="<?php echo $e($text('MR_NEXT_MONTH', 'Next month')); ?>"><i class="fa-light fa-fw fa-chevron-right"></i></a>
+                            </div>
+                            <h2 class="mr-cal-month-title mb-0"><?php echo $e($format->month($ratesMonth)); ?></h2>
+                            <input type="month" class="form-control mr-cal-month-input w-auto" value="<?php echo $e($ratesMonth); ?>" data-mr-month="<?php echo $e($screenUrl(['month' => '__MONTH__'])); ?>" aria-label="<?php echo $e($text('MR_MONTH', 'Month')); ?>">
+                            <?php if ($canEdit): ?>
+                                <button type="button" class="btn btn-primary ms-auto" data-mr-new-period><i class="fa-light fa-fw fa-plus"></i> <?php echo $e($text('MR_NEW_PERIOD', 'New period')); ?></button>
+                            <?php endif; ?>
+                        </div>
+                        <?php if ($canEdit): ?>
+                            <div class="mr-cal-tip mt-2">
+                                <i class="fa-light fa-fw fa-circle-info" aria-hidden="true"></i>
+                                <span><strong>Tip:</strong> Click and drag across days to update prices, rules, or close rooms. Click any <strong>room name</strong> or <strong>day header</strong> to select the whole row or column.</span>
+                            </div>
+                        <?php endif; ?>
                     </div>
-                    <h2 class="h5 mb-0 mx-2"><?php echo $e($format->month($ratesMonth)); ?></h2>
-                    <input type="month" class="form-control form-control-sm w-auto" value="<?php echo $e($ratesMonth); ?>" data-mr-month="<?php echo $e($screenUrl(['month' => '__MONTH__'])); ?>" aria-label="<?php echo $e($text('MR_MONTH', 'Month')); ?>">
-                    <?php if ($canEdit): ?>
-                        <button type="button" class="btn btn-sm btn-primary ms-auto" data-mr-new-period><i class="fa-light fa-fw fa-plus"></i> <?php echo $e($text('MR_NEW_PERIOD', 'New period')); ?></button>
-                    <?php endif; ?>
                 </div>
-                <?php if ($canEdit): ?>
-                    <p class="text-muted small mb-2"><i class="fa-light fa-fw fa-hand-point-up"></i> <?php echo $e($text('MR_CALENDAR_NOTICE', 'Select days (click and drag, over one or several rooms) to change prices, stay rules or close rooms. Click a room or a day to select the whole row or column.')); ?></p>
-                <?php endif; ?>
 
                 <div class="card mr-calendar-card">
                     <div class="mr-calendar-scroll admin-scroll">
                         <table class="mr-calendar" data-mr-calendar>
                             <thead>
                                 <tr>
-                                    <th scope="col" class="mr-room-col"><?php echo $e($text('MR_ROOM', 'Room')); ?></th>
+                                    <th scope="col" class="mr-room-col">
+                                        <span class="mr-room-col-heading"><?php echo $e($text('MR_ROOM', 'Room')); ?></span>
+                                        <span class="mr-room-col-sub">Nightly rate &amp; availability</span>
+                                    </th>
                                     <?php foreach ($ratesDays as $col => $date):
                                         $weekday = (int) gmdate('N', gmmktime(0, 0, 0, (int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4)));
                                         $classes = ['mr-day'];
-                                        if ($weekday >= 6) $classes[] = 'is-weekend';
+                                        if ($weekday >= 5) $classes[] = 'is-weekend';
                                         if ($date === $ratesToday) $classes[] = 'is-today';
                                         if ($date < $ratesToday) $classes[] = 'is-past';
                                         ?>
                                         <th scope="col" class="<?php echo implode(' ', $classes); ?>" data-col="<?php echo (int) $col; ?>" data-date="<?php echo $e($date); ?>" title="<?php echo $e($format->dayDate($date)); ?>">
-                                            <span class="mr-dow"><?php echo $e($weekdayMini[$weekday]); ?></span>
+                                            <span class="mr-dow"><?php echo $e($weekdayShort[$weekday] ?? $weekdayMini[$weekday]); ?></span>
                                             <span class="mr-dom"><?php echo (int) substr($date, 8, 2); ?></span>
+                                            <?php if ($date === $ratesToday): ?>
+                                                <span class="mr-today-tag">Today</span>
+                                            <?php endif; ?>
                                         </th>
                                     <?php endforeach; ?>
                                 </tr>
@@ -164,19 +177,38 @@ if (count($ratesHotels) > 1) {
                                     <tr data-room="<?php echo (int) $roomId; ?>">
                                         <th scope="row" class="mr-room-col" data-row="<?php echo $row; ?>">
                                             <span class="mr-room-title"><?php echo $e($room['title']); ?></span>
-                                            <span class="mr-room-meta"><?php echo $e(sprintf($room['stock'] > 1 ? $text('MR_ROOMS_IN_STOCK', '%d rooms') : $text('MR_ROOM_IN_STOCK', '%d room'), $room['stock'])); ?><?php echo $room['published'] ? '' : ' · ' . $e($text('MR_UNPUBLISHED', 'unpublished')); ?></span>
+                                            <span class="mr-room-meta">
+                                                <span class="mr-room-stock-pill"><?php echo $e(sprintf($room['stock'] > 1 ? $text('MR_ROOMS_IN_STOCK', '%d rooms') : $text('MR_ROOM_IN_STOCK', '%d room'), $room['stock'])); ?></span><?php echo $room['published'] ? '' : ' <span class="mr-room-draft-pill">' . $e($text('MR_UNPUBLISHED', 'unpublished')) . '</span>'; ?>
+                                            </span>
                                         </th>
                                         <?php foreach ($ratesDays as $col => $date):
                                             $cell = $ratesCells[$roomId][$date];
                                             $rules = $cell['rules'];
                                             $weekday = (int) gmdate('N', gmmktime(0, 0, 0, (int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4)));
                                             $classes = ['mr-cell'];
-                                            if ($weekday >= 6) $classes[] = 'is-weekend';
+                                            if ($weekday >= 5) $classes[] = 'is-weekend';
                                             if ($date < $ratesToday) $classes[] = 'is-past';
                                             if ($date === $ratesToday) $classes[] = 'is-today';
                                             if ($cell['price'] === null) $classes[] = 'no-rate';
                                             if ($rules['stop_sell']) $classes[] = 'is-stop';
                                             if ($cell['left'] <= 0) $classes[] = 'is-full';
+
+                                            $stock = max(1, (int) $room['stock']);
+                                            $left = (int) $cell['left'];
+                                            if ($rules['stop_sell']) {
+                                                $availState = 'stop';
+                                                $availLabel = 'Closed';
+                                            } elseif ($left <= 0) {
+                                                $availState = 'full';
+                                                $availLabel = 'Full';
+                                            } elseif (($left / $stock) < 0.5 || ($cell['booked'] + $cell['closed'] > 0 && $left <= 2)) {
+                                                $availState = 'low';
+                                                $availLabel = $left . ' left';
+                                            } else {
+                                                $availState = 'open';
+                                                $availLabel = $left . ' left';
+                                            }
+
                                             $tip = [$format->dayDate($date)];
                                             $tip[] = $cell['price'] !== null
                                                 ? sprintf($text('MR_PRICE_FOR', '%1$s for %2$d guests'), $format->cents($cell['price']), $cell['people'])
@@ -191,13 +223,15 @@ if (count($ratesHotels) > 1) {
                                             if ($rules['stop_sell']) $tip[] = $text('MR_STOP_SELL', 'Closed to sale');
                                             ?>
                                             <td class="<?php echo implode(' ', $classes); ?>" data-row="<?php echo $row; ?>" data-col="<?php echo (int) $col; ?>" title="<?php echo $e(implode("\n", $tip)); ?>">
-                                                <span class="mr-price"><?php echo $cell['price'] !== null ? $e($format->number($cell['price'] / 100)) : '–'; ?></span>
-                                                <span class="mr-left<?php echo $cell['closed'] + $cell['booked'] > 0 ? ' is-reduced' : ''; ?>"><?php echo (int) $cell['left']; ?>/<?php echo (int) $room['stock']; ?></span>
-                                                <span class="mr-flags">
-                                                    <?php if ($rules['min_stay'] !== null): ?><span class="mr-flag">≥<?php echo (int) $rules['min_stay']; ?></span><?php endif; ?>
-                                                    <?php if ($rules['closed_arrival']): ?><i class="fa-light fa-right-to-bracket mr-flag-no" aria-hidden="true"></i><?php endif; ?>
-                                                    <?php if ($rules['closed_departure']): ?><i class="fa-light fa-right-to-bracket fa-flip-horizontal mr-flag-no" aria-hidden="true"></i><?php endif; ?>
-                                                </span>
+                                                <span class="mr-price"><?php echo $cell['price'] !== null ? $e($format->currencySign() . $format->number($cell['price'] / 100)) : '–'; ?></span>
+                                                <span class="mr-left-pill is-<?php echo $availState; ?>"><?php echo $e($availLabel); ?></span>
+                                                <?php if ($rules['min_stay'] !== null || $rules['closed_arrival'] || $rules['closed_departure']): ?>
+                                                    <span class="mr-flags">
+                                                        <?php if ($rules['min_stay'] !== null): ?><span class="mr-flag">Min <?php echo (int) $rules['min_stay']; ?>n</span><?php endif; ?>
+                                                        <?php if ($rules['closed_arrival']): ?><i class="fa-light fa-right-to-bracket mr-flag-no" title="No check-in" aria-hidden="true"></i><?php endif; ?>
+                                                        <?php if ($rules['closed_departure']): ?><i class="fa-light fa-right-to-bracket fa-flip-horizontal mr-flag-no" title="No check-out" aria-hidden="true"></i><?php endif; ?>
+                                                    </span>
+                                                <?php endif; ?>
                                             </td>
                                         <?php endforeach; ?>
                                     </tr>
@@ -206,15 +240,21 @@ if (count($ratesHotels) > 1) {
                         </table>
                     </div>
                 </div>
-                <ul class="mr-legend list-inline small text-muted mt-2">
-                    <li class="list-inline-item"><strong>145</strong> <?php echo $e(sprintf($text('MR_LEGEND_PRICE', 'price per night (%s) for the guests included'), $format->currencySign())); ?></li>
-                    <li class="list-inline-item"><strong>3/5</strong> <?php echo $e($text('MR_LEGEND_LEFT', 'rooms open')); ?></li>
-                    <li class="list-inline-item"><span class="mr-flag">≥3</span> <?php echo $e($text('MR_LEGEND_MIN_STAY', 'minimum stay')); ?></li>
-                    <li class="list-inline-item"><i class="fa-light fa-right-to-bracket mr-flag-no"></i> <?php echo $e($text('MR_LEGEND_NO_ARRIVAL', 'no arrival')); ?></li>
-                    <li class="list-inline-item"><i class="fa-light fa-right-to-bracket fa-flip-horizontal mr-flag-no"></i> <?php echo $e($text('MR_LEGEND_NO_DEPARTURE', 'no departure')); ?></li>
-                    <li class="list-inline-item"><span class="mr-swatch is-stop"></span> <?php echo $e($text('MR_STOP_SELL', 'Closed to sale')); ?></li>
-                    <li class="list-inline-item"><span class="mr-swatch is-full"></span> <?php echo $e($text('MR_LEGEND_FULL', 'all rooms closed')); ?></li>
-                </ul>
+
+                <div class="card mr-legend-card mt-3">
+                    <div class="card-body py-2 px-3">
+                        <ul class="mr-legend list-inline mb-0">
+                            <li class="list-inline-item"><strong class="mr-legend-price"><?php echo $e($format->currencySign()); ?>8,400</strong> Nightly rate</li>
+                            <li class="list-inline-item"><span class="mr-left-pill is-open">4 left</span> Plenty open</li>
+                            <li class="list-inline-item"><span class="mr-left-pill is-low">1 left</span> Almost full</li>
+                            <li class="list-inline-item"><span class="mr-left-pill is-full">Full</span> Sold out</li>
+                            <li class="list-inline-item"><span class="mr-left-pill is-stop">Closed</span> Closed to sale</li>
+                            <li class="list-inline-item"><span class="mr-swatch is-weekend-swatch"></span> Fri–Sun weekend</li>
+                            <li class="list-inline-item"><span class="mr-flag">Min 2n</span> Minimum stay</li>
+                            <li class="list-inline-item"><i class="fa-light fa-right-to-bracket mr-flag-no"></i> No check-in / out</li>
+                        </ul>
+                    </div>
+                </div>
 
             <?php elseif ($ratesTab === 'seasons'):
                 $countPast = static function (array $items) use ($ratesToday) {

@@ -13,7 +13,7 @@ final class OwnerApplication
     public const APPROVED = 'approved';
     public const DECLINED = 'declined';
 
-    /** Type of the accounts that may apply (Pandao CMS sign-up), and of an owner. */
+    /** Type of the accounts that may apply (DevCarl CMS sign-up), and of an owner. */
     public const APPLICANT_TYPE = 'registered';
     public const OWNER_TYPE = 'hotel';
 

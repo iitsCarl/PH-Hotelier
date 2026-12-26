@@ -74,7 +74,7 @@ class Controller
                 break;
                 case 'diagnostic' : $title = $adminContext->texts['DIAGNOSTIC'] ?? 'Diagnostic';
                 break;
-                case 'import' : $title = $adminContext->texts['IMPORT_TITLE'] ?? 'Import a Pandao CMS 7 site';
+                case 'import' : $title = $adminContext->texts['IMPORT_TITLE'] ?? 'Import a DevCarl CMS 7 site';
                 break;
                 case 'extensions' :
                 case 'extension_settings' : $title = $adminContext->texts['EXTENSIONS'] ?? 'Extensions';

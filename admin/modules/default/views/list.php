@@ -244,7 +244,7 @@ if (NB_FILES > 0 && !empty($items)) {
                                             </th>
                                             <?php
                                         }
-                                        if (DATES) { ?>
+                                        if (false && DATES) { ?>
                                             <th scope="col" class="module-listing-date-column"><?php echo HtmlUtils::escape($adminContext->texts['ADDED_ON']); ?></th>
                                             <th scope="col" class="module-listing-date-column"><?php echo HtmlUtils::escape($adminContext->texts['UPDATED_ON']); ?></th>
                                          <?php
@@ -344,7 +344,7 @@ if (NB_FILES > 0 && !empty($items)) {
                                                     </td>
                                                     <?php
                                                 }
-                                                if (DATES) { ?>
+                                                if (false && DATES) { ?>
                                                     <td class="text-center module-listing-date-cell"><?php echo HtmlUtils::escape(DateUtils::strftime(PMS_DATE_FORMAT.' '.PMS_TIME_FORMAT, $item['add_date'], true)); ?></td>
                                                     <td class="text-center module-listing-date-cell"><?php echo HtmlUtils::escape(DateUtils::strftime(PMS_DATE_FORMAT.' '.PMS_TIME_FORMAT, $item['edit_date'], true)); ?></td>
                                                     <?php

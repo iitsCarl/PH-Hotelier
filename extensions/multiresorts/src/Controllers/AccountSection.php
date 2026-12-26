@@ -20,7 +20,7 @@ use Pandao\Extensions\Multiresorts\Models\Hotel;
 use Pandao\Extensions\Multiresorts\ViewHelper;
 
 /**
- * Customer area, in the "My account" page of Pandao CMS once signed in
+ * Customer area, in the "My account" page of DevCarl CMS once signed in
  * (front.account action): the bookings of the customer, then their details,
  * which fill in their next bookings, and when the settings allow it the
  * application of a hotel owner. The forms are sent to system routes, which
@@ -101,7 +101,7 @@ final class AccountSection
             'adminUrl' => in_array((string) $profile['type'], AuthHandler::adminRoles(), true) ? rtrim(DOCBASE, '/') . '/' . PMS_ADMIN_FOLDER . '/' : '',
             'csrf' => Csrf::generateToken()
         ];
-        ViewHelper::addStyles();
+        ViewHelper::addScript();
         require UrlUtils::getFromTemplate('views/partials/multiresorts_account.php', false);
     }
 

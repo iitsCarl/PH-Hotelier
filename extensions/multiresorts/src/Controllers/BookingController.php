@@ -21,7 +21,6 @@ use Pandao\Extensions\Multiresorts\Booking\CustomerDetails;
 use Pandao\Extensions\Multiresorts\Booking\SearchRequest;
 use Pandao\Extensions\Multiresorts\Booking\SelectionInput;
 use Pandao\Extensions\Multiresorts\Booking\SelectionService;
-use Pandao\Extensions\Multiresorts\Payments\PayHereGateway;
 use Pandao\Extensions\Multiresorts\Payments\PaymentException;
 use Pandao\Extensions\Multiresorts\Payments\PaymentMethod;
 use Pandao\Extensions\Multiresorts\Payments\PaymentRedirect;
@@ -59,7 +58,7 @@ final class BookingController extends PageController
     private const REVIEW_KEY = 'mr_booking_review';
     /** Attempts of an address on the reviews: unknown bookings and reviews saved. */
     private const REVIEW_RATE = 'booking-review';
-    /** Page model of the "My account" page of Pandao CMS. */
+    /** Page model of the "My account" page of DevCarl CMS. */
     private const ACCOUNT_PAGE_MODEL = 'signup';
     /** Origin of the page of a booking opened from the bookings of My account (?from=account). */
     public const FROM_ACCOUNT = 'account';
@@ -139,9 +138,7 @@ final class BookingController extends PageController
             'paid' => PaymentService::cents($booking['paid']),
             'balance' => PaymentService::balance($booking),
             'online' => $online,
-            'rupees' => in_array(PaymentMethod::PAYHERE, $online, true)
-                ? CheckoutView::rupees($this->pms_db, (string) $booking['currency'], PaymentService::dueNow($booking), PayHereGateway::isLocalCountry((string) $booking['country']))
-                : null,
+            'rupees' => null,
             'charged' => $this->charged($booking),
             'details' => $method === PaymentMethod::TRANSFER ? $config->transferDetails : ($method === PaymentMethod::CHECK ? $config->checkDetails : '')
         ];
@@ -168,7 +165,7 @@ final class BookingController extends PageController
 
     /**
      * Let the form of this page go to the site of a provider: the policy
-     * Pandao CMS sent with the page (form-action 'self') then names it too.
+     * DevCarl CMS sent with the page (form-action 'self') then names it too.
      */
     private static function allowFormTo(string $url): void
     {
@@ -449,7 +446,7 @@ final class BookingController extends PageController
                 UrlUtils::absolute($link),
                 $hotelTitle,
                 defined('PMS_LANG_TAG') ? strtolower(substr((string) PMS_LANG_TAG, 0, 2)) : 'auto',
-                ['rupees' => $rupees, 'notify_url' => UrlUtils::absolute(rtrim(DOCBASE, '/') . '/' . PaymentWebhooks::PAYHERE_PATH)]
+                ['notify_url' => UrlUtils::absolute(rtrim(DOCBASE, '/') . '/' . PaymentWebhooks::XENDIT_PATH)]
             );
         } catch (PaymentException $exception) {
             error_log('Multiresorts payment of ' . $booking['reference'] . ' not started: ' . $exception->getMessage());
@@ -474,15 +471,6 @@ final class BookingController extends PageController
         $service = new PaymentService($this->pms_db);
         try {
             switch ($_GET['payment']) {
-                case PaymentMethod::STRIPE:
-                    $outcome = $service->returnFromStripe($booking, is_string($_GET['session_id'] ?? null) ? $_GET['session_id'] : '');
-                    break;
-                case PaymentMethod::PAYPAL:
-                    $outcome = $service->returnFromPayPal($booking, is_string($_GET['token'] ?? null) ? $_GET['token'] : '');
-                    break;
-                case PaymentMethod::PAYHERE:
-                    $outcome = $service->returnFromPayHere($booking, is_string($_GET['order'] ?? null) ? $_GET['order'] : '');
-                    break;
                 case PaymentMethod::XENDIT:
                     $outcome = $service->returnFromXendit($booking, (int) ($_GET['payment_id'] ?? 0));
                     break;
@@ -516,9 +504,7 @@ final class BookingController extends PageController
     {
         ViewHelper::showCharged();
         parent::view($myPage, false);
-        // The rupee of PayHere: as the guest left it, else ticked for a guest of Sri Lanka.
-        $rupees = ($_POST['action'] ?? '') === 'book' ? self::rupeesChosen() : PayHereGateway::isLocalCountry((string) ($details->values['country'] ?? ''));
-        $view = CheckoutView::data($this->pms_db, new Cart($_SESSION, time()), is_string($_POST['payment'] ?? null) ? $_POST['payment'] : '', $rupees);
+        $view = CheckoutView::data($this->pms_db, new Cart($_SESSION, time()), is_string($_POST['payment'] ?? null) ? $_POST['payment'] : '');
         // Prices at the time of a refused booking, as they were checked.
         if ($quote !== null && $view['cartHotel'] !== null) {
             $view['cartQuote'] = $quote;

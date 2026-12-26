@@ -7,7 +7,7 @@ use Pandao\Admin\Models\AdminContext;
 use Pandao\Extensions\Multiresorts\Edition;
 
 /**
- * The list of a module whose items belong to a property. In Multi Resorts, the list of Pandao CMS as it is. In
+ * The list of a module whose items belong to a property. In Multi Resorts, the list of DevCarl CMS as it is. In
  * Panda Resort, without the filter and the column of the property (SingleProperty).
  */
 class PropertyList extends ListController

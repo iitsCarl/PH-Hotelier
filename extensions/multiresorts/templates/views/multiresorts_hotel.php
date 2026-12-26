@@ -138,7 +138,10 @@ $hotelMicrodata = HotelMicrodata::html([
                             <h2 class="mr-section-title"><?php echo $t('MR_FACILITIES', 'Facilities'); ?></h2>
                             <ul class="mr-facilities nostyle">
                                 <?php foreach ($hotel->facilities as $facility): ?>
-                                    <li><i class="fa-light fa-fw fa-<?php echo HtmlUtils::classNames($facility->icon !== '' ? $facility->icon : 'check'); ?>" aria-hidden="true"></i> <?php echo HtmlUtils::escape($facility->name); ?></li>
+                                    <li class="mr-facility-card">
+                                        <span class="mr-facility-card__icon" aria-hidden="true"><i class="fa-light fa-fw fa-<?php echo HtmlUtils::classNames($facility->icon !== '' ? $facility->icon : 'check'); ?>"></i></span>
+                                        <span class="mr-facility-card__label"><?php echo HtmlUtils::escape($facility->name); ?></span>
+                                    </li>
                                 <?php endforeach; ?>
                             </ul>
                         </section>
@@ -158,10 +161,10 @@ $hotelMicrodata = HotelMicrodata::html([
                             <?php if ($hotel->checkIn !== '' || $hotel->checkOut !== ''): ?>
                                 <li class="mr-infos__times">
                                     <?php if ($hotel->checkIn !== ''): ?>
-                                        <span><i class="fa-light fa-fw fa-right-to-bracket" aria-hidden="true"></i> <?php echo $t('MR_CHECK_IN', 'Check-in'); ?> <strong><?php echo HtmlUtils::escape($hotel->checkIn); ?></strong></span>
+                                        <span class="mr-time-badge"><i class="fa-light fa-fw fa-right-to-bracket" aria-hidden="true"></i><span><small><?php echo $t('MR_CHECK_IN', 'Check-in'); ?></small><strong><?php echo HtmlUtils::escape(ViewHelper::time($hotel->checkIn)); ?></strong></span></span>
                                     <?php endif; ?>
                                     <?php if ($hotel->checkOut !== ''): ?>
-                                        <span><i class="fa-light fa-fw fa-right-from-bracket" aria-hidden="true"></i> <?php echo $t('MR_CHECK_OUT', 'Check-out'); ?> <strong><?php echo HtmlUtils::escape($hotel->checkOut); ?></strong></span>
+                                        <span class="mr-time-badge"><i class="fa-light fa-fw fa-right-from-bracket" aria-hidden="true"></i><span><small><?php echo $t('MR_CHECK_OUT', 'Check-out'); ?></small><strong><?php echo HtmlUtils::escape(ViewHelper::time($hotel->checkOut)); ?></strong></span></span>
                                     <?php endif; ?>
                                 </li>
                             <?php endif; ?>
@@ -209,10 +212,12 @@ $hotelMicrodata = HotelMicrodata::html([
                         require UrlUtils::getFromTemplate('views/partials/multiresorts_room_selection.php', false);
                     else: ?>
                         <p class="mr-hint"><i class="fa-light fa-calendar" aria-hidden="true"></i> <?php echo $t('MR_CHOOSE_DATES', 'Choose your dates to see the prices and book.'); ?></p>
-                        <?php foreach ($hotel->rooms as $room) {
-                            $roomRow = null;
-                            require UrlUtils::getFromTemplate('views/partials/multiresorts_room_card.php', false);
-                        } ?>
+                        <div class="mr-rooms-grid">
+                            <?php foreach ($hotel->rooms as $room) {
+                                $roomRow = null;
+                                require UrlUtils::getFromTemplate('views/partials/multiresorts_room_card.php', false);
+                            } ?>
+                        </div>
                     <?php endif; ?>
                 </div>
             </section>

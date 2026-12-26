@@ -1,7 +1,7 @@
 /* ==========================================================================
-   GogoTemplate v9.2.0 — Purple Theme (Light & Dark) for Pandao CMS Admin
+   GogoTemplate v9.2.0 — Purple Theme (Light & Dark) for DevCarl CMS Admin
    Ported design tokens from GogoTemplate src/style/theme/common.css & purple.css
-   Adapted for Bootstrap 5.1.3 + Pandao CMS / Panda Resort 4 admin markup.
+   Adapted for Bootstrap 5.1.3 + DevCarl CMS / Panda Resort 4 admin markup.
    ========================================================================== */
 
 :root {
@@ -122,7 +122,7 @@
     --gogo-secondary-soft: hsla(var(--secondary) / 0.11);
     --gogo-topbar-h: 64px;
 
-    /* Map onto Pandao CMS variables */
+    /* Map onto DevCarl CMS variables */
     --highlight-color: hsl(var(--primary));
     --main-color: hsl(var(--secondary));
     --admin-scroll-thumb: hsl(var(--grey-300));
@@ -1157,7 +1157,17 @@ html.dark .seo-serp-description {
     color: var(--gogo-text-secondary);
 }
 
-/* ---------- Media Library (Dark Mode) ---------- */
+/* ---------- Media Library (Light & Dark Polish) ---------- */
+
+.media-browser-toolbar .form-select {
+    padding-right: 2.35rem !important;
+    min-width: 7.5rem;
+}
+
+.media-library-workspace {
+    border-top-color: var(--gogo-primary) !important;
+    border-radius: var(--border-radius-xl) !important;
+}
 
 html.dark .media-library-workspace,
 html.dark .media-library-management,
@@ -1165,12 +1175,23 @@ html.dark .media-library-context,
 html.dark .media-library-item,
 html.dark .media-folder-item,
 html.dark .media-browser-toolbar,
+html.dark .media-library-bulk,
 html.dark .media-folder-preview {
     background: var(--gogo-paper) !important;
+    background-image: none !important;
     border-color: var(--gogo-border-soft) !important;
     color: var(--gogo-text) !important;
 }
 
+html.dark .media-library-bulk {
+    background: var(--gogo-subtle) !important;
+    background-image: none !important;
+}
+
+html.dark .media-library-bulk label,
+html.dark .media-library-bulk .form-check-label,
+html.dark .media-library-breadcrumb,
+html.dark .media-library-breadcrumb .breadcrumb-item,
 html.dark .media-library-section-title,
 html.dark .media-card-filename,
 html.dark .media-card-label-text {
@@ -1179,7 +1200,7 @@ html.dark .media-card-label-text {
 
 html.dark .media-library-section-count {
     background: var(--gogo-primary-soft) !important;
-    color: var(--gogo-primary) !important;
+    color: hsl(var(--primary-light)) !important;
 }
 
 /* ---------- Multiresorts Extension Admin Screens ---------- */
@@ -1276,4 +1297,1913 @@ html.dark .mr-pl-label--stat {
     .gogo-theme-toggle {
         transition: none !important;
     }
+}
+
+/* ---------- Larger, Comfortable Readability Scale ---------- */
+
+html {
+    font-size: 16px;
+}
+
+body {
+    font-size: 1rem !important;
+    line-height: 1.55;
+}
+
+header.navbar.gogo-navbar .navbar-brand {
+    font-size: 1.25rem;
+}
+
+header.navbar.gogo-navbar #info-header {
+    font-size: 0.95rem;
+}
+
+#sidebarMenu .nav-link {
+    font-size: 0.97rem;
+    padding: 0.62rem 0.9rem;
+}
+
+#sidebarMenu .nav-link svg,
+#sidebarMenu .nav-link i {
+    font-size: 1.15rem;
+}
+
+.menu-section .nav-link {
+    font-size: 0.94rem;
+}
+
+.menu-section .menu-heading {
+    font-size: 0.78rem;
+}
+
+.row.header h1,
+.page-header h1 {
+    font-size: 1.85rem !important;
+}
+
+h2, .h2 { font-size: 1.45rem; }
+h3, .h3 { font-size: 1.25rem; }
+h4, .h4 { font-size: 1.125rem; }
+h5, .h5 { font-size: 1.05rem; }
+
+.col-form-label,
+.form-label,
+.form-control,
+.form-select,
+.input-group-text,
+.input-datetime {
+    font-size: 0.97rem !important;
+}
+
+.form-control-sm,
+.form-select-sm,
+.input-group-sm > .input-group-text {
+    font-size: 0.9rem !important;
+}
+
+.btn {
+    font-size: 0.95rem;
+}
+
+.btn-sm {
+    font-size: 0.875rem;
+}
+
+.table,
+.module-listing-table {
+    font-size: 0.95rem;
+}
+
+.table > thead > tr > th,
+.module-listing-table > thead > tr > th {
+    font-size: 0.88rem;
+}
+
+.module-listing-total,
+.trash-count {
+    font-size: 0.875rem;
+}
+
+.dashboard-module-title {
+    font-size: 1.3rem;
+}
+
+.dashboard-module-meta,
+.dashboard-module-action {
+    font-size: 0.9rem;
+}
+
+.dashboard-panel-title {
+    font-size: 1.12rem;
+}
+
+.dashboard-shortcut-label {
+    font-size: 1.05rem;
+}
+
+.nav-tabs .nav-link,
+.dropdown-item,
+.page-link,
+.alert {
+    font-size: 0.95rem;
+}
+
+.badge {
+    font-size: 0.82rem;
+}
+
+small,
+.small,
+.form-text {
+    font-size: 0.875rem;
+}
+
+footer.text-muted {
+    font-size: 0.88rem;
+}
+
+/* ---------- GogoTemplate Motion System ---------- */
+
+:root {
+    --gogo-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --gogo-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --gogo-dur-fast: 160ms;
+    --gogo-dur: 260ms;
+    --gogo-dur-slow: 420ms;
+}
+
+/* Signature GogoTemplate keyframes (from src/style/global.css) */
+@keyframes gogo-float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0); }
+}
+
+@keyframes gogo-wiggle {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+}
+
+/* Crisp UI entrance keyframes */
+@keyframes gogo-fade-up {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes gogo-scale-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes gogo-drop-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+/* Reusable GogoTemplate motion utilities */
+.gogo-float { animation: gogo-float 2s ease-in-out infinite; }
+.gogo-wiggle { animation: gogo-wiggle 1s ease-in-out infinite; }
+.gogo-fade-up { animation: gogo-fade-up var(--gogo-dur-slow) var(--gogo-ease) both; }
+
+/* Page entrance */
+main > .container-fluid,
+.module-listing-card,
+.trash-card {
+    animation: gogo-fade-up var(--gogo-dur-slow) var(--gogo-ease) both;
+}
+
+/* Staggered dashboard module cards */
+#dashboard-modules .col {
+    animation: gogo-fade-up var(--gogo-dur-slow) var(--gogo-ease) both;
+}
+#dashboard-modules .col:nth-child(1) { animation-delay: 20ms; }
+#dashboard-modules .col:nth-child(2) { animation-delay: 60ms; }
+#dashboard-modules .col:nth-child(3) { animation-delay: 100ms; }
+#dashboard-modules .col:nth-child(4) { animation-delay: 140ms; }
+#dashboard-modules .col:nth-child(5) { animation-delay: 180ms; }
+#dashboard-modules .col:nth-child(6) { animation-delay: 220ms; }
+#dashboard-modules .col:nth-child(7) { animation-delay: 260ms; }
+#dashboard-modules .col:nth-child(8) { animation-delay: 300ms; }
+#dashboard-modules .col:nth-child(9) { animation-delay: 340ms; }
+#dashboard-modules .col:nth-child(10) { animation-delay: 380ms; }
+#dashboard-modules .col:nth-child(n+11) { animation-delay: 420ms; }
+
+/* Dashboard cards, panels & shortcuts interactive elevation */
+.dashboard-module-card,
+.dashboard-shortcut,
+.dashboard-panel,
+.card {
+    transition:
+        transform var(--gogo-dur) var(--gogo-ease),
+        box-shadow var(--gogo-dur) var(--gogo-ease),
+        background-color var(--gogo-dur-fast) ease,
+        border-color var(--gogo-dur-fast) ease;
+}
+
+.dashboard-module-card:hover,
+.dashboard-shortcut:hover {
+    transform: translate3d(0, -4px, 0);
+}
+
+.dashboard-module-watermark,
+.dashboard-shortcut-watermark {
+    transition: transform var(--gogo-dur-slow) var(--gogo-ease), opacity var(--gogo-dur) ease;
+}
+
+.dashboard-module-card:hover .dashboard-module-watermark,
+.dashboard-shortcut:hover .dashboard-shortcut-watermark {
+    transform: rotate(-8deg) scale(1.08);
+    opacity: 0.22;
+}
+
+.dashboard-module-action {
+    transition: background-color var(--gogo-dur-fast) ease, padding-right var(--gogo-dur) var(--gogo-ease);
+}
+
+.dashboard-module-action i,
+.dashboard-module-action svg {
+    transition: transform var(--gogo-dur) var(--gogo-ease-spring);
+}
+
+.dashboard-module-action:hover i,
+.dashboard-module-action:hover svg {
+    transform: translate3d(3px, 0, 0);
+}
+
+.dashboard-panel {
+    animation: gogo-fade-up var(--gogo-dur-slow) var(--gogo-ease) 140ms both;
+}
+
+/* Gogo button tactile press & hover-icon-shrink motion */
+.btn {
+    transition:
+        transform var(--gogo-dur-fast) var(--gogo-ease),
+        background-color var(--gogo-dur-fast) ease,
+        border-color var(--gogo-dur-fast) ease,
+        color var(--gogo-dur-fast) ease,
+        box-shadow var(--gogo-dur) var(--gogo-ease);
+}
+
+.btn:hover:not(:disabled):not(.disabled) {
+    transform: translate3d(0, -1px, 0);
+}
+
+.btn:active:not(:disabled):not(.disabled) {
+    transform: translate3d(0, 0, 0) scale(0.97);
+}
+
+.btn i,
+.btn svg {
+    transition: transform var(--gogo-dur) var(--gogo-ease-spring);
+}
+
+.btn:hover:not(:disabled):not(.disabled) i,
+.btn:hover:not(:disabled):not(.disabled) svg {
+    transform: scale(0.86);
+}
+
+/* Sidebar smooth slide nudge & accordion chevron rotation */
+#sidebarMenu .nav-link {
+    transition:
+        transform var(--gogo-dur-fast) var(--gogo-ease),
+        background-color var(--gogo-dur-fast) ease,
+        color var(--gogo-dur-fast) ease,
+        border-color var(--gogo-dur-fast) ease;
+}
+
+#sidebarMenu .nav-link:hover {
+    transform: translate3d(3px, 0, 0);
+}
+
+#sidebarMenu .nav-link .fa-chevron-up,
+#sidebarMenu .nav-link .fa-chevron-down {
+    transition: transform var(--gogo-dur) var(--gogo-ease);
+}
+
+#sidebarMenu .nav-link.collapsed .fa-chevron-up {
+    transform: rotate(180deg);
+}
+
+/* Theme toggle spin/scale micro-interaction */
+.gogo-theme-toggle {
+    transition:
+        transform var(--gogo-dur) var(--gogo-ease-spring),
+        background-color var(--gogo-dur-fast) ease,
+        border-color var(--gogo-dur-fast) ease,
+        color var(--gogo-dur-fast) ease;
+}
+
+.gogo-theme-toggle:hover {
+    transform: rotate(14deg) scale(1.06);
+}
+
+.gogo-theme-toggle:active {
+    transform: rotate(-10deg) scale(0.92);
+}
+
+/* Smooth link underline transition (Gogo navigation/link.css) */
+a {
+    transition: color var(--gogo-dur) ease, text-decoration-color var(--gogo-dur) ease;
+}
+
+/* Tables, list items & inputs smooth feedback */
+.module-listing-table > tbody > tr,
+.table > tbody > tr,
+.dashboard-list-item {
+    transition: background-color var(--gogo-dur-fast) ease, transform var(--gogo-dur-fast) var(--gogo-ease);
+}
+
+.form-control,
+.form-select,
+.input-datetime {
+    transition:
+        background-color var(--gogo-dur-fast) ease,
+        border-color var(--gogo-dur) var(--gogo-ease),
+        box-shadow var(--gogo-dur) var(--gogo-ease);
+}
+
+/* Dropdowns, modals, alerts & login/setup card entrances */
+.dropdown-menu.show {
+    animation: gogo-drop-in 200ms var(--gogo-ease) both;
+}
+
+.modal.show .modal-dialog {
+    animation: gogo-scale-in 260ms var(--gogo-ease) both;
+}
+
+.alert.show {
+    animation: gogo-fade-up 240ms var(--gogo-ease) both;
+}
+
+#login.card {
+    animation: gogo-scale-in var(--gogo-dur-slow) var(--gogo-ease) both;
+}
+
+.gogo-brand-logo {
+    transition: transform var(--gogo-dur-slow) var(--gogo-ease-spring);
+}
+
+.gogo-brand-logo:hover {
+    transform: scale(1.03);
+}
+
+/* Honour reduced motion preferences for every added animation/transition */
+@media (prefers-reduced-motion: reduce) {
+    .gogo-float,
+    .gogo-wiggle,
+    .gogo-fade-up,
+    main > .container-fluid,
+    .module-listing-card,
+    .trash-card,
+    #dashboard-modules .col,
+    .dashboard-panel,
+    .dropdown-menu.show,
+    .modal.show .modal-dialog,
+    .alert.show,
+    #login.card {
+        animation: none !important;
+    }
+    .dashboard-module-card,
+    .dashboard-shortcut,
+    .dashboard-panel,
+    .dashboard-module-watermark,
+    .dashboard-shortcut-watermark,
+    .dashboard-module-action,
+    .dashboard-module-action i,
+    .dashboard-module-action svg,
+    .btn i,
+    .btn svg,
+    #sidebarMenu .nav-link,
+    #sidebarMenu .nav-link .fa-chevron-up,
+    #sidebarMenu .nav-link .fa-chevron-down,
+    .gogo-brand-logo,
+    .module-listing-table > tbody > tr,
+    .table > tbody > tr,
+    .dashboard-list-item,
+    .form-control,
+    .form-select,
+    .input-datetime,
+    a {
+        transition: none !important;
+    }
+}
+
+/* ==========================================================================
+   GogoTemplate 4 Color Presets (data-gogo-color) + Two-Pane Icon Rail Menu
+   Matches GogoTemplate src/style/theme/{purple,blue,green,orange}.css
+   ========================================================================== */
+
+html[data-gogo-color="blue"] {
+    --primary: 191 100% 46%;
+    --primary-light: 191 100% 56%;
+    --primary-dark: 191 100% 36%;
+    --secondary: 207 85% 42%;
+    --secondary-light: 207 85% 52%;
+    --secondary-dark: 207 85% 32%;
+    --bs-primary: #00bee8;
+    --bs-primary-rgb: 0, 190, 232;
+    --bs-secondary: #106cc6;
+    --bs-secondary-rgb: 16, 108, 198;
+}
+
+html[data-gogo-color="green"] {
+    --primary: 99 53% 48%;
+    --primary-light: 99 53% 58%;
+    --primary-dark: 99 53% 38%;
+    --secondary: 150 69% 34%;
+    --secondary-light: 150 69% 44%;
+    --secondary-dark: 150 69% 24%;
+    --bs-primary: #66ba39;
+    --bs-primary-rgb: 102, 186, 57;
+    --bs-secondary: #1b9357;
+    --bs-secondary-rgb: 27, 147, 87;
+}
+
+html[data-gogo-color="orange"] {
+    --primary: 35 94% 57%;
+    --primary-light: 35 94% 67%;
+    --primary-dark: 35 94% 47%;
+    --secondary: 19 77% 48%;
+    --secondary-light: 19 77% 58%;
+    --secondary-dark: 19 77% 38%;
+    --bs-primary: #f7a02b;
+    --bs-primary-rgb: 247, 160, 43;
+    --bs-secondary: #d9561c;
+    --bs-secondary-rgb: 217, 86, 28;
+}
+
+:root {
+    --gogo-rail-w: 98px;
+    --gogo-drawer-w: 228px;
+    --gogo-sidebar-total: calc(var(--gogo-rail-w) + var(--gogo-drawer-w));
+}
+
+html.gogo-menu-collapsed {
+    --gogo-sidebar-total: var(--gogo-rail-w);
+}
+
+/* Override Bootstrap grid offset so content ALWAYS matches rail + drawer width */
+@media (min-width: 768px) {
+    body.gogo-shell main.flex-fill > .container-fluid > .row > main.col-md-9,
+    body.gogo-shell main.flex-fill > .container-fluid > .row > .col-md-9,
+    body.gogo-shell #pending-updates > .row > .col-md-9,
+    body.gogo-shell > footer.col-md-9 {
+        flex: 0 0 auto !important;
+        width: calc(100% - var(--gogo-sidebar-total)) !important;
+        max-width: calc(100% - var(--gogo-sidebar-total)) !important;
+        margin-left: var(--gogo-sidebar-total) !important;
+        transition:
+            margin-left var(--gogo-dur, 260ms) var(--gogo-ease, ease),
+            width var(--gogo-dur, 260ms) var(--gogo-ease, ease),
+            max-width var(--gogo-dur, 260ms) var(--gogo-ease, ease);
+    }
+    body.gogo-shell .row.header {
+        margin-right: -3rem !important;
+        margin-left: -3rem !important;
+        padding-right: 3rem !important;
+        padding-left: 3rem !important;
+    }
+}
+
+/* Navbar left cluster & mobile menu toggle */
+.gogo-navbar-left {
+    min-height: var(--gogo-topbar-h);
+}
+
+.gogo-mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-left: 0.65rem;
+    border-radius: var(--border-radius-2xs);
+    border: 1px solid var(--gogo-border-soft);
+    background: var(--gogo-subtle);
+    color: var(--gogo-text-strong);
+    cursor: pointer;
+}
+
+/* Two-pane navigation shell */
+#sidebarMenu.gogo-nav {
+    position: fixed;
+    top: var(--gogo-topbar-h);
+    bottom: 0;
+    left: 0;
+    z-index: 1020;
+    display: flex !important;
+    flex-direction: row;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: auto !important;
+    background: transparent !important;
+    border-right: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Primary Icon Rail */
+.gogo-rail {
+    width: var(--gogo-rail-w);
+    flex: 0 0 var(--gogo-rail-w);
+    height: 100%;
+    padding: 0.85rem 0.55rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--gogo-paper);
+    border-right: 1px solid var(--gogo-border-soft);
+    box-shadow: var(--shadow-xs);
+    z-index: 2;
+}
+
+html.dark .gogo-rail {
+    background: #1f2023;
+    border-right-color: rgba(255, 255, 255, 0.06);
+}
+
+.gogo-rail-item {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.7rem 0.3rem;
+    border: 1px solid transparent;
+    border-radius: 1rem;
+    background: transparent;
+    color: var(--gogo-text-secondary);
+    text-decoration: none;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.15;
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease,
+        transform 180ms var(--gogo-ease);
+}
+
+.gogo-rail-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+.gogo-rail-label {
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gogo-rail-item:hover {
+    background: var(--gogo-subtle);
+    color: var(--gogo-primary);
+    transform: translateY(-1px);
+}
+
+.gogo-rail-item.is-current,
+.gogo-rail-item.is-active {
+    background: var(--gogo-primary-soft);
+    border-color: hsla(var(--primary) / 0.18);
+    color: var(--gogo-primary);
+}
+
+html.dark .gogo-rail-item {
+    color: #b7bac2;
+}
+
+html.dark .gogo-rail-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+}
+
+html.dark .gogo-rail-item.is-current,
+html.dark .gogo-rail-item.is-active {
+    background: #2b2d31;
+    border-color: rgba(255, 255, 255, 0.06);
+    color: hsl(var(--primary-light));
+}
+
+/* Secondary Rounded Submenu Drawer */
+.gogo-drawer {
+    width: var(--gogo-drawer-w);
+    flex: 0 0 var(--gogo-drawer-w);
+    height: 100%;
+    overflow: hidden;
+    background: var(--gogo-paper);
+    border-right: 1px solid var(--gogo-border-soft);
+    border-radius: 0 1.4rem 1.4rem 0;
+    box-shadow: var(--shadow-md);
+    transition:
+        width var(--gogo-dur, 260ms) var(--gogo-ease, ease),
+        flex-basis var(--gogo-dur, 260ms) var(--gogo-ease, ease),
+        opacity 200ms ease,
+        transform var(--gogo-dur, 260ms) var(--gogo-ease, ease);
+}
+
+html.dark .gogo-drawer {
+    background: #26272a;
+    border-right-color: rgba(255, 255, 255, 0.05);
+    box-shadow: 8px 0 28px rgba(0, 0, 0, 0.32);
+}
+
+html.gogo-menu-collapsed .gogo-drawer {
+    width: 0;
+    flex-basis: 0;
+    opacity: 0;
+    border-right-width: 0;
+    box-shadow: none;
+    pointer-events: none;
+}
+
+.gogo-drawer-inner {
+    width: var(--gogo-drawer-w);
+    height: 100%;
+    padding: 1.35rem 0.95rem 1.5rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.gogo-drawer-panel {
+    display: none;
+}
+
+.gogo-drawer-panel.is-open {
+    display: block;
+    animation: gogo-fade-up 220ms var(--gogo-ease) both;
+}
+
+.gogo-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1.1rem;
+    padding: 0 0.4rem;
+}
+
+.gogo-drawer-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--gogo-primary);
+    letter-spacing: -0.01em;
+}
+
+html.dark .gogo-drawer-title {
+    color: hsl(var(--primary-light));
+}
+
+.gogo-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--gogo-text-secondary);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, transform 180ms var(--gogo-ease);
+}
+
+.gogo-drawer-close:hover {
+    background: var(--gogo-subtle);
+    color: var(--gogo-text-strong);
+    transform: rotate(90deg);
+}
+
+.gogo-drawer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.gogo-drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 0.78rem;
+    padding: 0.68rem 0.85rem;
+    border-radius: 0.8rem;
+    color: var(--gogo-text);
+    font-size: 0.96rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        transform 160ms var(--gogo-ease);
+}
+
+.gogo-drawer-link i,
+.gogo-drawer-link svg {
+    font-size: 1.12rem;
+    color: var(--gogo-text-secondary);
+    opacity: 0.85;
+    flex: 0 0 auto;
+    transition: color 160ms ease, transform 160ms var(--gogo-ease);
+}
+
+.gogo-drawer-link:hover {
+    background: var(--gogo-subtle);
+    color: var(--gogo-primary);
+    transform: translateX(3px);
+}
+
+.gogo-drawer-link:hover i,
+.gogo-drawer-link:hover svg {
+    color: var(--gogo-primary);
+}
+
+.gogo-drawer-link.active {
+    background: var(--gogo-primary-soft);
+    color: var(--gogo-primary);
+    font-weight: 700;
+}
+
+.gogo-drawer-link.active i,
+.gogo-drawer-link.active svg {
+    color: var(--gogo-primary);
+    opacity: 1;
+}
+
+html.dark .gogo-drawer-link {
+    color: #e4e6eb;
+}
+
+html.dark .gogo-drawer-link i,
+html.dark .gogo-drawer-link svg {
+    color: #a6aab3;
+}
+
+html.dark .gogo-drawer-link:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+
+html.dark .gogo-drawer-link.active {
+    background: hsla(var(--primary) / 0.22);
+    color: hsl(var(--primary-light));
+}
+
+html.dark .gogo-drawer-link.active i,
+html.dark .gogo-drawer-link.active svg {
+    color: hsl(var(--primary-light));
+}
+
+/* Mobile off-canvas overlay */
+.gogo-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1015;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(2px);
+}
+
+@media (max-width: 767.98px) {
+    #sidebarMenu.gogo-nav {
+        transform: translateX(-105%);
+        transition: transform var(--gogo-dur, 260ms) var(--gogo-ease, ease);
+        max-width: calc(100vw - 24px);
+    }
+    html.gogo-mobile-nav-open #sidebarMenu.gogo-nav {
+        transform: translateX(0);
+    }
+    html.gogo-mobile-nav-open .gogo-sidebar-backdrop {
+        display: block;
+    }
+    html.gogo-mobile-nav-open .gogo-drawer {
+        width: min(228px, calc(100vw - 122px));
+        flex-basis: min(228px, calc(100vw - 122px));
+        opacity: 1;
+        pointer-events: auto;
+    }
+}
+
+/* Gogo Live Theme Configuration Panel */
+.gogo-config-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    right: 1rem;
+    z-index: 1060;
+    width: 280px;
+    padding: 1.1rem;
+    background: var(--gogo-paper);
+    border: 1px solid var(--gogo-border-soft);
+    border-radius: var(--border-radius-xl);
+    box-shadow: var(--shadow-lg);
+    text-align: left;
+    white-space: normal;
+}
+
+.gogo-config-panel.is-open {
+    display: block;
+    animation: gogo-drop-in 200ms var(--gogo-ease) both;
+}
+
+.gogo-config-title {
+    font-family: var(--font-heading);
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--gogo-text-strong);
+    margin-bottom: 0.9rem;
+}
+
+.gogo-config-section {
+    margin-bottom: 0.95rem;
+}
+
+.gogo-config-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gogo-text-secondary);
+    margin-bottom: 0.45rem;
+}
+
+.gogo-color-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.4rem;
+}
+
+.gogo-color-swatch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.42rem 0.65rem;
+    border-radius: var(--border-radius-2xs);
+    border: 1px solid var(--gogo-border);
+    background: var(--gogo-subtle);
+    color: var(--gogo-text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 150ms ease;
+}
+
+.gogo-color-swatch span {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+}
+
+.gogo-color-swatch--purple span { background: linear-gradient(135deg, hsl(306 58% 47%), hsl(267 66% 60%)); }
+.gogo-color-swatch--blue span { background: linear-gradient(135deg, hsl(191 100% 46%), hsl(207 85% 42%)); }
+.gogo-color-swatch--green span { background: linear-gradient(135deg, hsl(99 53% 48%), hsl(150 69% 34%)); }
+.gogo-color-swatch--orange span { background: linear-gradient(135deg, hsl(35 94% 57%), hsl(19 77% 48%)); }
+
+.gogo-color-swatch.is-active {
+    border-color: var(--gogo-primary);
+    background: var(--gogo-primary-soft);
+    color: var(--gogo-primary);
+}
+
+.gogo-seg-group {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.4rem;
+}
+
+.gogo-seg-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.6rem;
+    border-radius: var(--border-radius-2xs);
+    border: 1px solid var(--gogo-border);
+    background: var(--gogo-subtle);
+    color: var(--gogo-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 150ms ease;
+}
+
+.gogo-seg-btn.is-active {
+    border-color: var(--gogo-primary);
+    background: var(--gogo-primary);
+    color: #fff;
+}
+
+/* ==========================================================================
+   Global Gogo Calendar Date & Month Picker (all admin screens & drawers)
+   ========================================================================== */
+
+.gogo-cal-wrap {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+
+.gogo-cal-wrap.is-sm {
+    display: inline-block;
+    width: auto;
+}
+
+.gogo-cal-native-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+.gogo-cal-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 46px;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--gogo-border);
+    border-radius: var(--border-radius-2xs);
+    background: var(--gogo-input-bg);
+    color: var(--gogo-text-strong);
+    font-family: var(--font-body);
+    font-size: 0.96rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        background-color 180ms ease,
+        color 180ms ease;
+}
+
+.gogo-cal-trigger.is-sm {
+    min-height: 38px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.9rem;
+    width: auto;
+    min-width: 10rem;
+}
+
+.gogo-cal-trigger:hover:not(:disabled) {
+    background: var(--gogo-paper);
+    border-color: hsla(var(--primary) / 0.45);
+}
+
+.gogo-cal-trigger.is-open {
+    background: var(--gogo-paper);
+    border-color: var(--gogo-primary);
+    box-shadow: 0 0 0 3px hsla(var(--primary) / 0.18);
+}
+
+.gogo-cal-trigger:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.gogo-cal-trigger-icon {
+    color: var(--gogo-primary);
+    font-size: 1rem;
+    flex: 0 0 auto;
+}
+
+.gogo-cal-trigger-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gogo-cal-trigger-text.is-placeholder {
+    color: var(--gogo-text-secondary);
+    font-weight: 500;
+}
+
+.gogo-cal-trigger-caret {
+    font-size: 0.76rem;
+    color: var(--gogo-text-secondary);
+    flex: 0 0 auto;
+    transition: transform 200ms var(--gogo-ease);
+}
+
+.gogo-cal-trigger.is-open .gogo-cal-trigger-caret {
+    transform: rotate(180deg);
+    color: var(--gogo-primary);
+}
+
+/* Floating popover in document.body so it never clips inside drawers/modals */
+.gogo-cal-popover {
+    position: fixed;
+    z-index: 2050;
+    width: 312px;
+    padding: 1rem;
+    background: var(--gogo-paper);
+    border: 1px solid var(--gogo-border-soft);
+    border-radius: 1.25rem;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.16);
+    animation: gogo-drop-in 180ms var(--gogo-ease) both;
+}
+
+.gogo-cal-popover--month {
+    width: 288px;
+}
+
+.gogo-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--gogo-border-soft);
+}
+
+.gogo-cal-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.15rem;
+    height: 2.15rem;
+    border: 1px solid var(--gogo-border-soft);
+    border-radius: 0.7rem;
+    background: var(--gogo-subtle);
+    color: var(--gogo-text);
+    cursor: pointer;
+    transition: all 150ms ease;
+}
+
+.gogo-cal-nav-btn:hover {
+    background: var(--gogo-primary-soft);
+    border-color: hsla(var(--primary) / 0.35);
+    color: var(--gogo-primary);
+}
+
+.gogo-cal-title-btn,
+.gogo-cal-title-static {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 0;
+    border-radius: 0.65rem;
+    padding: 0.35rem 0.65rem;
+    background: transparent;
+    font-family: var(--font-heading);
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--gogo-text-strong);
+}
+
+.gogo-cal-title-btn {
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+}
+
+.gogo-cal-title-btn:hover {
+    background: var(--gogo-primary-soft);
+    color: var(--gogo-primary);
+}
+
+.gogo-cal-title-caret {
+    font-size: 0.72rem;
+    opacity: 0.7;
+}
+
+.gogo-cal-dow-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-bottom: 0.35rem;
+}
+
+.gogo-cal-dow {
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--gogo-text-secondary);
+    padding: 0.2rem 0;
+}
+
+.gogo-cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.2rem;
+}
+
+.gogo-cal-day {
+    height: 2.3rem;
+    border: 1px solid transparent;
+    border-radius: 0.68rem;
+    background: transparent;
+    color: var(--gogo-text-strong);
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color 130ms ease, color 130ms ease, transform 120ms ease;
+}
+
+.gogo-cal-day:hover:not(:disabled) {
+    background: var(--gogo-primary-soft);
+    color: var(--gogo-primary);
+    transform: translateY(-1px);
+}
+
+.gogo-cal-day.is-outside {
+    color: var(--gogo-text-secondary);
+    opacity: 0.48;
+    font-weight: 500;
+}
+
+.gogo-cal-day.is-today {
+    border-color: hsla(var(--primary) / 0.55);
+    color: var(--gogo-primary);
+    font-weight: 700;
+}
+
+.gogo-cal-day.is-selected {
+    background: var(--gogo-primary);
+    border-color: var(--gogo-primary);
+    color: #ffffff !important;
+    font-weight: 700;
+    opacity: 1;
+    box-shadow: 0 3px 10px hsla(var(--primary) / 0.32);
+}
+
+.gogo-cal-day.is-disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.gogo-cal-month-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+}
+
+.gogo-cal-month-cell {
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    padding: 0.62rem 0.25rem;
+    background: var(--gogo-subtle);
+    color: var(--gogo-text-strong);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 140ms ease;
+}
+
+.gogo-cal-month-cell:hover {
+    background: var(--gogo-primary-soft);
+    color: var(--gogo-primary);
+}
+
+.gogo-cal-month-cell.is-today {
+    border-color: hsla(var(--primary) / 0.45);
+    color: var(--gogo-primary);
+}
+
+.gogo-cal-month-cell.is-selected {
+    background: var(--gogo-primary);
+    border-color: var(--gogo-primary);
+    color: #ffffff;
+    box-shadow: 0 3px 10px hsla(var(--primary) / 0.3);
+}
+
+.gogo-cal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.85rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--gogo-border-soft);
+}
+
+.gogo-cal-foot-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.gogo-cal-foot-primary {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.34rem 0.85rem;
+    background: var(--gogo-primary-soft);
+    color: var(--gogo-primary);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 140ms ease;
+}
+
+.gogo-cal-foot-primary:hover {
+    background: var(--gogo-primary);
+    color: #ffffff;
+}
+
+.gogo-cal-foot-link {
+    border: 0;
+    background: transparent;
+    color: var(--gogo-text-secondary);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.32rem 0.55rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.gogo-cal-foot-link:hover {
+    background: var(--gogo-subtle);
+    color: var(--gogo-text-strong);
+}
+
+/* Harmonize offcanvas drawers (New period, Booking Edit) & checked chips with active Gogo theme */
+.offcanvas {
+    background: var(--gogo-paper);
+    color: var(--gogo-text);
+    border-color: var(--gogo-border-soft);
+    box-shadow: -12px 0 36px rgba(0, 0, 0, 0.14);
+}
+
+.offcanvas-header {
+    border-bottom: 1px solid var(--gogo-border-soft);
+}
+
+.offcanvas-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: var(--gogo-text-strong);
+}
+
+.btn-check:checked + .btn-outline-primary,
+.btn-check:active + .btn-outline-primary,
+.btn-outline-primary.active,
+.btn-outline-primary.dropdown-toggle.show,
+.btn-outline-primary:active {
+    background-color: var(--gogo-primary) !important;
+    border-color: var(--gogo-primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px hsla(var(--primary) / 0.25);
+}
+
+.btn-check:checked + .btn-outline-secondary,
+.btn-outline-secondary.active {
+    background-color: var(--gogo-secondary) !important;
+    border-color: var(--gogo-secondary) !important;
+    color: #ffffff !important;
+}
+
+/* Booking Planning Calendar visual polish */
+.mr-planning-screen .mr-pl-corner,
+.mr-planning-screen .mr-pl-day,
+.mr-planning-screen .mr-pl-label {
+    font-family: var(--font-body);
+}
+
+.mr-planning-screen .mr-pl-bar {
+    border-radius: 0.6rem !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    font-weight: 600;
+}
+
+.mr-planning-screen .mr-pl-legend {
+    border-radius: 1rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--gogo-border-soft);
+}
+
+html.dark .gogo-cal-popover {
+    background: #25262a;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+}
+
+html.dark .gogo-cal-trigger {
+    background: #212226;
+    border-color: rgba(255, 255, 255, 0.08);
+    color: #f0f2f5;
+}
+
+html.dark .gogo-cal-nav-btn,
+html.dark .gogo-cal-month-cell {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.06);
+    color: #e4e6eb;
+}
+
+html.dark .gogo-cal-day {
+    color: #e4e6eb;
+}
+
+html.dark .offcanvas {
+    background: #212226;
+    color: #e4e6eb;
+}
+
+/* ==========================================================================
+   Comprehensive Dark Mode Contrast & Readability Fixes
+   Covers every hardcoded light surface / dark text rule in layout.css and
+   extension stylesheets (Listings, Forms, Settings, Branding, Trash,
+   Diagnostic, Planning, Rates, CKEditor 5, Modals, Tabs & Badges).
+   ========================================================================== */
+
+html.dark {
+    --text-primary: 220 14% 92%;
+    --text-primary-light: 0 0% 100%;
+    --text-primary-dark: 220 16% 97%;
+    --text-secondary: 220 10% 70%;
+    --text-muted: 220 9% 60%;
+
+    --gogo-bg: #18191c;
+    --gogo-paper: #222327;
+    --gogo-subtle: #2a2c31;
+    --gogo-input-bg: #1b1c20;
+    --gogo-border: rgba(255, 255, 255, 0.12);
+    --gogo-border-soft: rgba(255, 255, 255, 0.08);
+    --gogo-text: #e6e8ee;
+    --gogo-text-strong: #f7f8fa;
+    --gogo-text-secondary: #adb3be;
+
+    --gogo-primary: hsl(var(--primary-light));
+    --gogo-secondary: hsl(var(--secondary-light));
+    --gogo-primary-soft: hsla(var(--primary) / 0.22);
+    --gogo-secondary-soft: hsla(var(--secondary) / 0.24);
+
+    --bs-body-bg: var(--gogo-bg);
+    --bs-body-color: var(--gogo-text);
+    --bs-heading-color: var(--gogo-text-strong);
+    --bs-secondary-color: var(--gogo-text-secondary);
+    --bs-border-color: var(--gogo-border-soft);
+}
+
+/* Global typography, links, and Bootstrap utilities */
+html.dark body,
+html.dark main,
+html.dark .form-text,
+html.dark .text-body,
+html.dark .text-secondary,
+html.dark .text-muted,
+html.dark .text-black-50,
+html.dark .col-form-label,
+html.dark .form-label,
+html.dark legend {
+    color: var(--gogo-text) !important;
+}
+
+html.dark .text-muted,
+html.dark .form-text,
+html.dark small.text-muted,
+html.dark .text-black-50 {
+    color: var(--gogo-text-secondary) !important;
+}
+
+html.dark h1, html.dark h2, html.dark h3, html.dark h4, html.dark h5, html.dark h6,
+html.dark .h1, html.dark .h2, html.dark .h3, html.dark .h4, html.dark .h5, html.dark .h6,
+html.dark strong, html.dark b, html.dark th {
+    color: var(--gogo-text-strong);
+}
+
+html.dark a:not(.btn):not(.dashboard-module-action):not(.dashboard-shortcut):not(.gogo-rail-item) {
+    color: hsl(var(--primary-light));
+}
+
+html.dark a:not(.btn):not(.dashboard-module-action):not(.dashboard-shortcut):not(.gogo-rail-item):hover {
+    color: hsl(var(--secondary-light));
+}
+
+html.dark .btn-primary,
+html.dark .btn-secondary,
+html.dark .btn-success,
+html.dark .btn-danger,
+html.dark .btn-info {
+    color: #ffffff !important;
+}
+
+html.dark .btn-outline-secondary {
+    color: #e6e8ee;
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+html.dark .btn-outline-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+html.dark .btn-outline-primary {
+    color: hsl(var(--primary-light));
+    border-color: hsla(var(--primary-light) / 0.55);
+}
+
+html.dark .bg-white,
+html.dark .bg-body {
+    background-color: var(--gogo-paper) !important;
+}
+
+html.dark .bg-light,
+html.dark .table-light {
+    background-color: var(--gogo-subtle) !important;
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .badge.bg-light,
+html.dark .badge.text-dark {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    color: #f3f4f6 !important;
+}
+
+html.dark .badge.bg-warning {
+    background-color: rgba(245, 158, 11, 0.24) !important;
+    color: #fde68a !important;
+}
+
+html.dark .badge.bg-info {
+    background-color: rgba(56, 189, 248, 0.22) !important;
+    color: #bae6fd !important;
+}
+
+/* Inputs, readonly fields, input-groups, placeholders */
+html.dark .form-control,
+html.dark .form-select,
+html.dark .input-group-text,
+html.dark .input-datetime,
+html.dark textarea.form-control {
+    background-color: var(--gogo-input-bg) !important;
+    border-color: var(--gogo-border) !important;
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .form-control::placeholder,
+html.dark textarea::placeholder {
+    color: #8c93a0 !important;
+    opacity: 1 !important;
+}
+
+html.dark .form-control:focus,
+html.dark .form-select:focus {
+    background-color: #202227 !important;
+    border-color: hsl(var(--primary-light)) !important;
+    color: #ffffff !important;
+}
+
+html.dark .form-control[readonly],
+html.dark .form-select[readonly],
+html.dark .form-control:disabled,
+html.dark .form-select:disabled {
+    background-color: #2b2d33 !important;
+    color: #b5bbc6 !important;
+}
+
+/* Panels, Tabs, Branding Assets, Settings */
+html.dark .admin-panel-card,
+html.dark .admin-panel-tabs,
+html.dark .branding-asset-card,
+html.dark .form-aside .card,
+html.dark .card {
+    background-color: var(--gogo-paper) !important;
+    border-color: var(--gogo-border-soft) !important;
+    color: var(--gogo-text) !important;
+}
+
+html.dark .admin-panel-tabs-header,
+html.dark .branding-asset-preview,
+html.dark .module-listing-translation,
+html.dark .module-listing-translation-header {
+    background: var(--gogo-subtle) !important;
+    border-color: var(--gogo-border-soft) !important;
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .settings-section-heading,
+html.dark .dashboard-overview-title,
+html.dark .dashboard-panel-title,
+html.dark .trash-title,
+html.dark .trash-item-title,
+html.dark .diag-card-title,
+html.dark .diag-headline-text {
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .admin-panel-tabs .nav-link,
+html.dark .nav-tabs .nav-link {
+    color: var(--gogo-text-secondary) !important;
+}
+
+html.dark .admin-panel-tabs .nav-link:hover,
+html.dark .nav-tabs .nav-link:hover {
+    color: hsl(var(--primary-light)) !important;
+}
+
+html.dark .admin-panel-tabs .nav-link.active,
+html.dark .nav-tabs .nav-link.active {
+    background-color: var(--gogo-paper) !important;
+    border-color: var(--gogo-border-soft) var(--gogo-border-soft) var(--gogo-paper) !important;
+    color: hsl(var(--primary-light)) !important;
+}
+
+/* Shared Module Listing (Rooms, Pages, Articles, Bookings, Services...) */
+html.dark .module-listing-toolbar,
+html.dark .module-listing-footer,
+html.dark .trash-toolbar {
+    background: #28292e !important;
+    border-color: var(--gogo-border-soft) !important;
+}
+
+html.dark .module-listing-table,
+html.dark .module-listing-table > tbody > tr > td,
+html.dark .module-listing-table > tbody > tr > th,
+html.dark .table > tbody > tr > td,
+html.dark .table > tbody > tr > th {
+    background-color: transparent;
+    color: var(--gogo-text) !important;
+    border-bottom-color: var(--gogo-border-soft) !important;
+}
+
+html.dark .module-listing-table > thead > tr > th,
+html.dark .table > thead > tr > th {
+    background-color: #2a2c31 !important;
+    color: #f0f2f5 !important;
+    border-bottom-color: var(--gogo-border) !important;
+}
+
+html.dark .module-listing-table > tbody > tr:nth-of-type(even) > *,
+html.dark .table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: rgba(255, 255, 255, 0.025) !important;
+    color: var(--gogo-text) !important;
+}
+
+html.dark .module-listing-table > tbody > tr:hover > *,
+html.dark .table-hover > tbody > tr:hover > * {
+    background-color: hsla(var(--primary) / 0.14) !important;
+    color: #ffffff !important;
+}
+
+@media (min-width: 768px) {
+    html.dark .module-listing-table > tbody > tr > td.module-listing-actions-cell {
+        background-color: var(--gogo-paper) !important;
+    }
+    html.dark .module-listing-table > thead > tr > th.module-listing-actions-column {
+        background-color: #2a2c31 !important;
+        box-shadow: inset 0 -1px 0 var(--gogo-border) !important;
+    }
+}
+
+html.dark .module-listing-primary-link,
+html.dark .module-listing-action,
+html.dark .module-listing-id-cell,
+html.dark .module-listing-rank-cell,
+html.dark .module-listing-date-cell,
+html.dark .module-listing-empty,
+html.dark .module-listing-selection-count {
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .module-listing-action {
+    background-color: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark .module-listing-action:hover {
+    background-color: hsla(var(--primary) / 0.24) !important;
+    color: #ffffff !important;
+}
+
+html.dark .module-listing-language-option {
+    background: #1f2024 !important;
+    border-color: var(--gogo-border) !important;
+    color: var(--gogo-text) !important;
+}
+
+html.dark .module-listing-language-option.is-current,
+html.dark .module-listing-language-option:hover {
+    background: hsla(var(--primary) / 0.2) !important;
+    border-color: hsl(var(--primary-light)) !important;
+    color: #ffffff !important;
+}
+
+html.dark .module-listing-total,
+html.dark .trash-count,
+html.dark .trash-title-icon,
+html.dark .trash-module-icon,
+html.dark .module-listing-translation-icon {
+    background: hsla(var(--primary) / 0.22) !important;
+    color: hsl(var(--primary-light)) !important;
+}
+
+html.dark .module-listing-total strong {
+    background: #1c1d21 !important;
+    color: #f7f8fa !important;
+}
+
+/* Dashboard panels & list items */
+html.dark .dashboard-panel-header {
+    background: linear-gradient(90deg, hsla(var(--primary) / 0.18), rgba(255, 255, 255, 0.02)) !important;
+    border-bottom-color: var(--gogo-border-soft) !important;
+}
+
+html.dark .dashboard-panel--drafts .dashboard-panel-header {
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(255, 255, 255, 0.02)) !important;
+}
+
+/* Empty states across all listings, Trash & Dashboard (override linear-gradient from layout.css) */
+html.dark .module-listing-empty,
+html.dark .trash-empty-state,
+html.dark .dashboard-empty-state {
+    background: var(--gogo-paper) !important;
+    background-image: none !important;
+    color: var(--gogo-text-secondary) !important;
+}
+
+html.dark .module-listing-empty p,
+html.dark .trash-empty-state p,
+html.dark .dashboard-empty-state p {
+    color: var(--gogo-text-secondary) !important;
+}
+
+html.dark .module-listing-empty i,
+html.dark .module-listing-empty svg,
+html.dark .trash-empty-state i,
+html.dark .trash-empty-state svg,
+html.dark .dashboard-empty-state i,
+html.dark .dashboard-empty-state svg {
+    color: hsl(var(--primary-light)) !important;
+    opacity: 0.72 !important;
+}
+
+html.dark .dashboard-list-item,
+html.dark .list-group-item {
+    background: var(--gogo-paper) !important;
+    border-color: var(--gogo-border-soft) !important;
+    color: var(--gogo-text) !important;
+}
+
+html.dark .dashboard-list-item:hover,
+html.dark .list-group-item-action:hover {
+    background: var(--gogo-subtle) !important;
+    color: #ffffff !important;
+}
+
+html.dark .dashboard-item-link {
+    color: var(--gogo-text-strong) !important;
+}
+
+/* Diagnostic screen */
+html.dark .diag-item,
+html.dark .diag-report,
+html.dark .diag-config,
+html.dark .diag-headline,
+html.dark .diag-code {
+    background: var(--gogo-paper) !important;
+    border-color: var(--gogo-border-soft) !important;
+    color: var(--gogo-text) !important;
+}
+
+html.dark .diag-item-label,
+html.dark .diag-detail,
+html.dark .diag-subtitle,
+html.dark .diag-headline-help {
+    color: var(--gogo-text-secondary) !important;
+}
+
+html.dark .diag-item-value {
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .diag-status-ok,
+html.dark .diag-headline-ok {
+    background: rgba(34, 197, 94, 0.16) !important;
+    color: #86efac !important;
+}
+
+html.dark .diag-status-warning,
+html.dark .diag-headline-warning {
+    background: rgba(245, 158, 11, 0.18) !important;
+    color: #fde68a !important;
+}
+
+html.dark .diag-status-error,
+html.dark .diag-headline-error {
+    background: rgba(239, 68, 68, 0.18) !important;
+    color: #fca5a5 !important;
+}
+
+/* Booking Planning screen */
+html.dark .mr-desk__list,
+html.dark .mr-desk__count,
+html.dark .mr-planning__scroll,
+html.dark .mr-pl-corner,
+html.dark .mr-pl-label,
+html.dark .mr-pl-day,
+html.dark .mr-pl-month,
+html.dark .mr-pl-legend {
+    background-color: var(--gogo-paper) !important;
+    border-color: var(--gogo-border-soft) !important;
+    color: var(--gogo-text) !important;
+}
+
+html.dark .mr-pl-rowbg {
+    background-color: var(--gogo-paper) !important;
+    border-color: var(--gogo-border-soft) !important;
+}
+
+html.dark .mr-pl-rowbg--type,
+html.dark .mr-pl-label--type {
+    background-color: #2a2c32 !important;
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .mr-pl-day__number,
+html.dark .mr-pl-label__text,
+html.dark .mr-desk__count strong {
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .mr-pl-day__weekday,
+html.dark .mr-pl-month {
+    color: var(--gogo-text-secondary) !important;
+}
+
+html.dark .mr-pl-left {
+    color: #86efac !important;
+}
+
+html.dark .mr-pl-left.is-over {
+    color: #fca5a5 !important;
+}
+
+html.dark .mr-pl-stat {
+    background-color: #1f2025 !important;
+    color: #d6dae2 !important;
+}
+
+/* Rates screen weekday cells & Year strip */
+html.dark .mr-cell {
+    background-color: var(--gogo-paper) !important;
+    border-color: var(--gogo-border-soft) !important;
+    color: var(--gogo-text) !important;
+}
+
+html.dark .mr-cell.no-rate .mr-price {
+    color: #6b7280 !important;
+}
+
+html.dark .mr-year-room,
+html.dark .mr-year-row {
+    color: var(--gogo-text) !important;
+    border-color: var(--gogo-border-soft) !important;
+}
+
+html.dark .mr-year-month {
+    color: var(--gogo-text-secondary) !important;
+}
+
+/* Calendars / Channels screen */
+html.dark .mr-calendar-unit,
+html.dark .mr-calendar,
+html.dark .mr-calendar-panel {
+    background-color: var(--gogo-paper) !important;
+    border-color: var(--gogo-border-soft) !important;
+    color: var(--gogo-text) !important;
+}
+
+html.dark .mr-state-success {
+    color: #86efac !important;
+}
+
+/* CKEditor 5 dark mode chrome */
+html.dark .ck.ck-editor__main > .ck-editor__editable,
+html.dark .ck.ck-toolbar,
+html.dark .ck.ck-dropdown__panel {
+    background: #1d1e22 !important;
+    border-color: var(--gogo-border) !important;
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .ck.ck-button,
+html.dark .ck.ck-toolbar .ck-icon {
+    color: #e4e6eb !important;
+}
+
+html.dark .ck.ck-button:hover,
+html.dark .ck.ck-button.ck-on {
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Page header, Alerts, Dropdowns, Accordion & Topbar contrast */
+html.dark .row.header {
+    background: #1e1f23 !important;
+    border-bottom-color: var(--gogo-border-soft) !important;
+}
+
+html.dark header.navbar.gogo-navbar {
+    background: #1e1f23 !important;
+    border-bottom-color: var(--gogo-border-soft) !important;
+}
+
+html.dark header.navbar.gogo-navbar a,
+html.dark header.navbar.gogo-navbar .btn-link,
+html.dark header.navbar.gogo-navbar #info-header {
+    color: #e6e8ee !important;
+}
+
+html.dark .accordion-item,
+html.dark .accordion-button {
+    background: var(--gogo-paper) !important;
+    color: var(--gogo-text-strong) !important;
+    border-color: var(--gogo-border-soft) !important;
+}
+
+html.dark .popover,
+html.dark .popover-body {
+    background: #28292e !important;
+    color: var(--gogo-text) !important;
+    border-color: var(--gogo-border) !important;
+}
+
+html.dark .popover-header {
+    background: #2f3138 !important;
+    color: var(--gogo-text-strong) !important;
+    border-bottom-color: var(--gogo-border-soft) !important;
+}
+
+html.dark .alert-info {
+    background-color: rgba(56, 189, 248, 0.16) !important;
+    border-color: rgba(56, 189, 248, 0.34) !important;
+    color: #bae6fd !important;
+}
+
+html.dark .alert-success {
+    background-color: rgba(34, 197, 94, 0.16) !important;
+    border-color: rgba(34, 197, 94, 0.34) !important;
+    color: #bbf7d0 !important;
+}
+
+html.dark .alert-warning {
+    background-color: rgba(245, 158, 11, 0.18) !important;
+    border-color: rgba(245, 158, 11, 0.36) !important;
+    color: #fde68a !important;
+}
+
+html.dark .alert-danger {
+    background-color: rgba(239, 68, 68, 0.18) !important;
+    border-color: rgba(239, 68, 68, 0.36) !important;
+    color: #fecaca !important;
+}
+
+/* Header & Login light/dark surfaces */
+html.dark .gogo-config-panel {
+    background: #25262a;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+html.dark .gogo-color-swatch,
+html.dark .gogo-seg-btn {
+    background: #2e3036;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #e6e8ee;
+}
+
+html.dark .gogo-seg-btn.is-active {
+    background: var(--gogo-primary);
+    border-color: var(--gogo-primary);
+    color: #ffffff;
 }

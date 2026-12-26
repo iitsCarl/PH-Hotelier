@@ -147,11 +147,11 @@ $steps = [
                         <dl class="mr-stay-dates">
                             <div>
                                 <dt><?php echo $e($t('MR_CHECK_IN', 'Check-in')); ?></dt>
-                                <dd><?php echo $e(ViewHelper::date($arrival, 'EEEE d MMMM y')); ?><?php if ($bookingHotel !== null && $bookingHotel->checkIn !== ''): ?> <small><?php echo $e(sprintf($t('MR_FROM_TIME', 'from %s'), $bookingHotel->checkIn)); ?></small><?php endif; ?></dd>
+                                <dd><?php echo $e(ViewHelper::date($arrival, 'EEEE d MMMM y')); ?><?php if ($bookingHotel !== null && $bookingHotel->checkIn !== ''): ?> <small><?php echo $e(sprintf($t('MR_FROM_TIME', 'from %s'), ViewHelper::time($bookingHotel->checkIn))); ?></small><?php endif; ?></dd>
                             </div>
                             <div>
                                 <dt><?php echo $e($t('MR_CHECK_OUT', 'Check-out')); ?></dt>
-                                <dd><?php echo $e(ViewHelper::date($departure, 'EEEE d MMMM y')); ?><?php if ($bookingHotel !== null && $bookingHotel->checkOut !== ''): ?> <small><?php echo $e(sprintf($t('MR_UNTIL_TIME', 'until %s'), $bookingHotel->checkOut)); ?></small><?php endif; ?></dd>
+                                <dd><?php echo $e(ViewHelper::date($departure, 'EEEE d MMMM y')); ?><?php if ($bookingHotel !== null && $bookingHotel->checkOut !== ''): ?> <small><?php echo $e(sprintf($t('MR_UNTIL_TIME', 'until %s'), ViewHelper::time($bookingHotel->checkOut))); ?></small><?php endif; ?></dd>
                             </div>
                             <div>
                                 <dt><?php echo $e($t('MR_LENGTH', 'Length of stay')); ?></dt>
@@ -183,7 +183,7 @@ $steps = [
                                 <li>
                                     <div>
                                         <strong><?php echo $e($bookedActivity['title']); ?></strong>
-                                        <small><?php echo $e(sprintf($t('MR_ACTIVITY_ON', '%1$s at %2$s'), ViewHelper::date(gmdate('Y-m-d', (int) $bookedActivity['date']), 'EEEE d MMMM'), $bookedActivity['time'])); ?></small>
+                                        <small><?php echo $e(sprintf($t('MR_ACTIVITY_ON', '%1$s at %2$s'), ViewHelper::date(gmdate('Y-m-d', (int) $bookedActivity['date']), 'EEEE d MMMM'), ViewHelper::time((string) $bookedActivity['time']))); ?></small>
                                         <small><?php echo $e(SelectionSummary::guests((int) $bookedActivity['adults'], (int) $bookedActivity['children'])); ?></small>
                                     </div>
                                     <span><?php echo ViewHelper::price((float) $bookedActivity['amount']); ?></span>
@@ -230,17 +230,11 @@ $steps = [
                                             <input type="hidden" name="action" value="pay">
                                             <input type="hidden" name="ref" value="<?php echo $e($booking['reference']); ?>">
                                             <input type="hidden" name="key" value="<?php echo $e($booking['token']); ?>">
-                                            <?php if (($payment['rupees'] ?? null) !== null): ?>
-                                                <div class="form-check mr-pay-rupees">
-                                                    <input class="form-check-input" type="checkbox" name="pay_rupees" id="mr-pay-rupees" value="1" data-button="<?php echo $e(sprintf($t('MR_PAY_WITH', 'Pay %1$s by %2$s'), $payment['rupees']['amount'], $t('MR_PAYMENT_PAYHERE', 'PayHere'))); ?>"<?php echo $payment['rupees']['checked'] ? ' checked' : ''; ?>>
-                                                    <label class="form-check-label" for="mr-pay-rupees"><?php echo $e(sprintf($t('MR_PAY_IN_RUPEES', 'Pay in Sri Lankan rupees: %s (card issued in Sri Lanka)'), $payment['rupees']['amount'])); ?></label>
-                                                </div>
-                                            <?php endif; ?>
                                             <?php foreach ($payment['online'] as $online): ?>
                                                 <?php $payLabel = sprintf($t('MR_PAY_WITH', 'Pay %1$s by %2$s'), strip_tags(ViewHelper::cents($payment['due'])), $t('MR_PAYMENT_' . strtoupper($online), $online)); ?>
                                                 <button type="submit" name="payment" value="<?php echo $e($online); ?>" class="btn btn-primary">
                                                     <i class="fa-light <?php echo $e($methodIcons[$online]); ?>" aria-hidden="true"></i>
-                                                    <span data-button="<?php echo $e($payLabel); ?>"><?php echo $e($online === PaymentMethod::PAYHERE && !empty($payment['rupees']['checked']) ? sprintf($t('MR_PAY_WITH', 'Pay %1$s by %2$s'), $payment['rupees']['amount'], $t('MR_PAYMENT_PAYHERE', 'PayHere')) : $payLabel); ?></span>
+                                                    <span data-button="<?php echo $e($payLabel); ?>"><?php echo $e($payLabel); ?></span>
                                                 </button>
                                             <?php endforeach; ?>
                                             <small><i class="fa-light fa-lock" aria-hidden="true"></i> <?php echo $e($t('MR_SECURE_PAYMENT', 'Secure payment: your card details never reach this site.')); ?></small>
@@ -346,23 +340,42 @@ $steps = [
 
                             <h2 class="h5 mb-3"><?php echo $e($t('MR_YOUR_DETAILS', 'Your details')); ?></h2>
                             <?php require UrlUtils::getFromTemplate('views/partials/multiresorts_demo_notice.php', false); ?>
-                            <div class="row g-3">
+                            <div class="row g-3" data-mr-location-group>
                                 <?php foreach ([
                                     ['firstname', 'MR_FIRSTNAME', 'First name', 'given-name', 'text', 'col-sm-6'],
                                     ['lastname', 'MR_LASTNAME', 'Last name', 'family-name', 'text', 'col-sm-6'],
                                     ['email', 'MR_EMAIL', 'E-mail', 'email', 'email', 'col-sm-6'],
                                     ['phone', 'MR_PHONE', 'Phone', 'tel', 'tel', 'col-sm-6'],
                                     ['company', 'MR_COMPANY', 'Company', 'organization', 'text', 'col-12'],
-                                    ['address', 'MR_ADDRESS', 'Address', 'street-address', 'text', 'col-12'],
-                                    ['postcode', 'MR_POSTCODE', 'Postcode', 'postal-code', 'text', 'col-sm-4'],
-                                    ['city', 'MR_CITY', 'City', 'address-level2', 'text', 'col-sm-8'],
-                                    ['country', 'MR_COUNTRY', 'Country', 'country-name', 'text', 'col-12']
+                                    ['country', 'MR_COUNTRY', 'Country', 'country-name', 'text', 'col-sm-6'],
+                                    ['postcode', 'MR_POSTCODE', 'Postcode', 'postal-code', 'text', 'col-sm-6'],
+                                    ['province', 'MR_PROVINCE', 'Province / State', 'address-level1', 'text', 'col-sm-6'],
+                                    ['city', 'MR_CITY', 'City / Municipality', 'address-level2', 'text', 'col-sm-6'],
+                                    ['barangay', 'MR_BARANGAY', 'Barangay / District', 'off', 'text', 'col-sm-6'],
+                                    ['address', 'MR_ADDRESS', 'Street address', 'street-address', 'text', 'col-sm-6']
                                 ] as [$field, $labelKey, $labelFallback, $autocomplete, $type, $col]):
-                                    $required = in_array($field, CustomerDetails::REQUIRED, true); ?>
-                                    <div class="<?php echo $col; ?>">
+                                    $isVirtual = in_array($field, ['province', 'barangay'], true);
+                                    $required = !$isVirtual && in_array($field, CustomerDetails::REQUIRED, true);
+                                    $fieldVal = $isVirtual ? '' : $details->values[$field]; ?>
+                                    <div class="<?php echo $col; ?>"<?php if (in_array($field, ['province', 'city', 'barangay'], true)) echo ' data-mr-loc-field="' . $field . '"'; ?>>
                                         <label class="form-label" for="mr-<?php echo $field; ?>"><?php echo $e($t($labelKey, $labelFallback)); ?><?php echo $required ? ' <span class="text-danger" aria-hidden="true">*</span>' : ''; ?></label>
-                                        <input type="<?php echo $type; ?>" class="form-control<?php echo $fieldClass($field); ?>" id="mr-<?php echo $field; ?>" name="<?php echo $field; ?>" value="<?php echo $e($details->values[$field]); ?>" maxlength="<?php echo CustomerDetails::FIELDS[$field]; ?>" autocomplete="<?php echo $autocomplete; ?>"<?php echo $required ? ' required' : ''; ?>>
-                                        <?php echo $fieldError($field); ?>
+                                        <?php if ($field === 'country'):
+                                            $selectedCountry = trim((string) $fieldVal) !== '' ? trim((string) $fieldVal) : 'Philippines';
+                                            $countryList = ViewHelper::countries();
+                                            if (!in_array($selectedCountry, $countryList, true)) {
+                                                array_unshift($countryList, $selectedCountry);
+                                            } ?>
+                                            <select class="form-select<?php echo $fieldClass($field); ?>" id="mr-country" name="country" autocomplete="country-name"<?php echo $required ? ' required' : ''; ?>>
+                                                <?php foreach ($countryList as $countryName): ?>
+                                                    <option value="<?php echo $e($countryName); ?>"<?php echo strcasecmp($countryName, $selectedCountry) === 0 ? ' selected' : ''; ?>><?php echo $e($countryName); ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        <?php elseif (in_array($field, ['province', 'city', 'barangay'], true)): ?>
+                                            <input type="text" class="form-control<?php echo $isVirtual ? '' : $fieldClass($field); ?>" id="mr-<?php echo $field; ?>" name="<?php echo $field; ?>" value="<?php echo $e($fieldVal); ?>" maxlength="100" autocomplete="<?php echo $autocomplete; ?>" data-mr-loc-input>
+                                        <?php else: ?>
+                                            <input type="<?php echo $type; ?>" class="form-control<?php echo $fieldClass($field); ?>" id="mr-<?php echo $field; ?>" name="<?php echo $field; ?>" value="<?php echo $e($fieldVal); ?>" maxlength="<?php echo CustomerDetails::FIELDS[$field]; ?>" autocomplete="<?php echo $autocomplete; ?>"<?php echo $required ? ' required' : ''; ?>>
+                                        <?php endif; ?>
+                                        <?php if (!$isVirtual) echo $fieldError($field); ?>
                                     </div>
                                 <?php endforeach; ?>
                                 <div class="col-12">
@@ -370,6 +383,7 @@ $steps = [
                                     <textarea class="form-control" id="mr-comments" name="comments" rows="3" maxlength="<?php echo CustomerDetails::FIELDS['comments']; ?>" placeholder="<?php echo $e($t('MR_COMMENTS_HINT', 'Arrival time, baby cot, dietary needs…')); ?>"><?php echo $e($details->values['comments']); ?></textarea>
                                 </div>
                             </div>
+                            <script src="<?php echo HtmlUtils::url(Pandao\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'js/location-autofill.js')); ?>" defer></script>
 
                             <h2 class="h5 mt-4 mb-3"><?php echo $e($t('MR_PAYMENT', 'Payment')); ?></h2>
                             <div data-mr-checkout-payment>

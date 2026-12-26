@@ -1,5 +1,6 @@
 <?php
 
+use Pandao\Common\Services\Csrf;
 use Pandao\Common\Utils\HtmlUtils;
 use Pandao\Common\Services\BrandingService;
 
@@ -140,6 +141,33 @@ if($searchPath !== '') { ?>
             </div>
 
             <?php
+            if(PMS_CURRENCY_ENABLED && !empty($siteContext->currencies)){
+                $currencyReturnPath = (string) parse_url($_SERVER['REQUEST_URI'] ?? DOCBASE, PHP_URL_PATH); ?>
+                <div class="header-right-elements d-flex align-items-center justify-content-between">
+                    <div class="dropdown float-start ms-3">
+                        <a class="dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Currency">
+                            <span><?php echo HtmlUtils::escape(PMS_CURRENCY_CODE); ?></span> <span class="d-none d-sm-inline"><?php echo HtmlUtils::escape(PMS_CURRENCY_SIGN); ?></span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <?php
+                            foreach($siteContext->currencies as $row){ ?>
+                                <li>
+                                    <form method="post" action="<?php echo HtmlUtils::url(DOCBASE . 'currency'); ?>">
+                                        <input type="hidden" name="csrf_token" value="<?php echo HtmlUtils::escape(Csrf::generateToken()); ?>">
+                                        <input type="hidden" name="currency_id" value="<?php echo (int) $row['id']; ?>">
+                                        <input type="hidden" name="return_path" value="<?php echo HtmlUtils::escape($currencyReturnPath); ?>">
+                                        <button type="submit" class="dropdown-item<?php if ((string) $row['code'] === PMS_CURRENCY_CODE) echo ' active'; ?>">
+                                            <?php echo HtmlUtils::escape($row['code'] . ' ' . $row['sign']); ?>
+                                        </button>
+                                    </form>
+                                </li>
+                                <?php
+                            } ?>
+                        </ul>
+                    </div>
+                </div>
+                <?php
+            }
             if(PMS_LANG_ENABLED && !empty($siteContext->languages)){ ?>
 
                     <div class="header-right-elements d-flex align-items-center justify-content-between">
@@ -163,7 +191,7 @@ if($searchPath !== '') { ?>
                 <?php
             } ?>
 
-            <div class="header-right-elements d-flex align-items-center justify-content-between">
+            <div class="header-right-elements d-flex d-xl-none align-items-center justify-content-between">
                 <a href="#" class="side-menu-toggle side-toggle" aria-label="<?php echo HtmlUtils::escape($siteContext->text('OPEN_MENU', ['fr' => 'Ouvrir le menu', 'en' => 'Open menu', 'ar' => 'فتح القائمة'])); ?>"><i class="fa-light fa-bars"></i></a>
             </div>
         </div>

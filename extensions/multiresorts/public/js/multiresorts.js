@@ -55,7 +55,10 @@
         select.required = true;
         select.appendChild(option('', placeholder, value === null));
         for (var age = 0; age <= maxAge; age++) {
-            select.appendChild(option(age, format(yearsText, age), value === age));
+            var tpl = (age === 1 && /%d\s+years$/i.test(yearsText || ''))
+                ? yearsText.replace(/years$/i, 'year')
+                : yearsText;
+            select.appendChild(option(age, format(tpl, age), value === age));
         }
         return select;
     }
@@ -287,6 +290,9 @@
                     fields[extra].remove();
                 }
                 ages.classList.toggle('d-none', count === 0);
+                if (window.mrSyncAgePickers) {
+                    window.mrSyncAgePickers(ages);
+                }
                 var first = ages.querySelector('select:invalid');
                 if (first && count > fields.length) {
                     first.focus();
@@ -488,6 +494,9 @@
             selects[extra].remove();
         }
         this.renumber();
+        if (window.mrSyncAgePickers) {
+            window.mrSyncAgePickers(ages);
+        }
         var empty = ages.querySelector('[data-mr-age]:invalid');
         if (empty) {
             empty.focus();
@@ -542,6 +551,12 @@
                 item.disabled = parseInt(item.value, 10) + (parseInt(adults.value, 10) || 0) > room.maxPeople;
             });
         });
+        if (window.mrSyncSteppers) {
+            window.mrSyncSteppers(this.form);
+        }
+        if (window.mrSyncAgePickers) {
+            window.mrSyncAgePickers(this.form);
+        }
     };
 
     Selection.prototype.payload = function () {
@@ -908,6 +923,9 @@
                     total.value = String(data.total);
                 }
                 syncPayment(booking);
+                if (window.mrSyncDropdowns && activities) {
+                    window.mrSyncDropdowns(activities);
+                }
                 summary.classList.remove('is-loading');
                 var error = summary.querySelector('.mr-coupon__error');
                 if (error && payload.coupon !== undefined) {
@@ -1110,5 +1128,836 @@
         document.addEventListener('DOMContentLoaded', init);
     } else {
         init();
+    }
+})();
+
+/* Luxury count steppers (−  2  +) replacing native OS select dropdowns */
+(function () {
+    'use strict';
+
+    var STEPPER_SELECTOR = [
+        '.mr-search select[name="adults"]',
+        '.mr-search select[name="children"]',
+        '.mr-offer__qty select[data-mr-qty]',
+        '.mr-unit__field select[data-mr-adults]',
+        '.mr-unit__field select[data-mr-children]'
+    ].join(', ');
+
+    function getEnabledValues(select) {
+        var values = [];
+        Array.prototype.forEach.call(select.options, function (opt) {
+            if (!opt.disabled) {
+                var parsed = parseInt(opt.value, 10);
+                if (!isNaN(parsed)) {
+                    values.push(parsed);
+                }
+            }
+        });
+        values.sort(function (a, b) { return a - b; });
+        return values;
+    }
+
+    function getCurrentValue(select, fallback) {
+        var parsed = parseInt(select.value, 10);
+        return isNaN(parsed) ? fallback : parsed;
+    }
+
+    function enhanceStepper(select) {
+        if (!select) {
+            return;
+        }
+        if (select.dataset.mrStepper === '1') {
+            if (typeof select._mrSyncStepper === 'function') {
+                select._mrSyncStepper();
+            }
+            return;
+        }
+
+        var allValues = Array.prototype.map.call(select.options, function (opt) {
+            return parseInt(opt.value, 10);
+        }).filter(function (v) { return !isNaN(v); });
+        if (!allValues.length) {
+            return;
+        }
+        select.dataset.mrStepper = '1';
+
+        var isQty = select.hasAttribute('data-mr-qty');
+        var isUnit = select.hasAttribute('data-mr-adults') || select.hasAttribute('data-mr-children');
+
+        var wrap = document.createElement('div');
+        wrap.className = 'mr-stepper'
+            + (isQty ? ' mr-stepper--qty' : '')
+            + (isUnit ? ' mr-stepper--unit' : '');
+
+        var minus = document.createElement('button');
+        minus.type = 'button';
+        minus.className = 'mr-stepper__btn';
+        minus.setAttribute('aria-label', 'Decrease');
+        minus.textContent = '−';
+
+        var valueEl = document.createElement('span');
+        valueEl.className = 'mr-stepper__value';
+        valueEl.setAttribute('aria-live', 'polite');
+
+        var plus = document.createElement('button');
+        plus.type = 'button';
+        plus.className = 'mr-stepper__btn';
+        plus.setAttribute('aria-label', 'Increase');
+        plus.textContent = '+';
+
+        select.classList.add('mr-stepper__native');
+        select.setAttribute('tabindex', '-1');
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+        wrap.appendChild(minus);
+        wrap.appendChild(valueEl);
+        wrap.appendChild(plus);
+
+        function findNeighbor(cur, dir) {
+            var enabled = getEnabledValues(select);
+            var i;
+            if (dir < 0) {
+                for (i = enabled.length - 1; i >= 0; i--) {
+                    if (enabled[i] < cur) {
+                        return enabled[i];
+                    }
+                }
+                return null;
+            }
+            for (i = 0; i < enabled.length; i++) {
+                if (enabled[i] > cur) {
+                    return enabled[i];
+                }
+            }
+            return null;
+        }
+
+        function sync() {
+            var cur = getCurrentValue(select, allValues[0]);
+            valueEl.textContent = String(cur);
+            minus.disabled = findNeighbor(cur, -1) === null;
+            plus.disabled = findNeighbor(cur, 1) === null;
+            if (isQty) {
+                wrap.dataset.active = cur > 0 ? '1' : '0';
+            }
+        }
+
+        function step(dir, event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            var cur = getCurrentValue(select, allValues[0]);
+            var next = findNeighbor(cur, dir);
+            if (next !== null && String(next) !== select.value) {
+                select.value = String(next);
+                select.dispatchEvent(new Event('input', { bubbles: true }));
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            sync();
+        }
+
+        minus.addEventListener('click', function (event) { step(-1, event); });
+        plus.addEventListener('click', function (event) { step(1, event); });
+        select.addEventListener('change', sync);
+        select._mrSyncStepper = sync;
+        sync();
+    }
+
+    function syncSteppers(root) {
+        var scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll(STEPPER_SELECTOR).forEach(enhanceStepper);
+    }
+
+    window.mrSyncSteppers = syncSteppers;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { syncSteppers(document); });
+    } else {
+        syncSteppers(document);
+    }
+})();
+
+/* Custom Child Age Grid Popover replacing native OS age select dropdowns */
+(function () {
+    'use strict';
+
+    var AGE_SELECTOR = '.mr-search__ages select[name="ages[]"], .mr-unit__ages select[data-mr-age]';
+    var popover = null;
+    var activeState = null;
+
+    function formatAgeButton(select) {
+        if (select.value === '') {
+            var firstOpt = select.options[0];
+            return firstOpt ? firstOpt.textContent.trim() : 'Age';
+        }
+        var age = parseInt(select.value, 10);
+        if (isNaN(age)) {
+            return 'Age';
+        }
+        if (age === 0) {
+            return 'Under 1';
+        }
+        return age === 1 ? '1 yr' : age + ' yrs';
+    }
+
+    function ensurePopover() {
+        if (popover) {
+            return popover;
+        }
+        popover = document.createElement('div');
+        popover.className = 'mr-age-popover';
+        popover.setAttribute('role', 'dialog');
+        popover.setAttribute('aria-label', 'Select child age');
+        popover.hidden = true;
+
+        var head = document.createElement('div');
+        head.className = 'mr-age-popover__head';
+        var title = document.createElement('span');
+        title.className = 'mr-age-popover__title';
+        title.textContent = 'Child age (years)';
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'mr-age-popover__close';
+        closeBtn.setAttribute('aria-label', 'Close');
+        closeBtn.innerHTML = '&times;';
+        closeBtn.addEventListener('click', closePopover);
+        head.appendChild(title);
+        head.appendChild(closeBtn);
+
+        var grid = document.createElement('div');
+        grid.className = 'mr-age-popover__grid';
+        grid.setAttribute('role', 'listbox');
+
+        var hint = document.createElement('div');
+        hint.className = 'mr-age-popover__hint';
+        hint.textContent = '0 = under 1 year old';
+
+        popover.appendChild(head);
+        popover.appendChild(grid);
+        popover.appendChild(hint);
+        document.body.appendChild(popover);
+
+        document.addEventListener('pointerdown', function (event) {
+            if (!popover || popover.hidden) {
+                return;
+            }
+            if (popover.contains(event.target)) {
+                return;
+            }
+            if (activeState && activeState.btn.contains(event.target)) {
+                return;
+            }
+            closePopover();
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && popover && !popover.hidden) {
+                var btn = activeState ? activeState.btn : null;
+                closePopover();
+                if (btn) {
+                    btn.focus();
+                }
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (popover && !popover.hidden) {
+                positionPopover();
+            }
+        });
+
+        window.addEventListener('scroll', function () {
+            if (popover && !popover.hidden) {
+                positionPopover();
+            }
+        }, true);
+
+        return popover;
+    }
+
+    function positionPopover() {
+        if (!popover || !activeState || popover.hidden) {
+            return;
+        }
+        var rect = activeState.btn.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) {
+            closePopover();
+            return;
+        }
+        var popRect = popover.getBoundingClientRect();
+        var margin = 12;
+        var gap = 8;
+
+        var top = rect.bottom + gap;
+        if (top + popRect.height > window.innerHeight - margin && rect.top - gap - popRect.height > margin) {
+            top = rect.top - gap - popRect.height;
+        }
+        top = Math.max(margin, Math.min(top, window.innerHeight - popRect.height - margin));
+
+        var left = rect.left;
+        if (left + popRect.width > window.innerWidth - margin) {
+            left = window.innerWidth - popRect.width - margin;
+        }
+        left = Math.max(margin, left);
+
+        popover.style.top = Math.round(top) + 'px';
+        popover.style.left = Math.round(left) + 'px';
+    }
+
+    function closePopover() {
+        if (!popover) {
+            return;
+        }
+        popover.hidden = true;
+        popover.classList.remove('is-open');
+        if (activeState) {
+            activeState.btn.setAttribute('aria-expanded', 'false');
+            activeState.wrap.classList.remove('is-open');
+            activeState = null;
+        }
+    }
+
+    function openPopover(state) {
+        var pop = ensurePopover();
+        if (activeState && activeState.select === state.select && !pop.hidden) {
+            closePopover();
+            return;
+        }
+        if (activeState) {
+            closePopover();
+        }
+        activeState = state;
+        state.btn.setAttribute('aria-expanded', 'true');
+        state.wrap.classList.add('is-open');
+        pop.dataset.theme = state.isSearch ? 'search' : 'unit';
+
+        var grid = pop.querySelector('.mr-age-popover__grid');
+        grid.innerHTML = '';
+
+        var hasZero = false;
+        Array.prototype.forEach.call(state.select.options, function (opt) {
+            if (opt.value === '') {
+                return;
+            }
+            if (opt.value === '0') {
+                hasZero = true;
+            }
+            var chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'mr-age-popover__opt';
+            chip.setAttribute('role', 'option');
+            var selected = state.select.value === opt.value;
+            chip.setAttribute('aria-selected', selected ? 'true' : 'false');
+            if (selected) {
+                chip.classList.add('is-selected');
+            }
+            chip.textContent = opt.value;
+            chip.title = opt.textContent.trim();
+            chip.disabled = !!opt.disabled;
+            chip.addEventListener('click', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (state.select.value !== opt.value) {
+                    state.select.value = opt.value;
+                    state.select.dispatchEvent(new Event('input', { bubbles: true }));
+                    state.select.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                state.sync();
+                var btn = state.btn;
+                closePopover();
+                btn.focus();
+            });
+            grid.appendChild(chip);
+        });
+
+        pop.querySelector('.mr-age-popover__hint').hidden = !hasZero;
+        pop.hidden = false;
+        positionPopover();
+        requestAnimationFrame(function () {
+            if (activeState === state) {
+                pop.classList.add('is-open');
+            }
+        });
+    }
+
+    function enhanceAgePicker(select) {
+        if (!select) {
+            return;
+        }
+        if (select.dataset.mrAgePicker === '1') {
+            if (typeof select._mrSyncAge === 'function') {
+                select._mrSyncAge();
+            }
+            return;
+        }
+        select.dataset.mrAgePicker = '1';
+
+        var isSearch = !!select.closest('.mr-search__ages');
+        var wrap = document.createElement('span');
+        wrap.className = 'mr-age-picker ' + (isSearch ? 'mr-age-picker--search' : 'mr-age-picker--unit');
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mr-age-picker__btn';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        if (select.getAttribute('aria-label')) {
+            btn.setAttribute('aria-label', select.getAttribute('aria-label'));
+        }
+
+        var textEl = document.createElement('span');
+        textEl.className = 'mr-age-picker__text';
+
+        var chevron = document.createElement('span');
+        chevron.className = 'mr-age-picker__chev';
+        chevron.setAttribute('aria-hidden', 'true');
+        chevron.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>';
+
+        btn.appendChild(textEl);
+        btn.appendChild(chevron);
+
+        select.classList.add('mr-stepper__native');
+        select.setAttribute('tabindex', '-1');
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+        wrap.appendChild(btn);
+
+        function sync() {
+            var empty = select.value === '';
+            textEl.textContent = formatAgeButton(select);
+            wrap.classList.toggle('is-empty', empty);
+            wrap.classList.toggle('is-invalid', empty && select.required);
+        }
+
+        var state = {
+            select: select,
+            wrap: wrap,
+            btn: btn,
+            isSearch: isSearch,
+            sync: sync
+        };
+
+        btn.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            openPopover(state);
+        });
+
+        select.addEventListener('change', sync);
+        select.addEventListener('focus', function () {
+            btn.focus();
+        });
+        select._mrSyncAge = sync;
+        sync();
+    }
+
+    function syncAgePickers(root) {
+        var scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll(AGE_SELECTOR).forEach(enhanceAgePicker);
+    }
+
+    window.mrSyncAgePickers = syncAgePickers;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { syncAgePickers(document); });
+    } else {
+        syncAgePickers(document);
+    }
+})();
+
+/* Global Custom Select Dropdowns replacing native OS menus everywhere */
+(function () {
+    'use strict';
+
+    var EXCLUDE_SELECTOR = [
+        '.mr-search select[name="adults"]',
+        '.mr-search select[name="children"]',
+        '.mr-offer__qty select[data-mr-qty]',
+        '.mr-unit__field select[data-mr-adults]',
+        '.mr-unit__field select[data-mr-children]',
+        '.mr-search__ages select[name="ages[]"]',
+        '.mr-unit__ages select[data-mr-age]',
+        '.flatpickr-monthDropdown-months',
+        '[data-mr-no-custom-select]'
+    ].join(', ');
+
+    var popover = null;
+    var activeState = null;
+
+    function getSelectedOption(select) {
+        if (select.selectedIndex >= 0 && select.options[select.selectedIndex]) {
+            return select.options[select.selectedIndex];
+        }
+        return select.options[0] || null;
+    }
+
+    function ensurePopover() {
+        if (popover) {
+            return popover;
+        }
+        popover = document.createElement('div');
+        popover.className = 'mr-select-popover';
+        popover.setAttribute('role', 'listbox');
+        popover.hidden = true;
+        document.body.appendChild(popover);
+
+        document.addEventListener('pointerdown', function (event) {
+            if (!popover || popover.hidden) {
+                return;
+            }
+            if (popover.contains(event.target)) {
+                return;
+            }
+            if (activeState && activeState.btn.contains(event.target)) {
+                return;
+            }
+            closePopover();
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (!popover || popover.hidden || !activeState) {
+                return;
+            }
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                var btn = activeState.btn;
+                closePopover();
+                btn.focus();
+                return;
+            }
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                var items = Array.prototype.slice.call(popover.querySelectorAll('.mr-select-popover__opt:not([hidden]):not(:disabled)'));
+                if (!items.length) {
+                    return;
+                }
+                var idx = items.indexOf(document.activeElement);
+                if (idx === -1) {
+                    var selected = popover.querySelector('.mr-select-popover__opt.is-selected:not(:disabled)');
+                    idx = selected ? items.indexOf(selected) : -1;
+                }
+                var nextIdx = event.key === 'ArrowDown'
+                    ? (idx + 1) % items.length
+                    : (idx - 1 + items.length) % items.length;
+                items[nextIdx].focus();
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (popover && !popover.hidden) {
+                positionPopover();
+            }
+        });
+
+        window.addEventListener('scroll', function (event) {
+            if (!popover || popover.hidden) {
+                return;
+            }
+            if (popover.contains(event.target)) {
+                return;
+            }
+            positionPopover();
+        }, true);
+
+        return popover;
+    }
+
+    function positionPopover() {
+        if (!popover || !activeState || popover.hidden) {
+            return;
+        }
+        var rect = activeState.btn.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) {
+            closePopover();
+            return;
+        }
+        var minWidth = Math.max(rect.width, 136);
+        popover.style.minWidth = Math.round(minWidth) + 'px';
+        popover.style.maxWidth = Math.max(220, Math.min(340, window.innerWidth - 24)) + 'px';
+
+        var popRect = popover.getBoundingClientRect();
+        var margin = 12;
+        var gap = 6;
+
+        var top = rect.bottom + gap;
+        if (top + popRect.height > window.innerHeight - margin && rect.top - gap - popRect.height > margin) {
+            top = rect.top - gap - popRect.height;
+        }
+        top = Math.max(margin, Math.min(top, window.innerHeight - popRect.height - margin));
+
+        var left = rect.left;
+        if (activeState.alignRight) {
+            left = rect.right - popRect.width;
+        }
+        if (left + popRect.width > window.innerWidth - margin) {
+            left = window.innerWidth - popRect.width - margin;
+        }
+        left = Math.max(margin, left);
+
+        popover.style.top = Math.round(top) + 'px';
+        popover.style.left = Math.round(left) + 'px';
+    }
+
+    function closePopover() {
+        if (!popover) {
+            return;
+        }
+        popover.hidden = true;
+        popover.classList.remove('is-open');
+        if (activeState) {
+            activeState.btn.setAttribute('aria-expanded', 'false');
+            activeState.wrap.classList.remove('is-open');
+            activeState = null;
+        }
+    }
+
+    function appendOption(container, opt, state) {
+        var item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'mr-select-popover__opt';
+        item.setAttribute('role', 'option');
+        var selected = opt.selected && state.select.value === opt.value;
+        item.setAttribute('aria-selected', selected ? 'true' : 'false');
+        if (selected) {
+            item.classList.add('is-selected');
+        }
+        item.disabled = !!opt.disabled;
+
+        var label = document.createElement('span');
+        label.className = 'mr-select-popover__label';
+        label.textContent = opt.textContent.trim();
+        item.appendChild(label);
+
+        var check = document.createElement('span');
+        check.className = 'mr-select-popover__check';
+        check.setAttribute('aria-hidden', 'true');
+        if (selected) {
+            check.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg>';
+        }
+        item.appendChild(check);
+
+        item.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (state.select.value !== opt.value) {
+                state.select.value = opt.value;
+                state.select.dispatchEvent(new Event('input', { bubbles: true }));
+                state.select.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            state.sync();
+            var btn = state.btn;
+            closePopover();
+            btn.focus();
+        });
+
+        container.appendChild(item);
+    }
+
+    function openPopover(state) {
+        var pop = ensurePopover();
+        if (activeState && activeState.select === state.select && !pop.hidden) {
+            closePopover();
+            return;
+        }
+        if (activeState) {
+            closePopover();
+        }
+        activeState = state;
+        state.btn.setAttribute('aria-expanded', 'true');
+        state.wrap.classList.add('is-open');
+        pop.dataset.theme = state.isSearch ? 'search' : 'default';
+        pop.innerHTML = '';
+
+        var totalOpts = state.select.options.length;
+        var searchInput = null;
+        var listWrap = pop;
+        if (totalOpts > 12) {
+            var searchBox = document.createElement('div');
+            searchBox.className = 'mr-select-popover__search';
+            searchInput = document.createElement('input');
+            searchInput.type = 'search';
+            searchInput.className = 'mr-select-popover__search-input';
+            searchInput.placeholder = 'Search...';
+            searchInput.setAttribute('aria-label', 'Search options');
+            searchBox.appendChild(searchInput);
+            pop.appendChild(searchBox);
+
+            listWrap = document.createElement('div');
+            listWrap.className = 'mr-select-popover__list';
+            pop.appendChild(listWrap);
+        }
+
+        Array.prototype.forEach.call(state.select.children, function (node) {
+            if (node.tagName === 'OPTGROUP') {
+                var groupLabel = document.createElement('div');
+                groupLabel.className = 'mr-select-popover__group';
+                groupLabel.textContent = node.label || '';
+                listWrap.appendChild(groupLabel);
+                Array.prototype.forEach.call(node.children, function (opt) {
+                    if (opt.tagName === 'OPTION') {
+                        appendOption(listWrap, opt, state);
+                    }
+                });
+            } else if (node.tagName === 'OPTION') {
+                appendOption(listWrap, node, state);
+            }
+        });
+
+        if (searchInput) {
+            var emptyMsg = document.createElement('div');
+            emptyMsg.className = 'mr-select-popover__empty';
+            emptyMsg.textContent = 'No match found';
+            emptyMsg.hidden = true;
+            listWrap.appendChild(emptyMsg);
+
+            searchInput.addEventListener('input', function () {
+                var q = searchInput.value.trim().toLowerCase();
+                var visible = 0;
+                listWrap.querySelectorAll('.mr-select-popover__opt').forEach(function (optBtn) {
+                    var match = !q || optBtn.textContent.toLowerCase().indexOf(q) !== -1;
+                    optBtn.hidden = !match;
+                    if (match) {
+                        visible++;
+                    }
+                });
+                emptyMsg.hidden = visible > 0;
+            });
+            searchInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    var firstVisible = listWrap.querySelector('.mr-select-popover__opt:not([hidden]):not(:disabled)');
+                    if (firstVisible) {
+                        firstVisible.click();
+                    }
+                }
+            });
+        }
+
+        pop.hidden = false;
+        positionPopover();
+        requestAnimationFrame(function () {
+            if (activeState === state) {
+                pop.classList.add('is-open');
+                if (searchInput) {
+                    searchInput.focus();
+                }
+                var selected = listWrap.querySelector('.mr-select-popover__opt.is-selected:not(:disabled)');
+                if (selected) {
+                    selected.scrollIntoView({ block: 'nearest' });
+                }
+            }
+        });
+    }
+
+    function enhanceDropdown(select) {
+        if (!select || select.multiple || select.size > 1) {
+            return;
+        }
+        if (select.dataset.mrStepper === '1' || select.dataset.mrAgePicker === '1') {
+            return;
+        }
+        if (select.matches(EXCLUDE_SELECTOR)) {
+            return;
+        }
+        if (select.closest('.flatpickr-calendar')) {
+            return;
+        }
+        if (select.dataset.mrSelect === '1') {
+            if (typeof select._mrSyncSelect === 'function') {
+                select._mrSyncSelect();
+            }
+            return;
+        }
+        select.dataset.mrSelect = '1';
+
+        var isExtra = select.hasAttribute('data-mr-extra');
+        var isSearch = !!select.closest('.mr-search');
+        var isCompact = !!select.closest('.mr-activities-list, .mr-unit');
+        var isFullWidth = !isExtra && !isCompact && (select.classList.contains('form-select') || isSearch);
+
+        var wrap = document.createElement('span');
+        wrap.className = 'mr-select'
+            + (isExtra ? ' mr-select--extra' : '')
+            + (isSearch ? ' mr-select--search' : '')
+            + (isCompact ? ' mr-select--compact' : '')
+            + (isFullWidth ? ' mr-select--full' : '');
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mr-select__btn';
+        btn.setAttribute('aria-haspopup', 'listbox');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.disabled = !!select.disabled;
+        if (select.getAttribute('aria-label')) {
+            btn.setAttribute('aria-label', select.getAttribute('aria-label'));
+        }
+
+        var textEl = document.createElement('span');
+        textEl.className = 'mr-select__text';
+
+        var chevron = document.createElement('span');
+        chevron.className = 'mr-select__chev';
+        chevron.setAttribute('aria-hidden', 'true');
+        chevron.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>';
+
+        btn.appendChild(textEl);
+        btn.appendChild(chevron);
+
+        select.classList.add('mr-stepper__native');
+        select.setAttribute('tabindex', '-1');
+        select.parentNode.insertBefore(wrap, select);
+        wrap.appendChild(select);
+        wrap.appendChild(btn);
+
+        function sync() {
+            var opt = getSelectedOption(select);
+            textEl.textContent = opt ? opt.textContent.trim() : '';
+            btn.disabled = !!select.disabled;
+            var valNum = parseInt(select.value, 10);
+            var isEmpty = select.value === '';
+            wrap.classList.toggle('is-empty', isEmpty);
+            wrap.classList.toggle('is-invalid', isEmpty && select.required);
+            if (isExtra) {
+                wrap.dataset.active = (!isNaN(valNum) && valNum > 0) ? '1' : '0';
+            }
+        }
+
+        var state = {
+            select: select,
+            wrap: wrap,
+            btn: btn,
+            isSearch: isSearch,
+            alignRight: isExtra,
+            sync: sync
+        };
+
+        btn.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!btn.disabled) {
+                openPopover(state);
+            }
+        });
+
+        select.addEventListener('change', sync);
+        select.addEventListener('focus', function () {
+            btn.focus();
+        });
+        select._mrSyncSelect = sync;
+        sync();
+    }
+
+    function syncDropdowns(root) {
+        var scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll('select').forEach(enhanceDropdown);
+    }
+
+    window.mrSyncDropdowns = syncDropdowns;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { syncDropdowns(document); });
+    } else {
+        syncDropdowns(document);
     }
 })();

@@ -53,7 +53,7 @@ final class EditionSite
         Edition::RESORT => ['fr' => ['Nos chambres et suites', 'Séjournez chez nous'], '*' => ['Our rooms and suites', 'Stay with us']]
     ];
 
-    /** State of a page that Pandao CMS lists as not published. */
+    /** State of a page that DevCarl CMS lists as not published. */
     private const NOT_PUBLISHED = 2;
 
     /** @var PDO|false */

@@ -6,7 +6,7 @@
  * Free to use under the MIT license.
  * http://www.opensource.org/licenses/mit-license.php
  *
- * Pandao CMS: the box shows only the rule the server enforces, the length of
+ * DevCarl CMS: the box shows only the rule the server enforces, the length of
  * the password, and the script writes no words. The page gives the rule in
  * the language of the site, in the data-password-rule attribute of the field
  * (no attribute, no box). The length is the minlength of the field, else the

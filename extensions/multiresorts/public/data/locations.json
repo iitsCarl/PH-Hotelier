@@ -1,0 +1,307 @@
+{
+  "Philippines": {
+    "labels": {
+      "province": "Province",
+      "city": "City / Municipality",
+      "barangay": "Barangay"
+    },
+    "provinces": {
+      "Abra": ["Bangued", "Bucay", "Dolores", "Lagangilang", "La Paz", "Manabo", "Tayum"],
+      "Agusan del Norte": ["Butuan City", "Cabadbaran City", "Buenavista", "Carmen", "Jabonga", "Kitcharao", "Nasipit"],
+      "Agusan del Sur": ["Bayugan City", "Bunawan", "Esperanza", "Prosperidad", "San Francisco", "Trento"],
+      "Aklan": ["Kalibo", "Malay (Boracay)", "Banga", "Batan", "Ibajay", "New Washington", "Numancia"],
+      "Albay": ["Legazpi City", "Ligao City", "Tabaco City", "Camalig", "Daraga", "Guinobatan", "Tiwi"],
+      "Antique": ["San Jose de Buenavista", "Culasi", "Hamtic", "Pandan", "Sibalom", "Tibiao"],
+      "Apayao": ["Kabugao", "Conner", "Flora", "Luna", "Pudtol", "Santa Marcela"],
+      "Aurora": ["Baler", "Casiguran", "Dilasag", "Dinalungan", "Dingalan", "Dipaculao", "Maria Aurora", "San Luis"],
+      "Basilan": ["Isabela City", "Lamitan City", "Maluso", "Tipo-Tipo"],
+      "Bataan": ["Balanga City", "Abucay", "Bagac", "Dinalupihan", "Hermosa", "Limay", "Mariveles", "Morong", "Orani", "Orion", "Pilar"],
+      "Batanes": ["Basco", "Itbayat", "Ivana", "Mahatao", "Sabtang", "Uyugan"],
+      "Batangas": ["Batangas City", "Lipa City", "Santo Tomas City", "Tanauan City", "Calaca City", "Balayan", "Bauan", "Lemery", "Mabini", "Nasugbu", "San Juan", "Taal", "Talisay"],
+      "Benguet": ["Baguio City", "La Trinidad", "Itogon", "Tuba", "Sablan", "Tublay", "Bokod", "Kabayan", "Mankayan"],
+      "Biliran": ["Naval", "Almeria", "Biliran", "Cabucgayan", "Caibiran", "Culaba", "Kawayan", "Maripipi"],
+      "Bohol": ["Tagbilaran City", "Panglao", "Dauis", "Baclayon", "Carmen", "Jagna", "Loboc", "Talibon", "Tubigon", "Ubay"],
+      "Bukidnon": ["Malaybalay City", "Valencia City", "Manolo Fortich", "Maramag", "Quezon", "Don Carlos", "Impasugong"],
+      "Bulacan": ["Malolos City", "Meycauayan City", "San Jose del Monte City", "Baliwag City", "Bocaue", "Bulakan", "Calumpit", "Guiguinto", "Hagonoy", "Marilao", "Norzagaray", "Plaridel", "Pulilan", "Santa Maria"],
+      "Cagayan": ["Tuguegarao City", "Aparri", "Camalaniugan", "Gonzaga", "Lal-lo", "Santa Ana", "Solana"],
+      "Camarines Norte": ["Daet", "Basud", "Capalonga", "Jose Panganiban", "Labo", "Mercedes", "Paracale", "Vinzons"],
+      "Camarines Sur": ["Naga City", "Iriga City", "Calabanga", "Caramoan", "Libmanan", "Pili", "Sipocot", "Tigaon"],
+      "Camiguin": ["Mambajao", "Catarman", "Guinsiliban", "Mahinog", "Sagay"],
+      "Capiz": ["Roxas City", "Dao", "Dumalag", "Ivisan", "Panay", "Pontevedra", "Sigma"],
+      "Catanduanes": ["Virac", "Baras", "Bato", "Caramoran", "Pandan", "San Andres"],
+      "Cavite": ["Bacoor City", "Cavite City", "Dasmariñas City", "General Trias City", "Imus City", "Tagaytay City", "Trece Martires City", "Carmona City", "Alfonso", "Amadeo", "Indang", "Kawit", "Naic", "Noveleta", "Rosario", "Silang", "Tanza"],
+      "Cebu": ["Cebu City", "Lapu-Lapu City", "Mandaue City", "Talisay City", "Bogo City", "Carcar City", "Danao City", "Naga City", "Toledo City", "Bantayan", "Consolacion", "Cordova", "Liloan", "Minglanilla", "Moalboal", "Oslob"],
+      "Cotabato": ["Kidapawan City", "Kabacan", "M'lang", "Makilala", "Midsayap", "Pigcawayan", "Tulunan"],
+      "Davao de Oro": ["Nabunturan", "Compostela", "Maco", "Maragusan", "Monkayo", "New Bataan", "Pantukan"],
+      "Davao del Norte": ["Panabo City", "Samal City", "Tagum City", "Carmen", "Kapalong", "Santo Tomas"],
+      "Davao del Sur": ["Davao City", "Digos City", "Bansalan", "Hagonoy", "Magsaysay", "Padada", "Santa Cruz", "Sulop"],
+      "Davao Occidental": ["Malita", "Don Marcelino", "Jose Abad Santos", "Santa Maria", "Sarangani"],
+      "Davao Oriental": ["Mati City", "Baganga", "Cateel", "Governor Generoso", "Lupon", "San Isidro"],
+      "Dinagat Islands": ["San Jose", "Basilisa", "Cagdianao", "Dinagat", "Libjo", "Loreto", "Tubajon"],
+      "Eastern Samar": ["Borongan City", "Dolores", "Guiuan", "Oras", "Salcedo", "Sulat"],
+      "Guimaras": ["Jordan", "Buenavista", "Nueva Valencia", "San Lorenzo", "Sibunag"],
+      "Ifugao": ["Lagawe", "Banaue", "Hungduan", "Kiangan", "Lamut", "Mayoyao"],
+      "Ilocos Norte": ["Laoag City", "Batac City", "Bangui", "Burgos", "Pagudpud", "Paoay", "San Nicolas"],
+      "Ilocos Sur": ["Vigan City", "Candon City", "Bantay", "Magsingal", "Narvacan", "San Vicente", "Santa Maria", "Tagudin"],
+      "Iloilo": ["Iloilo City", "Passi City", "Cabatuan", "Dumangas", "Janiuay", "Miagao", "Oton", "Pavia", "Pototan", "Santa Barbara", "Tigbauan"],
+      "Isabela": ["Ilagan City", "Cauayan City", "Santiago City", "Alicia", "Cabagan", "Echague", "Roxas", "Tumauini"],
+      "Kalinga": ["Tabuk City", "Balbalan", "Lubuagan", "Pinukpuk", "Rizal", "Tanudan", "Tinglayan"],
+      "La Union": ["San Fernando City", "Agoo", "Aringay", "Bacnotan", "Bauang", "Naguilian", "Rosario", "San Juan"],
+      "Laguna": ["Biñan City", "Cabuyao City", "Calamba City", "San Pablo City", "San Pedro City", "Santa Rosa City", "Alaminos", "Bay", "Los Baños", "Lumban", "Nagcarlan", "Pagsanjan", "Paete", "Santa Cruz"],
+      "Lanao del Norte": ["Iligan City", "Tubod", "Balo-i", "Baroy", "Kapatagan", "Lala", "Maigo"],
+      "Lanao del Sur": ["Marawi City", "Malabang", "Tamparan", "Wao"],
+      "Leyte": ["Tacloban City", "Ormoc City", "Baybay City", "Abuyog", "Burauen", "Carigara", "Dulag", "Hilongos", "Palo", "Tanauan"],
+      "Maguindanao del Norte": ["Cotabato City", "Datu Odin Sinsuat", "Parang", "Sultan Kudarat", "Upi"],
+      "Maguindanao del Sur": ["Buluan", "Datu Paglas", "Mamasapano", "Shariff Aguak"],
+      "Marinduque": ["Boac", "Buenavista", "Gasan", "Mogpog", "Santa Cruz", "Torrijos"],
+      "Masbate": ["Masbate City", "Aroroy", "Cataingan", "Milagros", "Mobo", "San Jacinto"],
+      "Metro Manila (NCR)": ["Caloocan", "Las Piñas", "Makati", "Malabon", "Mandaluyong", "Manila", "Marikina", "Muntinlupa", "Navotas", "Parañaque", "Pasay", "Pasig", "Pateros", "Quezon City", "San Juan", "Taguig", "Valenzuela"],
+      "Misamis Occidental": ["Oroquieta City", "Ozamiz City", "Tangub City", "Aloran", "Clarin", "Jimenez", "Plaridel"],
+      "Misamis Oriental": ["Cagayan de Oro City", "El Salvador City", "Gingoog City", "Balingasag", "Claveria", "Initao", "Opol", "Tagoloan", "Villanueva"],
+      "Mountain Province": ["Bontoc", "Besao", "Natonin", "Paracelis", "Sabangan", "Sadanga", "Sagada", "Tadian"],
+      "Negros Occidental": ["Bacolod City", "Bago City", "Cadiz City", "Escalante City", "Himamaylan City", "Kabankalan City", "La Carlota City", "Sagay City", "San Carlos City", "Silay City", "Sipalay City", "Talisay City", "Victorias City", "Murcia"],
+      "Negros Oriental": ["Dumaguete City", "Bais City", "Bayawan City", "Canlaon City", "Guihulngan City", "Tanjay City", "Dauin", "Sibulan", "Valencia", "Zamboanguita"],
+      "Northern Samar": ["Catarman", "Allen", "Bobon", "Laoang", "San Jose", "Victoria"],
+      "Nueva Ecija": ["Cabanatuan City", "Gapan City", "Muñoz City", "Palayan City", "San Jose City", "Bongabon", "Guimba", "San Leonardo", "Santa Rosa", "Talavera"],
+      "Nueva Vizcaya": ["Bayombong", "Bambang", "Dupax del Norte", "Solano", "Villaverde"],
+      "Occidental Mindoro": ["Mamburao", "Abra de Ilog", "Lubang", "Sablayan", "San Jose", "Santa Cruz"],
+      "Oriental Mindoro": ["Calapan City", "Baco", "Bongabong", "Mansalay", "Naujan", "Pinamalayan", "Puerto Galera", "Roxas"],
+      "Palawan": ["Puerto Princesa City", "Coron", "El Nido", "Busuanga", "Brooke's Point", "Narra", "Roxas", "San Vicente", "Taytay"],
+      "Pampanga": ["Angeles City", "Mabalacat City", "San Fernando City", "Apalit", "Arayat", "Bacolor", "Clark", "Floridablanca", "Guagua", "Lubao", "Mexico", "Porac", "Santa Rita", "Santo Tomas"],
+      "Pangasinan": ["Alaminos City", "Dagupan City", "San Carlos City", "Urdaneta City", "Bolinao", "Calasiao", "Lingayen", "Mangaldan", "Rosales", "San Fabian", "Tayug"],
+      "Quezon": ["Lucena City", "Tayabas City", "Candelaria", "Infanta", "Lopez", "Mauban", "Pagbilao", "Real", "Sariaya", "Tiaong"],
+      "Quirino": ["Cabarroguis", "Aglipay", "Diffun", "Maddela", "Nagtipunan", "Saguday"],
+      "Rizal": ["Antipolo City", "Angono", "Binangonan", "Cainta", "Cardona", "Morong", "Pililla", "Rodriguez", "San Mateo", "Tanay", "Taytay"],
+      "Romblon": ["Romblon", "Alcantara", "Cajidiocan", "Looc", "Odiongan", "San Agustin", "San Fernando"],
+      "Samar": ["Catbalogan City", "Calbayog City", "Basey", "Gandara", "Marabut", "Santa Rita"],
+      "Sarangani": ["Alabel", "Glan", "Kiamba", "Maasim", "Maitum", "Malapatan", "Malungon"],
+      "Siquijor": ["Siquijor", "Enrique Villanueva", "Larena", "Lazi", "Maria", "San Juan"],
+      "Sorsogon": ["Sorsogon City", "Bulan", "Bulusan", "Casiguran", "Donsol", "Gubat", "Irosin", "Matnog", "Pilar"],
+      "South Cotabato": ["General Santos City", "Koronadal City", "Banga", "Lake Sebu", "Norala", "Polomolok", "Santo Niño", "Surallah", "T'Boli", "Tampakan", "Tantangan", "Tupi"],
+      "Southern Leyte": ["Maasin City", "Bontoc", "Hinunangan", "Liloan", "Macrohon", "Malitbog", "Padre Burgos", "Sogod"],
+      "Sultan Kudarat": ["Tacurong City", "Bagumbayan", "Columbio", "Esperanza", "Isulan", "Kalamansig", "Lambayong", "Lebak", "Lutayan", "Palimbang", "President Quirino"],
+      "Sulu": ["Jolo", "Indanan", "Maimbung", "Patikul", "Siasi"],
+      "Surigao del Norte": ["Surigao City", "Claver", "Dapa (Siargao)", "Del Carmen", "General Luna (Siargao)", "Pilar", "Placer", "San Isidro"],
+      "Surigao del Sur": ["Bislig City", "Tandag City", "Barobo", "Cagwait", "Cantilan", "Hinatuan", "Lanuza", "San Agustin"],
+      "Tarlac": ["Tarlac City", "Bamban", "Camiling", "Capas", "Concepcion", "Gerona", "Moncada", "Paniqui", "Victoria"],
+      "Tawi-Tawi": ["Bongao", "Languyan", "Panglima Sugala", "Sitangkai", "Tandubas"],
+      "Zambales": ["Olongapo City", "Botolan", "Cabangan", "Candelaria", "Castillejos", "Iba", "Masinloc", "San Antonio", "San Felipe", "San Marcelino", "San Narciso", "Santa Cruz", "Subic"],
+      "Zamboanga del Norte": ["Dapitan City", "Dipolog City", "Katipunan", "Liloy", "Manukan", "Sindangan"],
+      "Zamboanga del Sur": ["Pagadian City", "Zamboanga City", "Aurora", "Dumingag", "Labangan", "Molave", "Ramon Magsaysay", "Tucuran"],
+      "Zamboanga Sibugay": ["Ipil", "Buug", "Diplahan", "Imelda", "Kabasalan", "Malangas", "Siay", "Titay"]
+    },
+    "barangays": {
+      "General Santos City": ["Apopong", "Baluan", "Batomelong", "Buayan", "Bula", "Calumpang", "City Heights", "Conel", "Dadiangas East", "Dadiangas North", "Dadiangas South", "Dadiangas West", "Fatima", "Katangawan", "Labangal", "Lagao (1st & 3rd)", "Ligaya", "Mabuhay", "Olympog", "San Isidro", "San Jose", "Siguel", "Sinawal", "Tambler", "Tinagacan", "Upper Labay"],
+      "Makati": ["Bangkal", "Bel-Air", "Carmona", "Cembo", "Comembo", "Dasmariñas", "Forbes Park", "Guadalupe Nuevo", "Guadalupe Viejo", "Kasilawan", "La Paz", "Magallanes", "Olympia", "Palanan", "Pembo", "Pinagkaisahan", "Pio del Pilar", "Poblacion", "Rembo", "San Antonio", "San Isidro", "San Lorenzo", "Santa Cruz", "Singkamas", "Tejeros", "Urdaneta", "Valenzuela"],
+      "Taguig": ["Bagumbayan", "Bambang", "Calzada", "Central Bicutan", "Central Signal Village", "Fort Bonifacio (BGC)", "Hagonoy", "Ibayo-Tipas", "Katuparan", "Ligid-Tipas", "Lower Bicutan", "Maharlika Village", "Napindan", "New Lower Bicutan", "North Daang Hari", "North Signal Village", "Palingon", "Pinagsama", "San Miguel", "Santa Ana", "South Daang Hari", "South Signal Village", "Tanyag", "Tuktukan", "Upper Bicutan", "Ususan", "Wawa", "Western Bicutan"],
+      "Quezon City": ["Bagong Pag-asa", "Balingasa", "Batasan Hills", "Commonwealth", "Cubao (Socorro)", "Diliman", "Fairview", "Kamuning", "Katipunan", "Loyola Heights", "New Manila", "Novaliches Proper", "Payatas", "Project 4", "Sacred Heart", "Sikatuna Village", "Tandang Sora", "Teachers Village", "UP Campus", "White Plains"],
+      "Cebu City": ["Apas (IT Park)", "Banilad", "Basak Pardo", "Basak San Nicolas", "Busay", "Capitol Site", "Guadalupe", "Kasambagan", "Labangon", "Lahug", "Mabolo", "Mambaling", "Pardo", "Punta Princesa", "Talamban", "Tisa", "Zapatera"],
+      "Davao City": ["Agdao", "Bago Aplaya", "Bajada", "Buhangin", "Bunawan", "Calinan", "Catalunan Grande", "Davao Poblacion", "Ecoland", "Lanang", "Ma-a", "Matina", "Mintal", "Puan", "Sasa", "Talomo", "Toril", "Tugbok"],
+      "Koronadal City": ["Assumption", "Avanceña", "Cacub", "Caloocan", "Carpenter Hill", "Concepcion", "Esperanza", "General Paulino Santos", "Mabini", "Magsaysay", "Mambucal", "Morales", "Namnama", "New Pangasinan", "Paraiso", "Rotonda", "San Isidro", "San Jose", "San Roque", "Santa Cruz", "Santo Niño", "Saravia", "Topland", "Zone I", "Zone II", "Zone III", "Zone IV"]
+    }
+  },
+  "United States": {
+    "labels": {
+      "province": "State",
+      "city": "City",
+      "barangay": "District / Neighborhood"
+    },
+    "provinces": {
+      "Alabama": ["Birmingham", "Huntsville", "Mobile", "Montgomery"],
+      "Alaska": ["Anchorage", "Fairbanks", "Juneau"],
+      "Arizona": ["Mesa", "Phoenix", "Scottsdale", "Tucson"],
+      "Arkansas": ["Fayetteville", "Fort Smith", "Little Rock"],
+      "California": ["Anaheim", "Beverly Hills", "Fresno", "Long Beach", "Los Angeles", "Oakland", "Sacramento", "San Diego", "San Francisco", "San Jose", "Santa Monica"],
+      "Colorado": ["Aurora", "Boulder", "Colorado Springs", "Denver"],
+      "Connecticut": ["Bridgeport", "Hartford", "New Haven", "Stamford"],
+      "Delaware": ["Dover", "Newark", "Wilmington"],
+      "District of Columbia": ["Washington"],
+      "Florida": ["Fort Lauderdale", "Jacksonville", "Miami", "Miami Beach", "Orlando", "St. Petersburg", "Tampa"],
+      "Georgia": ["Atlanta", "Augusta", "Savannah"],
+      "Hawaii": ["Hilo", "Honolulu", "Kailua-Kona", "Maui (Kahului)"],
+      "Idaho": ["Boise", "Idaho Falls", "Meridian"],
+      "Illinois": ["Aurora", "Chicago", "Naperville", "Springfield"],
+      "Indiana": ["Evansville", "Fort Wayne", "Indianapolis"],
+      "Iowa": ["Cedar Rapids", "Davenport", "Des Moines"],
+      "Kansas": ["Kansas City", "Overland Park", "Wichita"],
+      "Kentucky": ["Frankfort", "Lexington", "Louisville"],
+      "Louisiana": ["Baton Rouge", "New Orleans", "Shreveport"],
+      "Maine": ["Augusta", "Bangor", "Portland"],
+      "Maryland": ["Annapolis", "Baltimore", "Bethesda", "Silver Spring"],
+      "Massachusetts": ["Boston", "Cambridge", "Springfield", "Worcester"],
+      "Michigan": ["Ann Arbor", "Detroit", "Grand Rapids", "Lansing"],
+      "Minnesota": ["Duluth", "Minneapolis", "Rochester", "St. Paul"],
+      "Mississippi": ["Biloxi", "Gulfport", "Jackson"],
+      "Missouri": ["Kansas City", "Springfield", "St. Louis"],
+      "Montana": ["Billings", "Bozeman", "Missoula"],
+      "Nebraska": ["Lincoln", "Omaha"],
+      "Nevada": ["Henderson", "Las Vegas", "Reno"],
+      "New Hampshire": ["Concord", "Manchester", "Nashua"],
+      "New Jersey": ["Hoboken", "Jersey City", "Newark", "Princeton", "Trenton"],
+      "New Mexico": ["Albuquerque", "Las Cruces", "Santa Fe"],
+      "New York": ["Albany", "Brooklyn", "Buffalo", "Manhattan", "New York City", "Queens", "Rochester", "Syracuse"],
+      "North Carolina": ["Asheville", "Charlotte", "Durham", "Raleigh"],
+      "North Dakota": ["Bismarck", "Fargo", "Grand Forks"],
+      "Ohio": ["Cincinnati", "Cleveland", "Columbus", "Toledo"],
+      "Oklahoma": ["Norman", "Oklahoma City", "Tulsa"],
+      "Oregon": ["Eugene", "Portland", "Salem"],
+      "Pennsylvania": ["Allentown", "Harrisburg", "Philadelphia", "Pittsburgh"],
+      "Rhode Island": ["Newport", "Providence", "Warwick"],
+      "South Carolina": ["Charleston", "Columbia", "Greenville", "Myrtle Beach"],
+      "South Dakota": ["Rapid City", "Sioux Falls"],
+      "Tennessee": ["Chattanooga", "Knoxville", "Memphis", "Nashville"],
+      "Texas": ["Austin", "Dallas", "El Paso", "Fort Worth", "Houston", "Plano", "San Antonio"],
+      "Utah": ["Ogden", "Park City", "Provo", "Salt Lake City"],
+      "Vermont": ["Burlington", "Montpelier"],
+      "Virginia": ["Alexandria", "Arlington", "Norfolk", "Richmond", "Virginia Beach"],
+      "Washington": ["Bellevue", "Seattle", "Spokane", "Tacoma"],
+      "West Virginia": ["Charleston", "Huntington", "Morgantown"],
+      "Wisconsin": ["Green Bay", "Madison", "Milwaukee"],
+      "Wyoming": ["Casper", "Cheyenne", "Jackson"]
+    }
+  },
+  "Canada": {
+    "labels": {
+      "province": "Province / Territory",
+      "city": "City",
+      "barangay": "District / Neighbourhood"
+    },
+    "provinces": {
+      "Alberta": ["Banff", "Calgary", "Edmonton", "Red Deer"],
+      "British Columbia": ["Kelowna", "Richmond", "Surrey", "Vancouver", "Victoria", "Whistler"],
+      "Manitoba": ["Brandon", "Winnipeg"],
+      "New Brunswick": ["Fredericton", "Moncton", "Saint John"],
+      "Newfoundland and Labrador": ["Corner Brook", "St. John's"],
+      "Northwest Territories": ["Yellowknife"],
+      "Nova Scotia": ["Dartmouth", "Halifax", "Sydney"],
+      "Nunavut": ["Iqaluit"],
+      "Ontario": ["Brampton", "Hamilton", "Kitchener", "London", "Markham", "Mississauga", "Niagara Falls", "Ottawa", "Toronto"],
+      "Prince Edward Island": ["Charlottetown", "Summerside"],
+      "Quebec": ["Gatineau", "Laval", "Longueuil", "Montreal", "Quebec City"],
+      "Saskatchewan": ["Regina", "Saskatoon"],
+      "Yukon": ["Whitehorse"]
+    }
+  },
+  "Australia": {
+    "labels": {
+      "province": "State / Territory",
+      "city": "City",
+      "barangay": "Suburb"
+    },
+    "provinces": {
+      "Australian Capital Territory": ["Canberra"],
+      "New South Wales": ["Byron Bay", "Newcastle", "Parramatta", "Sydney", "Wollongong"],
+      "Northern Territory": ["Alice Springs", "Darwin"],
+      "Queensland": ["Brisbane", "Cairns", "Gold Coast", "Sunshine Coast", "Townsville"],
+      "South Australia": ["Adelaide", "Mount Gambier"],
+      "Tasmania": ["Hobart", "Launceston"],
+      "Victoria": ["Ballarat", "Bendigo", "Geelong", "Melbourne"],
+      "Western Australia": ["Broome", "Fremantle", "Perth"]
+    }
+  },
+  "United Kingdom": {
+    "labels": {
+      "province": "Country / Region",
+      "city": "City / Town",
+      "barangay": "Borough / District"
+    },
+    "provinces": {
+      "England": ["Bath", "Birmingham", "Brighton", "Bristol", "Cambridge", "Leeds", "Liverpool", "London", "Manchester", "Newcastle", "Oxford", "York"],
+      "Northern Ireland": ["Belfast", "Derry", "Lisburn"],
+      "Scotland": ["Aberdeen", "Dundee", "Edinburgh", "Glasgow", "Inverness"],
+      "Wales": ["Cardiff", "Newport", "Swansea"]
+    }
+  },
+  "Singapore": {
+    "labels": {
+      "province": "Region",
+      "city": "Area",
+      "barangay": "District"
+    },
+    "provinces": {
+      "Central Region": ["Bukit Merah", "Marina Bay", "Novena", "Orchard", "Sentosa", "Toa Payoh"],
+      "East Region": ["Bedok", "Changi", "Pasir Ris", "Tampines"],
+      "North Region": ["Sembawang", "Woodlands", "Yishun"],
+      "North-East Region": ["Ang Mo Kio", "Hougang", "Punggol", "Sengkang", "Serangoon"],
+      "West Region": ["Bukit Batok", "Clementi", "Jurong East", "Jurong West"]
+    }
+  },
+  "Japan": {
+    "labels": {
+      "province": "Prefecture",
+      "city": "City",
+      "barangay": "Ward / District"
+    },
+    "provinces": {
+      "Aichi": ["Nagoya", "Toyota"],
+      "Fukuoka": ["Fukuoka City", "Kitakyushu"],
+      "Hokkaido": ["Asahikawa", "Hakodate", "Otaru", "Sapporo"],
+      "Hyogo": ["Himeji", "Kobe"],
+      "Kanagawa": ["Kamakura", "Kawasaki", "Yokohama"],
+      "Kyoto": ["Kyoto City", "Uji"],
+      "Okinawa": ["Naha", "Nago"],
+      "Osaka": ["Osaka City", "Sakai"],
+      "Tokyo": ["Chiyoda", "Minato", "Shibuya", "Shinjuku", "Taito"]
+    }
+  },
+  "South Korea": {
+    "labels": {
+      "province": "Province / Metro City",
+      "city": "City / District",
+      "barangay": "Dong / Neighborhood"
+    },
+    "provinces": {
+      "Busan": ["Haeundae", "Jung-gu", "Seomyeon", "Suyeong"],
+      "Gyeonggi": ["Goyang", "Seongnam", "Suwon", "Yongin"],
+      "Incheon": ["Bupyeong", "Namdong", "Songdo"],
+      "Jeju": ["Jeju City", "Seogwipo"],
+      "Seoul": ["Gangnam", "Hongdae (Mapo)", "Itaewon (Yongsan)", "Jongno", "Myeongdong (Jung-gu)", "Songpa"]
+    }
+  },
+  "United Arab Emirates": {
+    "labels": {
+      "province": "Emirate",
+      "city": "City",
+      "barangay": "District / Community"
+    },
+    "provinces": {
+      "Abu Dhabi": ["Abu Dhabi City", "Al Ain", "Yas Island"],
+      "Ajman": ["Ajman City"],
+      "Dubai": ["Business Bay", "Deira", "Downtown Dubai", "Dubai Marina", "Jumeirah", "Palm Jumeirah"],
+      "Fujairah": ["Fujairah City"],
+      "Ras Al Khaimah": ["Ras Al Khaimah City"],
+      "Sharjah": ["Sharjah City"],
+      "Umm Al Quwain": ["Umm Al Quwain City"]
+    }
+  },
+  "Malaysia": {
+    "labels": {
+      "province": "State / Territory",
+      "city": "City / Town",
+      "barangay": "District / Area"
+    },
+    "provinces": {
+      "Johor": ["Johor Bahru", "Muar", "Skudai"],
+      "Kuala Lumpur": ["Bukit Bintang", "KLCC", "Mont Kiara"],
+      "Melaka": ["Melaka City"],
+      "Penang": ["George Town", "Bayan Lepas"],
+      "Sabah": ["Kota Kinabalu", "Sandakan"],
+      "Sarawak": ["Kuching", "Miri"],
+      "Selangor": ["Petaling Jaya", "Shah Alam", "Subang Jaya"]
+    }
+  },
+  "Thailand": {
+    "labels": {
+      "province": "Province",
+      "city": "District / City",
+      "barangay": "Subdistrict"
+    },
+    "provinces": {
+      "Bangkok": ["Bang Rak", "Pathum Wan", "Silom", "Sukhumvit", "Watthana"],
+      "Chiang Mai": ["Mueang Chiang Mai", "Nimmanhaemin"],
+      "Chonburi": ["Bang Lamung", "Pattaya", "Si Racha"],
+      "Krabi": ["Ao Nang", "Krabi Town", "Railay"],
+      "Phuket": ["Kata", "Patong", "Phuket Town"]
+    }
+  }
+}

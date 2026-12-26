@@ -24,6 +24,7 @@ class RatesScreen extends ModuleController
         parent::__construct($db, $modulePath);
         $this->assets['assets_css'][] = UrlUtils::extensionAsset('multiresorts', 'css/admin-rates.css');
         $this->assets['assets_js'][] = UrlUtils::extensionAsset('multiresorts', 'js/admin-rates.js');
+        $this->assets['assets_js'][] = UrlUtils::extensionAsset('multiresorts', 'js/admin-month-picker.js');
     }
 
     public function list($action = '', $display = '')

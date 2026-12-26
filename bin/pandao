@@ -1,7 +1,7 @@
 #!/usr/bin/env php
 <?php
 
-// Command line tool of Pandao CMS: php bin/pandao help
+// Command line tool of DevCarl CMS: php bin/pandao help
 
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
@@ -10,7 +10,7 @@ if (PHP_SAPI !== 'cli') {
 
 $root = str_replace('\\', '/', dirname(__DIR__));
 if (!is_file($root . '/config/config.php')) {
-    fwrite(STDERR, "Pandao CMS is not installed: config/config.php is missing.\n");
+    fwrite(STDERR, "DevCarl CMS is not installed: config/config.php is missing.\n");
     exit(1);
 }
 

@@ -47,7 +47,7 @@ final class Hotel extends ContentItem
     public $minPrice = 0.0;
     /** @var string Address of a YouTube or Vimeo video (see VideoEmbed). */
     public $video = '';
-    /** @var array<int,string> Themes (tags of Pandao CMS): id => name. */
+    /** @var array<int,string> Themes (tags of DevCarl CMS): id => name. */
     public $tags = [];
     /** @var Facility[] */
     public $facilities = [];

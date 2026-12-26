@@ -45,7 +45,7 @@ use Pandao\Extensions\Multiresorts\Setup\Translations;
 use Pandao\Extensions\Multiresorts\Setup\WaitingContent;
 
 /**
- * Entry point of Panda Multi Resorts and of Panda Resort, loaded by Pandao CMS. What only several properties
+ * Entry point of Panda Multi Resorts and of Panda Resort, loaded by DevCarl CMS. What only several properties
  * need (destinations, owners, payments and taxes of each property, the catalogue of eleven hotels) is declared by
  * Multi Resorts only: the archive of Panda Resort does not have its files (see Edition).
  */
@@ -95,8 +95,6 @@ class Extension extends \Pandao\Common\Core\Extensions\Extension
             // Taxes of the site that each hotel follows or replaces (VAT of its country, tourist tax of its town).
             $registry->adminView('hotel', 'taxes', [HotelTaxesScreen::class, 'show'], 'edit');
         }
-        $registry->systemRoute(PaymentWebhooks::STRIPE_PATH, ['POST' => [PaymentWebhooks::class, 'stripe']]);
-        $registry->systemRoute(PaymentWebhooks::PAYHERE_PATH, ['POST' => [PaymentWebhooks::class, 'payhere']]);
         $registry->systemRoute(PaymentWebhooks::XENDIT_PATH, ['POST' => [PaymentWebhooks::class, 'xendit']]);
         $registry->cron(PaymentTasks::NAME, [PaymentTasks::class, 'expire'], PaymentTasks::INTERVAL, '[MR_TASK_UNPAID]');
         // Prices shown in the currency of the visitor: the rates of the European Central Bank (module exchange_rate).
@@ -106,7 +104,7 @@ class Extension extends \Pandao\Common\Core\Extensions\Extension
         // Calendars shared with the platforms (Airbnb, Booking.com…): the feed of each room.
         $registry->systemRoute(CalendarFeed::PATH, ['GET' => [CalendarFeed::class, 'export'], 'HEAD' => [CalendarFeed::class, 'export']]);
         $registry->cron(CalendarTasks::NAME, [CalendarTasks::class, 'sync'], CalendarTasks::INTERVAL, '[MR_TASK_ICAL]');
-        // Their state on the diagnostic screen of Pandao CMS.
+        // Their state on the diagnostic screen of DevCarl CMS.
         $registry->on('admin.diagnostics', [Diagnostics::class, 'sections']);
         $registry->adminView('hotel', 'calendars', [CalendarsScreen::class, 'show'], 'edit');
 
@@ -116,7 +114,7 @@ class Extension extends \Pandao\Common\Core\Extensions\Extension
         // Photos of the demo content, copied when the extension was enabled, written at their sizes a few at a time.
         $registry->cron(DemoPhotoTasks::NAME, [DemoPhotoTasks::class, 'optimize'], DemoPhotoTasks::INTERVAL, '[MR_TASK_DEMO_PHOTOS]');
 
-        // Customer area in the "My account" page of Pandao CMS, and the saving of its details.
+        // Customer area in the "My account" page of DevCarl CMS, and the saving of its details.
         $registry->on('front.account', [AccountSection::class, 'render']);
         $registry->systemRoute(AccountSection::SAVE_PATH, ['POST' => [AccountSection::class, 'save']]);
         if ($multi) {
@@ -166,7 +164,7 @@ class Extension extends \Pandao\Common\Core\Extensions\Extension
             $registry->adminOwnership('hotel_activity_session', 'id_activity', 'hotel_activity');
         }
         $registry->adminXhr(RatesXhr::NAME, [RatesXhr::class, 'handle'], 'rate', 'edit');
-        // Import of a legacy site, step by step (module legacy_import, administrators only; Pandao CMS 8.2 has its
+        // Import of a legacy site, step by step (module legacy_import, administrators only; DevCarl CMS 8.2 has its
         // own page "import", for its sites of version 7).
         $registry->adminXhr(ImportXhr::NAME, [ImportXhr::class, 'handle'], 'legacy_import', 'edit');
         $registry->adminView('booking', 'planning', [PlanningScreen::class, 'show'], 'view');

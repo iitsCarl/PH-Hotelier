@@ -25,8 +25,8 @@ Usage: php bin/pandao <command> [arguments]
   extension:disable <name>     Stop loading an extension (its data is kept)
   cron                         Run the scheduled tasks that are due (every minute)
   demo:reset                   Public demo only: remove what its visitors created (every night)
-  import:v7 <folder>           What a Pandao CMS 7 site installed in a folder holds, for its import
-  import:v7 <folder> --run     Replace the content of this site by that of the Pandao CMS 7 site
+  import:v7 <folder>           What a DevCarl CMS 7 site installed in a folder holds, for its import
+  import:v7 <folder> --run     Replace the content of this site by that of the DevCarl CMS 7 site
   media:webp [--dry-run]       Make the WebP copies of the images that lack one (a site imported before 8.6.0)
 
 TXT;
@@ -167,13 +167,13 @@ TXT;
     }
 
     /**
-     * Import of a Pandao CMS 7 site installed in a folder: what it holds, then, with --run, every step of the
+     * Import of a DevCarl CMS 7 site installed in a folder: what it holds, then, with --run, every step of the
      * import. Refused on a public demo.
      */
     private function importVersion7(string $path, bool $run): int
     {
         if ($path === '' || $path === '--run') {
-            fwrite($this->err, "Missing folder of the Pandao CMS 7 site.\n");
+            fwrite($this->err, "Missing folder of the DevCarl CMS 7 site.\n");
             return 1;
         }
         if (!$this->db instanceof \PDO || (defined('PMS_DEMO') && PMS_DEMO == 1)) {

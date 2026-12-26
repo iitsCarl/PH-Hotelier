@@ -10,7 +10,7 @@ use Pandao\Extensions\Multiresorts\Settings;
 
 /**
  * The online bookings in the privacy policy of the site (hook front.privacy
- * of Pandao CMS), after what the site does, once a property is published.
+ * of DevCarl CMS), after what the site does, once a property is published.
  */
 final class PrivacySection
 {
@@ -34,7 +34,7 @@ final class PrivacySection
             $methods = array_merge($methods, (array) (Settings::hotel($this->db, $hotelId)['methods'] ?? []));
         }
         $providers = [];
-        foreach ([PaymentMethod::STRIPE => 'Stripe', PaymentMethod::PAYPAL => 'PayPal', PaymentMethod::PAYHERE => 'PayHere'] as $method => $name) {
+        foreach ([PaymentMethod::XENDIT => 'Xendit'] as $method => $name) {
             if (in_array($method, $methods, true)) {
                 $providers[] = $name;
             }

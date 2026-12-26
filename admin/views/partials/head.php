@@ -56,55 +56,121 @@ $gogoThemeCss = PMS_ADMIN_FOLDER . '/assets/css/gogo-theme.css'; ?>
 <link rel="stylesheet" href="<?php echo HtmlUtils::url(DOCBASE . $gogoThemeCss . '?v=' . (int) @filemtime(SYSBASE . $gogoThemeCss)); ?>">
 <script>
     (function () {
-        var storageKey = 'pms-admin-theme';
-        var saved = null;
-        try {
-            saved = window.localStorage.getItem(storageKey);
-        } catch (error) {
-            saved = null;
-        }
-        var isDark = saved === 'dark';
-        if (isDark) {
-            document.documentElement.classList.add('dark');
-        }
-        document.documentElement.setAttribute('data-gogo-theme', isDark ? 'dark' : 'light');
+        var themeKey = 'pms-admin-theme';
+        var colorKey = 'pms-admin-color';
+        var menuKey = 'pms-admin-menu-mode';
+        var validColors = ['purple', 'blue', 'green', 'orange'];
 
-        function syncToggle(btn, dark) {
-            btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-            var label = dark ? btn.getAttribute('data-label-light') : btn.getAttribute('data-label-dark');
-            if (label) {
-                btn.setAttribute('aria-label', label);
-                btn.setAttribute('title', label);
-            }
+        function read(key) {
+            try { return window.localStorage.getItem(key); } catch (e) { return null; }
+        }
+        function write(key, val) {
+            try { window.localStorage.setItem(key, val); } catch (e) { /* ignored */ }
         }
 
-        function applyTheme(dark) {
-            document.documentElement.classList.toggle('dark', dark);
-            document.documentElement.setAttribute('data-gogo-theme', dark ? 'dark' : 'light');
-            try {
-                window.localStorage.setItem(storageKey, dark ? 'dark' : 'light');
-            } catch (error) {
-                // Preference is not kept.
-            }
+        var isDark = read(themeKey) === 'dark';
+        var color = read(colorKey);
+        if (validColors.indexOf(color) === -1) { color = 'purple'; }
+        var menuCollapsed = read(menuKey) === 'collapsed';
+
+        var root = document.documentElement;
+        if (isDark) { root.classList.add('dark'); }
+        root.setAttribute('data-gogo-theme', isDark ? 'dark' : 'light');
+        root.setAttribute('data-gogo-color', color);
+        if (menuCollapsed) { root.classList.add('gogo-menu-collapsed'); }
+
+        function syncControls() {
+            var darkNow = root.classList.contains('dark');
+            var colorNow = root.getAttribute('data-gogo-color') || 'purple';
+            var collapsedNow = root.classList.contains('gogo-menu-collapsed');
+
             document.querySelectorAll('[data-gogo-theme-toggle]').forEach(function (btn) {
-                syncToggle(btn, dark);
+                btn.setAttribute('aria-pressed', darkNow ? 'true' : 'false');
+                var label = darkNow ? btn.getAttribute('data-label-light') : btn.getAttribute('data-label-dark');
+                if (label) {
+                    btn.setAttribute('aria-label', label);
+                    btn.setAttribute('title', label);
+                }
+            });
+            document.querySelectorAll('[data-gogo-set-mode]').forEach(function (btn) {
+                btn.classList.toggle('is-active', (btn.getAttribute('data-gogo-set-mode') === 'dark') === darkNow);
+            });
+            document.querySelectorAll('[data-gogo-set-color]').forEach(function (btn) {
+                btn.classList.toggle('is-active', btn.getAttribute('data-gogo-set-color') === colorNow);
+            });
+            document.querySelectorAll('[data-gogo-set-menu]').forEach(function (btn) {
+                btn.classList.toggle('is-active', (btn.getAttribute('data-gogo-set-menu') === 'collapsed') === collapsedNow);
             });
         }
 
-        document.addEventListener('DOMContentLoaded', function () {
-            var currentDark = document.documentElement.classList.contains('dark');
-            document.querySelectorAll('[data-gogo-theme-toggle]').forEach(function (btn) {
-                syncToggle(btn, currentDark);
-            });
-        });
+        function setDark(dark) {
+            root.classList.toggle('dark', dark);
+            root.setAttribute('data-gogo-theme', dark ? 'dark' : 'light');
+            write(themeKey, dark ? 'dark' : 'light');
+            syncControls();
+        }
+
+        function setColor(next) {
+            if (validColors.indexOf(next) === -1) { return; }
+            root.setAttribute('data-gogo-color', next);
+            write(colorKey, next);
+            syncControls();
+        }
+
+        function setMenuCollapsed(collapsed) {
+            root.classList.toggle('gogo-menu-collapsed', collapsed);
+            write(menuKey, collapsed ? 'collapsed' : 'expanded');
+            syncControls();
+        }
+
+        window.gogoSetMenuCollapsed = setMenuCollapsed;
+
+        document.addEventListener('DOMContentLoaded', syncControls);
 
         document.addEventListener('click', function (event) {
-            var btn = event.target.closest ? event.target.closest('[data-gogo-theme-toggle]') : null;
-            if (!btn) {
+            var target = event.target;
+            if (!target.closest) { return; }
+
+            var modeToggle = target.closest('[data-gogo-theme-toggle]');
+            if (modeToggle) {
+                event.preventDefault();
+                setDark(!root.classList.contains('dark'));
                 return;
             }
-            event.preventDefault();
-            applyTheme(!document.documentElement.classList.contains('dark'));
+            var modeBtn = target.closest('[data-gogo-set-mode]');
+            if (modeBtn) {
+                event.preventDefault();
+                setDark(modeBtn.getAttribute('data-gogo-set-mode') === 'dark');
+                return;
+            }
+            var colorBtn = target.closest('[data-gogo-set-color]');
+            if (colorBtn) {
+                event.preventDefault();
+                setColor(colorBtn.getAttribute('data-gogo-set-color'));
+                return;
+            }
+            var menuBtn = target.closest('[data-gogo-set-menu]');
+            if (menuBtn) {
+                event.preventDefault();
+                setMenuCollapsed(menuBtn.getAttribute('data-gogo-set-menu') === 'collapsed');
+                return;
+            }
+            var configToggle = target.closest('[data-gogo-config-toggle]');
+            if (configToggle) {
+                event.preventDefault();
+                var panel = document.getElementById('gogoConfigPanel');
+                if (panel) {
+                    panel.classList.toggle('is-open');
+                    configToggle.setAttribute('aria-expanded', panel.classList.contains('is-open') ? 'true' : 'false');
+                }
+                return;
+            }
+            var configPanel = document.getElementById('gogoConfigPanel');
+            if (configPanel && configPanel.classList.contains('is-open') && !target.closest('#gogoConfigPanel')) {
+                configPanel.classList.remove('is-open');
+                var toggle = document.querySelector('[data-gogo-config-toggle]');
+                if (toggle) { toggle.setAttribute('aria-expanded', 'false'); }
+            }
         });
     })();
 </script>
@@ -129,6 +195,7 @@ foreach($assets_js as $js) { ?>
     'next' => (string) ($adminContext->texts['NEXT'] ?? '')
 ], $jsonFlags); ?></script>
 <script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/utils.js'); ?>"></script>
+<script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-calendars.js?v=' . (int) @filemtime(SYSBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-calendars.js')); ?>"></script>
 <script defer src="<?php echo HtmlUtils::url(UrlUtils::withTemplateAssetVersion(DOCBASE . 'common/js/utils.min.js')); ?>"></script>
 
 <script>

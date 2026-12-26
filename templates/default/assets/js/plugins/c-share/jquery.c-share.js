@@ -82,7 +82,7 @@
           }
         },
         spacing: 6,
-        // Pandao CMS: name of each button by network (fb, twitter...), given by the page in the language of the site.
+        // DevCarl CMS: name of each button by network (fb, twitter...), given by the page in the language of the site.
         titles: {}
       };
 
@@ -98,7 +98,7 @@
 
         var item = settings.data[shareName];
 
-        // The button shows an icon only: its title is its name for screen readers. Pandao CMS: the name given by the
+        // The button shows an icon only: its title is its name for screen readers. DevCarl CMS: the name given by the
         // page, else the name of the network, without the words of the plugin ("Share to", in Chinese).
         var title = String(settings.titles && settings.titles[shareName] ? settings.titles[shareName] : item.name)
           .replace(/[&<>"']/g, function (character) {

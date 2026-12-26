@@ -27,11 +27,11 @@ debug_backtrace() || die('Direct access not permitted');
     <dl class="mr-stay-dates">
         <div>
             <dt><?php echo $e($t('MR_CHECK_IN', 'Check-in')); ?></dt>
-            <dd><?php echo $e(ViewHelper::date($cart->arrival())); ?><?php if ($hotel->checkIn !== ''): ?> <small><?php echo $e(sprintf($t('MR_FROM_TIME', 'from %s'), $hotel->checkIn)); ?></small><?php endif; ?></dd>
+            <dd><?php echo $e(ViewHelper::date($cart->arrival())); ?><?php if ($hotel->checkIn !== ''): ?> <small><?php echo $e(sprintf($t('MR_FROM_TIME', 'from %s'), ViewHelper::time($hotel->checkIn))); ?></small><?php endif; ?></dd>
         </div>
         <div>
             <dt><?php echo $e($t('MR_CHECK_OUT', 'Check-out')); ?></dt>
-            <dd><?php echo $e(ViewHelper::date($cart->departure())); ?><?php if ($hotel->checkOut !== ''): ?> <small><?php echo $e(sprintf($t('MR_UNTIL_TIME', 'until %s'), $hotel->checkOut)); ?></small><?php endif; ?></dd>
+            <dd><?php echo $e(ViewHelper::date($cart->departure())); ?><?php if ($hotel->checkOut !== ''): ?> <small><?php echo $e(sprintf($t('MR_UNTIL_TIME', 'until %s'), ViewHelper::time($hotel->checkOut))); ?></small><?php endif; ?></dd>
         </div>
     </dl>
     <?php endif; ?>
@@ -79,7 +79,7 @@ debug_backtrace() || die('Direct access not permitted');
                 <li class="<?php echo $activityLine['error'] !== null ? 'is-unavailable' : ''; ?>">
                     <div>
                         <strong><?php echo $e($activityLine['activity'] !== null ? $activityLine['activity']->title : ''); ?></strong>
-                        <small><?php echo $e(ViewHelper::date($activityLine['item']['date'], 'EEE d MMM') . ' · ' . $activityLine['item']['time']); ?></small>
+                        <small><?php echo $e(ViewHelper::date($activityLine['item']['date'], 'EEE d MMM') . ' · ' . ViewHelper::time((string) $activityLine['item']['time'])); ?></small>
                         <?php if ($activityLine['error'] !== null): ?><small class="text-danger"><?php echo $e($t($activityLine['error'], $activityLine['error'])); ?></small><?php endif; ?>
                     </div>
                     <span><?php echo $activityLine['error'] === null ? ViewHelper::cents($activityLine['amount']) : ''; ?></span>

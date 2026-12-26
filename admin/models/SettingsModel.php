@@ -8,7 +8,7 @@ use Pandao\Common\Utils\UrlUtils;
 class SettingsModel
 {
     /**
-     * Settings added after the first versions of Pandao CMS 8: the configuration file of a site installed before
+     * Settings added after the first versions of DevCarl CMS 8: the configuration file of a site installed before
      * them has no line for them, which the first save of the settings adds.
      */
     public const ADDED_SETTINGS = [

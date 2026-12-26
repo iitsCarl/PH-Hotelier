@@ -12,7 +12,7 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Import of a Pandao CMS 7 site into this site, installed beside it, step by
+ * Import of a DevCarl CMS 7 site into this site, installed beside it, step by
  * step: the content (languages, pages, articles, menus, widgets, slides,
  * media library, comments, messages, texts, e-mails), the accounts, the
  * files of the media, the logos, then the settings. The old site is only
@@ -333,7 +333,7 @@ final class Version7Importer
         } catch (Throwable $exception) {
             $this->db->rollBack();
             $this->db->exec('SET FOREIGN_KEY_CHECKS = 1');
-            error_log('Import of a Pandao CMS 7 site, content: ' . $exception->getMessage());
+            error_log('Import of a DevCarl CMS 7 site, content: ' . $exception->getMessage());
             throw new RuntimeException('content_failed');
         }
 

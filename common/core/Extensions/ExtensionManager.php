@@ -437,7 +437,7 @@ final class ExtensionManager
     }
 
     /**
-     * @throws ExtensionException When the running Pandao CMS or PHP version is not supported.
+     * @throws ExtensionException When the running DevCarl CMS or PHP version is not supported.
      */
     private function assertCompatible(ExtensionManifest $manifest): void
     {

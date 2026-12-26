@@ -8,7 +8,7 @@ use Pandao\Common\Utils\AuthUtils;
 use Pandao\Common\Utils\HtmlUtils;
 
 /**
- * Conversions of the import of a Pandao CMS 7 site, without database: what
+ * Conversions of the import of a DevCarl CMS 7 site, without database: what
  * changed between versions 7 and 8 in the texts, the pages, the passwords
  * and the settings. The schema of version 7 is a part of that of version 8:
  * the rest of its rows are taken as they are.
