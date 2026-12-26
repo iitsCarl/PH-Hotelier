@@ -68,11 +68,15 @@ final class MobileApiController
         $activitiesRepo = new ActivityRepository($this->db, $this->lang);
         $reviewsRepo = new ReviewRepository($this->db);
 
-        $hotels = $catalog->listHotels();
+        $hotels = Edition::isResort()
+            ? array_values(array_filter([$catalog->firstHotel()]))
+            : $catalog->listHotels();
         $hotelIds = array_map(static fn($h) => (int) $h->id, $hotels);
         $summaries = $hotelIds !== [] ? $reviewsRepo->summaries($hotelIds) : [];
-        $rooms = $catalog->listRooms();
-        $activities = $activitiesRepo->listActivities();
+        $rooms = Edition::isResort() && $hotels !== []
+            ? $hotels[0]->rooms
+            : $catalog->listRooms();
+        $activities = $activitiesRepo->listActivities(Edition::isResort() && $hotels !== [] ? (int) $hotels[0]->id : null);
         $firstHotel = $hotels[0] ?? null;
 
         $paymentConfig = $firstHotel !== null
@@ -105,7 +109,9 @@ final class MobileApiController
         $this->preflight();
         $catalog = new CatalogRepository($this->db, $this->lang);
         $reviewsRepo = new ReviewRepository($this->db);
-        $hotels = $catalog->listHotels();
+        $hotels = Edition::isResort()
+            ? array_values(array_filter([$catalog->firstHotel()]))
+            : $catalog->listHotels();
         $hotelIds = array_map(static fn($h) => (int) $h->id, $hotels);
         $summaries = $hotelIds !== [] ? $reviewsRepo->summaries($hotelIds) : [];
 
