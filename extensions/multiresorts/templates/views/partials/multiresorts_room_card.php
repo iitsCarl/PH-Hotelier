@@ -46,17 +46,11 @@ $maxUnits = $roomQuote !== null ? min($roomQuote->availableUnits, \Pandao\Extens
 ?>
 <article class="mr-room-card<?php echo $roomRow !== null && !$roomBookable ? ' is-unavailable' : ''; ?>" id="room-<?php echo HtmlUtils::escape($room->alias); ?>"
     data-mr-room="<?php echo (int) $room->id; ?>" data-max-adults="<?php echo max(1, (int) $room->maxAdults); ?>" data-max-children="<?php echo max(0, (int) $room->maxChildren); ?>" data-max-people="<?php echo max(1, (int) $room->maxPeople); ?>" data-units="<?php echo (int) $maxUnits; ?>">
-    <div class="mr-room-card__head">
+    <div class="mr-room-card__head" data-mr-room-open role="button" tabindex="0" aria-label="<?php echo HtmlUtils::escape(sprintf('View details for %s', $room->title)); ?>">
         <?php if ($roomPhotos !== []): ?>
-            <div class="mr-room-card__photo" data-mr-gallery>
-                <?php foreach ($roomPhotos as $index => $photo): ?>
-                    <a href="<?php echo HtmlUtils::url($photo['big']); ?>" class="<?php echo $index > 0 ? 'd-none' : ''; ?>" title="<?php echo HtmlUtils::escape($room->title); ?>">
-                        <?php if ($index === 0): ?>
-                            <img src="<?php echo HtmlUtils::url($photo['medium']); ?>" alt="<?php echo HtmlUtils::escape($room->title); ?>" loading="lazy" decoding="async">
-                            <?php if (count($roomPhotos) > 1): ?><span class="mr-room-card__count"><i class="fa-light fa-images" aria-hidden="true"></i> <?php echo count($roomPhotos); ?></span><?php endif; ?>
-                        <?php endif; ?>
-                    </a>
-                <?php endforeach; ?>
+            <div class="mr-room-card__photo">
+                <img src="<?php echo HtmlUtils::url($roomPhotos[0]['medium']); ?>" alt="<?php echo HtmlUtils::escape($room->title); ?>" loading="lazy" decoding="async">
+                <?php if (count($roomPhotos) > 1): ?><span class="mr-room-card__count"><i class="fa-light fa-images" aria-hidden="true"></i> <?php echo count($roomPhotos); ?></span><?php endif; ?>
             </div>
         <?php else: ?>
             <div class="mr-room-card__photo mr-room-card__photo--empty"><i class="fa-light fa-bed" aria-hidden="true"></i></div>
@@ -82,9 +76,7 @@ $maxUnits = $roomQuote !== null ? min($roomQuote->availableUnits, \Pandao\Extens
                 'hasDates' => ($roomRow !== null)
             ]; ?>
             <script type="application/json" data-mr-room-data><?php echo (string) json_encode($roomModalPayload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?></script>
-            <h3 class="mr-room-card__title">
-                <button type="button" class="mr-room-card__title-btn" data-mr-room-open><?php echo HtmlUtils::escape($room->title); ?></button>
-            </h3>
+            <h3 class="mr-room-card__title"><?php echo HtmlUtils::escape($room->title); ?></h3>
             <?php if ($room->subtitle !== ''): ?>
                 <p class="mr-room-card__subtitle"><?php echo HtmlUtils::escape($room->subtitle); ?></p>
             <?php endif; ?>
@@ -111,23 +103,6 @@ $maxUnits = $roomQuote !== null ? min($roomQuote->availableUnits, \Pandao\Extens
                     <li class="mr-spec-icon mr-spec-icon--more" data-mr-tip="<?php echo HtmlUtils::escape($moreLabel); ?>" tabindex="0" aria-label="<?php echo HtmlUtils::escape($moreLabel); ?>">+<?php echo $extraCount; ?></li>
                 <?php endif; ?>
             </ul>
-            <?php if (trim(strip_tags($roomText)) !== '' || $room->descr !== '' || count($room->facilities) > 4): ?>
-                <details class="mr-room-card__details">
-                    <summary><?php echo HtmlUtils::escape(ViewHelper::text('MR_ROOM_DETAILS', 'Room details and facilities')); ?></summary>
-                    <?php if (trim(strip_tags($roomText)) !== ''): ?>
-                        <div class="mr-room-card__text"><?php echo $roomText; ?></div>
-                    <?php elseif ($room->descr !== ''): ?>
-                        <p class="mr-room-card__text"><?php echo HtmlUtils::escape($room->descr); ?></p>
-                    <?php endif; ?>
-                    <?php if ($room->facilities): ?>
-                        <ul class="mr-facilities nostyle">
-                            <?php foreach ($room->facilities as $facility): ?>
-                                <li><i class="fa-light fa-fw fa-<?php echo HtmlUtils::classNames($facility->icon !== '' ? $facility->icon : 'check'); ?>" aria-hidden="true"></i> <?php echo HtmlUtils::escape($facility->name); ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-                    <?php endif; ?>
-                </details>
-            <?php endif; ?>
             <?php if ($roomRow === null && $room->price > 0): ?>
                 <p class="mr-price mb-0">
                     <small><?php echo HtmlUtils::escape(ViewHelper::text('MR_FROM', 'From')); ?></small>

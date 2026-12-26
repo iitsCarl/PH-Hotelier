@@ -5083,7 +5083,9 @@ select[data-mr-loc-select][hidden] {
 }
 
 .mr-rooms-grid > .mr-room-card .mr-room-card__info > .mr-price {
-    margin-top: 0.85rem;
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid #eef1f7;
 }
 
 @media (max-width: 767.98px) {
@@ -5528,27 +5530,25 @@ select[data-mr-loc-select][hidden] {
     margin-bottom: 0.65rem !important;
 }
 
-/* Clickable Room Title & Room Quick-View Modal */
-.mr-room-card__title-btn {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-weight: inherit;
-    line-height: inherit;
-    text-align: left;
+/* Clickable Room Card & Room Quick-View Modal */
+.mr-room-card__head[data-mr-room-open] {
     cursor: pointer;
+    border-radius: 1.05rem;
+    transition: background-color 160ms ease;
+}
+
+.mr-room-card__head[data-mr-room-open]:focus-visible {
+    outline: 2px solid #f59e2d;
+    outline-offset: 2px;
+}
+
+.mr-room-card__head[data-mr-room-open] .mr-room-card__title {
     transition: color 160ms ease;
 }
 
-.mr-room-card__title-btn:hover,
-.mr-room-card__title-btn:focus-visible {
+.mr-room-card__head[data-mr-room-open]:hover .mr-room-card__title,
+.mr-room-card__head[data-mr-room-open]:focus-visible .mr-room-card__title {
     color: #d97706;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-    outline: 0;
 }
 
 .mr-room-modal {

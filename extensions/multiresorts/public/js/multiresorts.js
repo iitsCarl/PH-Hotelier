@@ -1962,7 +1962,7 @@
     }
 })();
 
-/* Room Quick-View Modal (opens when clicking any room title) */
+/* Room Quick-View Modal (opens when clicking any room card) */
 (function () {
     'use strict';
 
@@ -2162,20 +2162,53 @@
         }, 180);
     }
 
-    document.addEventListener('click', function (event) {
-        var trigger = event.target.closest ? event.target.closest('[data-mr-room-open]') : null;
-        if (!trigger) {
-            return;
-        }
-        var card = trigger.closest('[data-mr-room]');
+    function openCardModal(card) {
         var dataEl = card ? card.querySelector('script[data-mr-room-data]') : null;
         if (!dataEl) {
             return;
         }
-        event.preventDefault();
         try {
             var data = JSON.parse(dataEl.textContent || '{}');
             openModal(data);
         } catch (e) {}
+    }
+
+    document.addEventListener('click', function (event) {
+        var target = event.target;
+        if (!target || !target.closest) {
+            return;
+        }
+        var trigger = target.closest('[data-mr-room-open]');
+        if (!trigger) {
+            return;
+        }
+        if (window.getSelection && String(window.getSelection()).length > 0) {
+            return;
+        }
+        if (target.closest('a, button, input, select, textarea, label, summary, details, .mr-offers, .mr-select, .mr-stepper, .mr-age-picker')) {
+            return;
+        }
+        var card = trigger.closest('[data-mr-room]');
+        if (!card) {
+            return;
+        }
+        event.preventDefault();
+        openCardModal(card);
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter' && event.key !== ' ') {
+            return;
+        }
+        var target = event.target;
+        if (!target || !target.matches || !target.matches('[data-mr-room-open]')) {
+            return;
+        }
+        var card = target.closest('[data-mr-room]');
+        if (!card) {
+            return;
+        }
+        event.preventDefault();
+        openCardModal(card);
     });
 })();
