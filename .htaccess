@@ -1,0 +1,45 @@
+Options -Indexes
+
+# Every address is answered from public/ (below), never from a folder of the
+# package: the address of a page named like one of them (services, models,
+# docs...) must not get a final slash from Apache, which the site removes.
+# The administration keeps it: it answers from its own folder.
+<If "%{REQUEST_URI} !~ m#/admin$#">
+    DirectorySlash Off
+</If>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Public base path of the site ("/", or "/folder/" for an installation in
+    # a subdirectory): the address asked, less the path seen from this folder.
+    # public/.htaccess hands it to the application, which reads it as DOCBASE.
+    # This file is the same on every site: nothing rewrites it.
+    RewriteCond %{REQUEST_URI}::$1 ^(.*/)(.*)::\2$
+    RewriteRule ^(.*)$ - [E=BASE:%1]
+
+    RewriteCond %{REQUEST_METHOD} !^(?:GET|HEAD|POST|OPTIONS)$ [NC]
+    RewriteRule ^ - [R=405,L]
+
+    # The administration answers from its own folder.
+    RewriteCond %{REQUEST_URI} /admin/ [NC]
+    RewriteRule ^ - [L]
+
+    # A folder of public/ asked without its final slash gets it on the address
+    # asked: Apache would add it to the inner path, and show public/ in it.
+    RewriteCond %{REQUEST_URI} !/$
+    RewriteCond %{DOCUMENT_ROOT}%{ENV:BASE}public/$1 -d
+    RewriteRule ^(.+)$ %{ENV:BASE}$1/ [R=301,L]
+
+    RewriteCond %{REQUEST_URI} !/public/ [NC]
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<FilesMatch "^(?:composer\.(?:json|lock)|README\.md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
+</FilesMatch>

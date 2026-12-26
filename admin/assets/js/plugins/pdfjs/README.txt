@@ -1,0 +1,1 @@
+PDF.js 6.5.438 (Mozilla, Apache License 2.0), from the npm package pdfjs-dist: build/pdf.min.mjs and build/pdf.worker.min.mjs, renamed .js so that every server sends them as JavaScript. Used by admin/assets/js/pdf-preview.js.

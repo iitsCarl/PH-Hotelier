@@ -1,0 +1,37 @@
+{
+    "name": "hotelier/cms",
+    "description": "Flexible, modular content management system for web agencies and developers.",
+    "type": "project",
+    "require": {
+        "php": "^8.2",
+        "ext-curl": "*",
+        "ext-dom": "*",
+        "ext-fileinfo": "*",
+        "ext-gd": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*",
+        "phpmailer/phpmailer": "^7.1.1"
+    },
+    "suggest": {
+        "ext-intl": "Improves locale-aware date formatting.",
+        "league/oauth2-client": "Required only for Microsoft 365 SMTP OAuth."
+    },
+    "authors": [
+        {
+            "name": "Ivan Carl Delizo",
+            "homepage": "https://ivancarl.dev"
+        }
+    ],
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "config": {
+        "allow-plugins": {},
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "php tests/run.php"
+    }
+}

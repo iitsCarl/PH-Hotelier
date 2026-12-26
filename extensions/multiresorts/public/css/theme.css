@@ -1,0 +1,62 @@
+/* The look of a hotel site, on every page (loaded by Controllers/ThemeStyles, as the slideshow is drawn by the theme,
+   not by the extension). Request of the user, 19 November 2026, on the demo seen on an iPhone: a title "more
+   impactful, more premium" than the bold capitals of the theme. The title of a slide is set in Playfair Display
+   (SIL Open Font License 1.1, public/fonts/LICENSE-playfair-display.txt), in its own case; its second line (the
+   <small> of the caption) becomes a line of small spaced capitals. Arabic, which Playfair Display does not have,
+   falls back on Rubik, and its second line keeps its letters joined (no letter spacing). */
+
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/playfair-display-latin-600-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Playfair Display';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/playfair-display-latin-ext-600-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Three classes: these rules win over those of the theme (two), wherever the theme loads its sheets. */
+.hero-wrapper.hero-1 .hero-contents h1,
+.hero-wrapper.hero-1 .hero-contents .h1 {
+    font-family: 'Playfair Display', Rubik, serif;
+    font-weight: 600;
+    font-size: clamp(2.5rem, 5.2vw, 4.75rem);
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    margin-bottom: 1.5rem;
+}
+
+.hero-wrapper.hero-1 .hero-contents h1 small,
+.hero-wrapper.hero-1 .hero-contents .h1 small {
+    display: block;
+    margin-top: 1.1rem;
+    font-family: Urbanist, sans-serif;
+    font-size: clamp(0.8125rem, 1.1vw, 1rem);
+    font-weight: 600;
+    line-height: 1.6;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+[dir="rtl"] .hero-wrapper.hero-1 .hero-contents h1 small,
+[dir="rtl"] .hero-wrapper.hero-1 .hero-contents .h1 small {
+    font-family: Rubik, sans-serif;
+    letter-spacing: 0;
+}
+
+@media (max-width: 767.98px) {
+    .hero-wrapper.hero-1 .hero-contents h1 small,
+    .hero-wrapper.hero-1 .hero-contents .h1 small {
+        letter-spacing: 0.16em;
+    }
+}
