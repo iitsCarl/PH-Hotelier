@@ -310,13 +310,16 @@ final class ViewHelper
         $timezone = defined('PMS_TIME_ZONE') ? (string) PMS_TIME_ZONE : date_default_timezone_get();
         if (class_exists(\IntlDateFormatter::class)) {
             $locale = defined('PMS_LOCALE') ? (string) PMS_LOCALE : 'en_GB';
-            $value = (new \IntlDateFormatter($locale, \IntlDateFormatter::LONG, \IntlDateFormatter::SHORT, $timezone))->format($timestamp);
+            $formatter = new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, $timezone, null, "d MMMM y 'at' h:mm a");
+            $value = $formatter->format($timestamp);
             if (is_string($value)) {
-                return $value;
+                return (string) preg_replace_callback('/\b(am|pm)\b/i', static function (array $m): string {
+                    return strtoupper($m[1]);
+                }, $value);
             }
         }
 
-        return (new \DateTimeImmutable('@' . $timestamp))->setTimezone(new \DateTimeZone($timezone))->format('Y-m-d g:i A');
+        return (new \DateTimeImmutable('@' . $timestamp))->setTimezone(new \DateTimeZone($timezone))->format('j F Y \a\t g:i A');
     }
 
     /**

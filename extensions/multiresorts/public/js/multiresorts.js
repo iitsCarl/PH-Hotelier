@@ -1182,7 +1182,7 @@
         select.dataset.mrStepper = '1';
 
         var isQty = select.hasAttribute('data-mr-qty');
-        var isUnit = select.hasAttribute('data-mr-adults') || select.hasAttribute('data-mr-children');
+        var isUnit = !!select.closest('.mr-unit__field');
 
         var wrap = document.createElement('div');
         wrap.className = 'mr-stepper'
