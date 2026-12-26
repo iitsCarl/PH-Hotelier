@@ -54,6 +54,8 @@ foreach($assets_css as $css) { ?>
 }
 $gogoThemeCss = PMS_ADMIN_FOLDER . '/assets/css/gogo-theme.css'; ?>
 <link rel="stylesheet" href="<?php echo HtmlUtils::url(DOCBASE . $gogoThemeCss . '?v=' . (int) @filemtime(SYSBASE . $gogoThemeCss)); ?>">
+<?php $gogoFormCardsCss = PMS_ADMIN_FOLDER . '/assets/css/gogo-form-cards.css'; ?>
+<link rel="stylesheet" href="<?php echo HtmlUtils::url(DOCBASE . $gogoFormCardsCss . '?v=' . (int) @filemtime(SYSBASE . $gogoFormCardsCss)); ?>">
 <script>
     (function () {
         var themeKey = 'pms-admin-theme';

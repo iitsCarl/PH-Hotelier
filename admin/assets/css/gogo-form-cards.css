@@ -1,0 +1,284 @@
+/* Global modern card layout for DevCarl CMS / PH Hotelier admin forms */
+
+.gogo-modern-form .gogo-form-card,
+.gogo-modern-form .admin-panel-card {
+    border-radius: 1rem;
+    border: 1px solid rgba(15, 23, 42, .08);
+    box-shadow: 0 6px 22px rgba(15, 23, 42, .04);
+}
+
+.gogo-modern-form .gogo-form-card__head {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .9rem 1.25rem;
+    border-bottom: 1px solid rgba(15, 23, 42, .07);
+    font-weight: 700;
+    font-size: .95rem;
+}
+
+.gogo-modern-form .gogo-form-card__head i {
+    color: var(--theme-color-1, #7c3aed);
+}
+
+.gogo-modern-form .gogo-form-card__body {
+    padding: 1.15rem 1.25rem;
+}
+
+.gogo-modern-form .gogo-form-label {
+    display: block;
+    margin-bottom: .35rem;
+    font-weight: 600;
+    font-size: .88rem;
+}
+
+.gogo-modern-form .gogo-form-help {
+    display: flex;
+    align-items: flex-start;
+    gap: .3rem;
+    margin-top: .35rem;
+    color: var(--bs-secondary-color, #64748b);
+    font-size: .78rem;
+    line-height: 1.38;
+}
+
+.gogo-modern-form .gogo-form-help i {
+    margin-top: .15rem;
+    opacity: .75;
+}
+
+/* Muted help notes in default rows instead of loud skinny cyan text */
+.gogo-modern-form .card-body .text-info {
+    color: var(--bs-secondary-color, #64748b) !important;
+    font-size: .78rem;
+    line-height: 1.38;
+}
+
+/* Clean pill styling for radios & checkboxes inside Settings cards and Release grid */
+.gogo-modern-form .gogo-pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding-top: .1rem;
+}
+
+.gogo-modern-form .gogo-pill-group .form-check {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: .42rem .82rem;
+    border: 1px solid var(--bs-border-color, #dbe2ee);
+    border-radius: .65rem;
+    background: var(--bs-body-bg, #fff);
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.gogo-modern-form .gogo-pill-group .form-check:has(input:checked) {
+    border-color: var(--theme-color-1, #7c3aed);
+    background: rgba(124, 58, 237, .08);
+}
+
+.gogo-modern-form .gogo-pill-group .form-check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: .86rem;
+}
+
+.gogo-modern-form .gogo-pill-group .form-check-input {
+    float: none;
+    margin: 0;
+}
+
+/* 2x2 Release status pill grid */
+.gogo-modern-form .gogo-release-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+}
+
+.gogo-modern-form .gogo-release-item {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    margin: 0;
+    padding: .5rem .7rem;
+    border: 1px solid var(--bs-border-color, #dbe2ee);
+    border-radius: .65rem;
+    background: var(--bs-body-bg, #fff);
+    cursor: pointer;
+    font-size: .86rem;
+    font-weight: 500;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.gogo-modern-form .gogo-release-item:has(input:checked) {
+    border-color: var(--theme-color-1, #7c3aed);
+    background: rgba(124, 58, 237, .09);
+}
+
+.gogo-modern-form .gogo-release-item input {
+    margin: 0;
+}
+
+/* Wide dual-list multiselect picker (Rooms, Hotels, Facilities, Themes, Pages) */
+.gogo-modern-form .gogo-dual-select {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+}
+
+.gogo-modern-form .gogo-dual-select > select.form-select {
+    width: 100%;
+    min-width: 0;
+    height: 176px;
+    padding: .45rem;
+    border-radius: .7rem;
+}
+
+.gogo-modern-form .gogo-dual-select > .text-center {
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+}
+
+.gogo-modern-form .gogo-dual-select > .text-center .mb-2 {
+    margin-bottom: 0 !important;
+}
+
+/* Also widen dual-list multiselects rendered in standard rows (non-multilingual modules) */
+.gogo-modern-form .input-multiselect > select.form-select {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 170px;
+    border-radius: .7rem;
+}
+
+.gogo-modern-form .input-multiselect > .text-center {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+}
+
+.gogo-modern-form .input-multiselect > .text-center .mb-2 {
+    margin-bottom: 0 !important;
+}
+
+/* Full-width controls inside Settings card grid */
+.gogo-modern-form .gogo-form-control > .form-control,
+.gogo-modern-form .gogo-form-control > .form-select,
+.gogo-modern-form .gogo-form-control > .input-group,
+.gogo-modern-form .gogo-form-control > div {
+    width: 100%;
+    max-width: 100%;
+}
+
+.gogo-modern-form .gogo-form-control .form-check-inline {
+    margin-right: 0;
+}
+
+/* Neat separator legends in standard card bodies */
+.gogo-modern-form .card-body > legend,
+.gogo-modern-form .tab-pane > legend {
+    font-size: .82rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color, #64748b);
+    padding: .4rem 0 .5rem;
+    margin: 1.1rem 0 .85rem;
+    border-bottom: 1px solid rgba(15, 23, 42, .08);
+}
+
+.gogo-modern-form .card-body > legend:first-child,
+.gogo-modern-form .tab-pane > legend:first-child {
+    margin-top: 0;
+}
+
+/* Hotel map row when placed beneath the Coordinates card row */
+.gogo-modern-form .mr-hotel-map {
+    margin-top: .85rem;
+    padding-top: .85rem;
+    border-top: 1px solid rgba(15, 23, 42, .08);
+}
+
+.gogo-modern-form .mr-hotel-map > .col-xl-4 {
+    width: 100%;
+    padding-top: 0;
+    margin-bottom: .35rem;
+    font-weight: 600;
+    font-size: .88rem;
+}
+
+.gogo-modern-form .mr-hotel-map > .col-xl-8 {
+    width: 100%;
+}
+
+/* Icon picker inside right sidebar card */
+.gogo-modern-form .gogo-icon-card .mr-icon-picker {
+    max-height: 22rem;
+    margin-top: .65rem;
+}
+
+.gogo-modern-form .gogo-icon-card .form-select {
+    width: 100%;
+}
+
+/* Boxed switch inside right sidebar */
+.gogo-modern-form .gogo-switch-box {
+    padding: .7rem .85rem;
+    border: 1px solid var(--bs-border-color, #dbe2ee);
+    border-radius: .75rem;
+    background: var(--bs-tertiary-bg, #f8fafc);
+}
+
+/* Dark mode */
+html.dark .gogo-modern-form .gogo-form-card,
+html.dark .gogo-modern-form .admin-panel-card {
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .1));
+}
+
+html.dark .gogo-modern-form .gogo-form-card__head,
+html.dark .gogo-modern-form .card-body > legend,
+html.dark .gogo-modern-form .tab-pane > legend,
+html.dark .gogo-modern-form .mr-hotel-map {
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .1));
+}
+
+html.dark .gogo-modern-form .gogo-pill-group .form-check,
+html.dark .gogo-modern-form .gogo-release-item {
+    background: var(--gogo-paper, #1f2430);
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .12));
+    color: var(--gogo-text, #e2e8f0);
+}
+
+html.dark .gogo-modern-form .gogo-pill-group .form-check:has(input:checked),
+html.dark .gogo-modern-form .gogo-release-item:has(input:checked) {
+    border-color: var(--theme-color-1, #a78bfa);
+    background: rgba(167, 139, 250, .14);
+}
+
+html.dark .gogo-modern-form .gogo-switch-box {
+    background: var(--gogo-subtle, rgba(255, 255, 255, .04));
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .12));
+}
+
+html.dark .gogo-modern-form .gogo-form-help,
+html.dark .gogo-modern-form .card-body .text-info {
+    color: var(--gogo-muted, #94a3b8) !important;
+}
+
+@media (max-width: 767.98px) {
+    .gogo-modern-form .gogo-dual-select {
+        grid-template-columns: 1fr;
+    }
+    .gogo-modern-form .gogo-dual-select > .text-center {
+        flex-direction: row;
+        justify-content: center;
+    }
+}

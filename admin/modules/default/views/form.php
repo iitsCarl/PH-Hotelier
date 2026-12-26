@@ -24,7 +24,7 @@ $renderMutationButton = static function ($action, array $parameters, $title, $ic
 
 <div class="container-fluid">
     <div class="row">
-        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-5">
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-5 gogo-modern-form">
             <?php
             if (!$adminContext->noAccess) { ?>
                 <form id="form" class="form-horizontal" role="form" action="module=<?php echo MODULE; ?>&view=form" method="post" enctype="multipart/form-data">
@@ -521,46 +521,91 @@ $renderMutationButton = static function ($action, array $parameters, $title, $ic
                                         } ?>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="col-xl-4 form-aside">
-                                <div class="card admin-panel-card mb-3">
-                                    <div class="card-body">
-                                        <?php
-                                        if (MULTILINGUAL) { ?>
-                                            <legend><?php echo $adminContext->texts['SETTINGS']; ?></legend>
-                                            <?php
-                                            foreach ($fields[MODULE]['fields'] as $fieldName => $field) {
-                                                if (!$field->multilingual) {
-                                                    if ($field->type == 'separator') echo '<legend>' . $field->label . '</legend>';
-                                                    // A hidden field carries its value, without a label nor a help text.
-                                                    elseif ($field->type == 'hidden') $model->displayField($field, MODULE, 0, PMS_DEFAULT_LANG);
-                                                    else {
-                                                        $class = $model->getClassAttr($field->type, $field->validation, $field->getNotice(0, PMS_DEFAULT_LANG), PMS_DEFAULT_LANG); ?>
-                                                        <div class="row mb-3">
-                                                            <label class="col-xl-4 col-form-label">
+                                <?php
+                                // Grouped non-multilingual Settings cards in the spacious left column
+                                // (keeps the right sidebar short and balanced across Catalogue, Pricing, Inbox, Config & Content).
+                                $sidebarIconFields = [];
+                                $sidebarHiddenFields = [];
+                                if (MULTILINGUAL) {
+                                    $settingGroups = [];
+                                    $currentGroupTitle = (string) ($adminContext->texts['SETTINGS'] ?? 'Settings');
+                                    $currentGroupFields = [];
+                                    foreach ($fields[MODULE]['fields'] as $fieldName => $field) {
+                                        if ($field->multilingual) {
+                                            continue;
+                                        }
+                                        if ($field->type === 'hidden') {
+                                            $sidebarHiddenFields[$fieldName] = $field;
+                                            continue;
+                                        }
+                                        if ($fieldName === 'icon') {
+                                            $sidebarIconFields[$fieldName] = $field;
+                                            continue;
+                                        }
+                                        if ($field->type === 'separator') {
+                                            if ($currentGroupFields !== []) {
+                                                $settingGroups[] = ['title' => $currentGroupTitle, 'fields' => $currentGroupFields];
+                                            }
+                                            $currentGroupTitle = (string) $field->label;
+                                            $currentGroupFields = [];
+                                            continue;
+                                        }
+                                        $currentGroupFields[$fieldName] = $field;
+                                    }
+                                    if ($currentGroupFields !== []) {
+                                        $settingGroups[] = ['title' => $currentGroupTitle, 'fields' => $currentGroupFields];
+                                    }
+                                    foreach ($settingGroups as $group) { ?>
+                                        <div class="card admin-panel-card gogo-form-card mb-3">
+                                            <div class="gogo-form-card__head">
+                                                <i class="fa-light fa-fw fa-sliders" aria-hidden="true"></i>
+                                                <span><?php echo $group['title']; ?></span>
+                                            </div>
+                                            <div class="card-body gogo-form-card__body">
+                                                <div class="row g-3">
+                                                    <?php foreach ($group['fields'] as $fieldName => $field) {
+                                                        $class = $model->getClassAttr($field->type, $field->validation, $field->getNotice(0, PMS_DEFAULT_LANG), PMS_DEFAULT_LANG);
+                                                        $isWide = in_array($field->type, ['multiselect', 'textarea', 'filelist'], true) || $field->editor == 1;
+                                                        $isChoice = in_array($field->type, ['radio', 'checkbox'], true);
+                                                        $colClass = $isWide ? 'col-12' : 'col-md-6'; ?>
+                                                        <div class="<?php echo $colClass; ?> <?php echo $field->type === 'multiselect' ? '' : 'gogo-form-control '; ?><?php echo $class; ?>">
+                                                            <label class="gogo-form-label">
                                                                 <?php echo $field->label;
                                                                 if ($field->required) echo '&nbsp;<span class="text-danger">*</span>'; ?>
                                                             </label>
-                                                            <div class="col-xl-8 col-xxl-7">
-                                                                <div class="<?php echo $class; ?> d-flex flex-wrap justify-content-start align-items-center gap-1">
-                                                                    <?php
-                                                                    $model->displayField($field, MODULE, 0, PMS_DEFAULT_LANG);
-                                                                    if ($field->getNotice(0, PMS_DEFAULT_LANG) != '') echo '<p class="text-danger w-100 mb-0" data-field-error>' . HtmlUtils::escape($field->getNotice(0, PMS_DEFAULT_LANG)) . '</p>'; ?>
+                                                            <?php if ($field->type === 'multiselect') { ?>
+                                                                <div class="gogo-dual-select">
+                                                                    <?php $model->displayField($field, MODULE, 0, PMS_DEFAULT_LANG); ?>
                                                                 </div>
-                                                            </div>
-                                                            <?php
+                                                            <?php } elseif ($isChoice) { ?>
+                                                                <div class="gogo-pill-group">
+                                                                    <?php $model->displayField($field, MODULE, 0, PMS_DEFAULT_LANG); ?>
+                                                                </div>
+                                                            <?php } else {
+                                                                $model->displayField($field, MODULE, 0, PMS_DEFAULT_LANG);
+                                                            }
+                                                            if ($field->getNotice(0, PMS_DEFAULT_LANG) != '') {
+                                                                echo '<p class="text-danger small w-100 mb-0 mt-1" data-field-error>' . HtmlUtils::escape($field->getNotice(0, PMS_DEFAULT_LANG)) . '</p>';
+                                                            }
                                                             if ($field->comment != '') { ?>
-                                                                <div class="col-xl-8 offset-xl-4 ">
-                                                                    <div class="pt-2 pb-2 text-info"><i class="fa-light fa-fw fa-info"></i> <?php echo  $field->comment; ?></div>
-                                                                </div>
-                                                            <?php
-                                                            } ?>
+                                                                <div class="gogo-form-help"><i class="fa-light fa-fw fa-circle-info" aria-hidden="true"></i> <span><?php echo $field->comment; ?></span></div>
+                                                            <?php } ?>
                                                         </div>
-                                            <?php
-                                                    }
-                                                }
-                                            }
-                                        }
+                                                    <?php } ?>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php }
+                                } ?>
+                            </div>
+                            <div class="col-xl-4 form-aside">
+                                <?php foreach ($sidebarHiddenFields as $field) {
+                                    $model->displayField($field, MODULE, 0, PMS_DEFAULT_LANG);
+                                } ?>
+                                <?php if (RELEASE || VALIDATION || HOME || $is_users_field || is_file($directory . '/partials/custom_form.php')) { ?>
+                                <div class="card admin-panel-card gogo-form-card mb-3">
+                                    <div class="card-body">
+                                        <?php
                                         if (is_file($directory . '/partials/custom_form.php')) require $directory . '/partials/custom_form.php';
 
                                         if (RELEASE || VALIDATION || HOME) { ?>
@@ -767,21 +812,13 @@ $renderMutationButton = static function ($action, array $parameters, $title, $ic
                                                     <?php
                                                 }
                                                 if (VALIDATION) { ?>
-                                                    <div class="row mb-3">
-                                                        <label class="col-xl-4 col-form-label"><?php echo $adminContext->texts['RELEASE']; ?></label>
-                                                        <div class="col-xl-8">
-                                                            <div class="form-check">
-                                                                <label class="form-check-label"><input name="checked" type="radio" class="form-check-input" value="1" <?php if ($model->checked == 1) echo ' checked="checked"'; ?>><?php echo $adminContext->texts['PUBLISHED']; ?><br>
-                                                            </div>
-                                                            <div class="form-check">
-                                                                <label class="form-check-label"><input name="checked" type="radio" class="form-check-input" value="2" <?php if ($model->checked == 2) echo ' checked="checked"'; ?>><?php echo $adminContext->texts['NOT_PUBLISHED']; ?><br>
-                                                            </div>
-                                                            <div class="form-check">
-                                                                <label class="form-check-label"><input name="checked" type="radio" class="form-check-input" value="0" <?php if ($model->checked == 0) echo ' checked="checked"'; ?>><?php echo $adminContext->texts['AWAITING']; ?>
-                                                            </div>
-                                                            <div class="form-check">
-                                                                <label class="form-check-label"><input name="checked" type="radio" class="form-check-input" value="3" <?php if ($model->checked == 3) echo ' checked="checked"'; ?>><?php echo $adminContext->texts['ARCHIVED']; ?>
-                                                            </div>
+                                                    <div class="mb-3">
+                                                        <label class="gogo-form-label"><?php echo $adminContext->texts['RELEASE']; ?></label>
+                                                        <div class="gogo-release-grid">
+                                                            <label class="gogo-release-item"><input name="checked" type="radio" class="form-check-input" value="1" <?php if ($model->checked == 1) echo ' checked="checked"'; ?>><span><?php echo $adminContext->texts['PUBLISHED']; ?></span></label>
+                                                            <label class="gogo-release-item"><input name="checked" type="radio" class="form-check-input" value="2" <?php if ($model->checked == 2) echo ' checked="checked"'; ?>><span><?php echo $adminContext->texts['NOT_PUBLISHED']; ?></span></label>
+                                                            <label class="gogo-release-item"><input name="checked" type="radio" class="form-check-input" value="0" <?php if ($model->checked == 0) echo ' checked="checked"'; ?>><span><?php echo $adminContext->texts['AWAITING']; ?></span></label>
+                                                            <label class="gogo-release-item"><input name="checked" type="radio" class="form-check-input" value="3" <?php if ($model->checked == 3) echo ' checked="checked"'; ?>><span><?php echo $adminContext->texts['ARCHIVED']; ?></span></label>
                                                         </div>
                                                     </div>
                                                     <?php
@@ -848,6 +885,29 @@ $renderMutationButton = static function ($action, array $parameters, $title, $ic
                                         } ?>
                                     </div>
                                 </div>
+                                <?php } ?>
+                                <?php foreach ($sidebarIconFields as $fieldName => $field) {
+                                    $class = $model->getClassAttr($field->type, $field->validation, $field->getNotice(0, PMS_DEFAULT_LANG), PMS_DEFAULT_LANG); ?>
+                                    <div class="card admin-panel-card gogo-form-card mb-3">
+                                        <div class="gogo-form-card__head">
+                                            <i class="fa-light fa-fw fa-icons" aria-hidden="true"></i>
+                                            <span><?php echo $field->label; if ($field->required) echo '&nbsp;<span class="text-danger">*</span>'; ?></span>
+                                        </div>
+                                        <div class="card-body gogo-form-card__body gogo-icon-card <?php echo $class; ?>">
+                                            <div class="row g-0">
+                                                <div class="col-12">
+                                                    <?php $model->displayField($field, MODULE, 0, PMS_DEFAULT_LANG); ?>
+                                                </div>
+                                            </div>
+                                            <?php if ($field->getNotice(0, PMS_DEFAULT_LANG) != '') {
+                                                echo '<p class="text-danger small w-100 mb-0 mt-1" data-field-error>' . HtmlUtils::escape($field->getNotice(0, PMS_DEFAULT_LANG)) . '</p>';
+                                            }
+                                            if ($field->comment != '') { ?>
+                                                <div class="gogo-form-help"><i class="fa-light fa-fw fa-circle-info" aria-hidden="true"></i> <span><?php echo $field->comment; ?></span></div>
+                                            <?php } ?>
+                                        </div>
+                                    </div>
+                                <?php } ?>
                             </div>
                         </div>
                     <?php
