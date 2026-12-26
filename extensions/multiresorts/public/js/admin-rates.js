@@ -472,7 +472,7 @@
 
     var panelNode = document.getElementById('mr-panel');
     var form = document.getElementById('mr-panel-form');
-    var panel = panelNode && window.bootstrap ? window.bootstrap.Offcanvas.getOrCreateInstance(panelNode) : null;
+    var panel = panelNode && window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(panelNode) : null;
     var state = { mode: 'period', id: 0 };
     var sections = {};
     var panelEditor = null;
@@ -819,7 +819,7 @@
             setDays('closed_departure', rule.closed_departure);
             form.elements.stop_sell.value = rule.stop_sell === null ? '' : (rule.stop_sell ? '1' : '0');
         }
-        panelNode.querySelector('.offcanvas-title').textContent = title;
+        panelNode.querySelector('.modal-title').textContent = title;
         panelEditor.editor.set(children, []);
         refreshPanel();
         panel.show();
@@ -1048,7 +1048,7 @@
                 paint();
             }
         });
-        panelNode.addEventListener('hidden.bs.offcanvas', function () {
+        panelNode.addEventListener('hidden.bs.modal', function () {
             anchor = focus = null;
             paint();
         });

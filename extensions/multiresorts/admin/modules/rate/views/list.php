@@ -495,148 +495,203 @@ if (count($ratesHotels) > 1) {
 </div>
 
 <?php if ($ratesHotelId > 0 && $ratesRooms !== [] && $canEdit): ?>
-<div class="offcanvas offcanvas-end mr-panel" tabindex="-1" id="mr-panel" aria-labelledby="mr-panel-title" data-bs-scroll="true">
-    <div class="offcanvas-header border-bottom">
-        <h2 class="offcanvas-title h5" id="mr-panel-title"><?php echo $e($text('MR_EDIT_SELECTION', 'Change the selection')); ?></h2>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="<?php echo $e($text('MR_CLOSE', 'Close')); ?>"></button>
-    </div>
-    <form class="offcanvas-body" id="mr-panel-form" data-mr-panel-form novalidate>
-        <div class="alert alert-danger small py-2 d-none" data-mr-error role="alert"></div>
-
-        <fieldset class="mb-3" data-mr-rooms-field>
-            <legend class="form-label small fw-semibold mb-1"><?php echo $e($text('MR_ROOMS', 'Rooms')); ?></legend>
-            <div class="d-flex flex-wrap gap-1">
-                <?php foreach ($ratesRooms as $roomId => $room): ?>
-                    <input type="checkbox" class="btn-check" id="mr-panel-room-<?php echo (int) $roomId; ?>" name="rooms" value="<?php echo (int) $roomId; ?>" autocomplete="off">
-                    <label class="btn btn-sm btn-outline-primary" for="mr-panel-room-<?php echo (int) $roomId; ?>"><?php echo $e($room['title']); ?></label>
-                <?php endforeach; ?>
-            </div>
-        </fieldset>
-
-        <div class="row g-2">
-            <div class="col-6">
-                <label class="form-label small fw-semibold" for="mr-panel-start"><?php echo $e($text('MR_FIRST_NIGHT', 'First night')); ?></label>
-                <input type="date" class="form-control form-control-sm" id="mr-panel-start" name="start" required>
-            </div>
-            <div class="col-6">
-                <label class="form-label small fw-semibold" for="mr-panel-end"><?php echo $e($text('MR_LAST_NIGHT', 'Last night')); ?></label>
-                <input type="date" class="form-control form-control-sm" id="mr-panel-end" name="end" required>
-            </div>
-        </div>
-        <p class="form-text mt-1 mb-3" data-mr-nights></p>
-
-        <section class="mr-section" data-mr-section="price">
-            <div class="form-check form-switch mr-section-toggle">
-                <input class="form-check-input" type="checkbox" id="mr-toggle-price" data-mr-toggle>
-                <label class="form-check-label fw-semibold" for="mr-toggle-price"><i class="fa-light fa-fw fa-coins"></i> <?php echo $e($text('MR_NIGHT_PRICE', 'Night price')); ?></label>
-            </div>
-            <div class="mr-section-body">
-                <div class="input-group">
-                    <input type="text" inputmode="decimal" class="form-control" name="price" aria-label="<?php echo $e($text('MR_NIGHT_PRICE', 'Night price')); ?>">
-                    <span class="input-group-text"><?php echo $e($format->currencySign()); ?></span>
-                </div>
-                <div class="form-text" data-mr-price-hint><?php echo $e($text('MR_PRICE_HINT', 'For the guests included in the room.')); ?></div>
-                <details class="mt-2" data-mr-weekdays-details>
-                    <summary class="small"><?php echo $e($text('MR_WEEKDAY_PRICES', 'Different price on some weekdays')); ?></summary>
-                    <div class="mr-weekdays mt-2">
-                        <?php foreach ($weekdayShort as $day => $label): ?>
-                            <label class="small"><span><?php echo $e($label); ?></span>
-                                <input type="text" inputmode="decimal" class="form-control form-control-sm" name="weekday_<?php echo (int) $day; ?>">
-                            </label>
-                        <?php endforeach; ?>
-                    </div>
-                </details>
-                <details class="mt-2" data-mr-occupancy-details>
-                    <summary class="small"><?php echo $e($text('MR_PERIOD_OCCUPANCY', 'Guests and children for this period')); ?></summary>
-                    <p class="form-text"><?php echo $e($text('MR_PERIOD_OCCUPANCY_HINT', 'Leave empty to use the room settings.')); ?></p>
-                    <div class="row g-2">
-                        <div class="col-4">
-                            <label class="form-label small" for="mr-panel-people"><?php echo $e($text('MR_BASE_OCCUPANCY', 'Guests included')); ?></label>
-                            <input type="number" min="0" max="50" class="form-control form-control-sm" id="mr-panel-people" name="people">
-                        </div>
-                        <div class="col-4">
-                            <label class="form-label small" for="mr-panel-adult"><?php echo $e($text('MR_EXTRA_ADULT', 'Extra adult / night')); ?></label>
-                            <input type="text" inputmode="decimal" class="form-control form-control-sm" id="mr-panel-adult" name="extra_adult">
-                        </div>
-                        <div class="col-4">
-                            <label class="form-label small" for="mr-panel-child"><?php echo $e($text('MR_EXTRA_CHILD', 'Extra child / night')); ?></label>
-                            <input type="text" inputmode="decimal" class="form-control form-control-sm" id="mr-panel-child" name="extra_child">
-                        </div>
-                    </div>
-                    <div class="mt-2" data-mr-children-editor data-inheritable="1"></div>
-                </details>
-            </div>
-        </section>
-
-        <section class="mr-section" data-mr-section="rules">
-            <div class="form-check form-switch mr-section-toggle">
-                <input class="form-check-input" type="checkbox" id="mr-toggle-rules" data-mr-toggle>
-                <label class="form-check-label fw-semibold" for="mr-toggle-rules"><i class="fa-light fa-fw fa-sliders"></i> <?php echo $e($text('MR_STAY_RULES', 'Stay rules')); ?></label>
-            </div>
-            <div class="mr-section-body">
-                <div class="row g-2">
-                    <div class="col-6">
-                        <label class="form-label small" for="mr-panel-min"><?php echo $e($text('MR_MIN_STAY', 'Minimum stay (nights)')); ?></label>
-                        <input type="number" min="0" max="365" class="form-control form-control-sm" id="mr-panel-min" name="min_stay">
-                    </div>
-                    <div class="col-6">
-                        <label class="form-label small" for="mr-panel-max"><?php echo $e($text('MR_MAX_STAY', 'Maximum stay (nights)')); ?></label>
-                        <input type="number" min="0" max="365" class="form-control form-control-sm" id="mr-panel-max" name="max_stay">
+<div class="modal fade mr-period-modal" tabindex="-1" id="mr-panel" aria-labelledby="mr-panel-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content mr-panel">
+            <div class="modal-header mr-period-modal__head">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="mr-period-modal__badge" aria-hidden="true"><i class="fa-light fa-calendar-plus"></i></span>
+                    <div>
+                        <h2 class="modal-title h5 mb-0" id="mr-panel-title"><?php echo $e($text('MR_EDIT_SELECTION', 'Change the selection')); ?></h2>
+                        <p class="small text-muted mb-0">Apply pricing, stay rules, or room closures to selected dates.</p>
                     </div>
                 </div>
-                <?php foreach (['closed_arrival' => [$text('MR_ARRIVALS', 'Arrivals'), $text('MR_ARRIVAL_ANY', 'Every day'), $text('MR_ARRIVAL_SOME', 'Not on some days')], 'closed_departure' => [$text('MR_DEPARTURES', 'Departures'), $text('MR_DEPARTURE_ANY', 'Every day'), $text('MR_DEPARTURE_SOME', 'Not on some days')]] as $rule => [$label, $any, $some]): ?>
-                    <div class="mt-2" data-mr-days="<?php echo $rule; ?>">
-                        <label class="form-label small mb-1" for="mr-panel-<?php echo $rule; ?>"><?php echo $e($label); ?></label>
-                        <select class="form-select form-select-sm" id="mr-panel-<?php echo $rule; ?>" data-mr-days-mode>
-                            <option value="inherit"><?php echo $e($text('MR_RULE_INHERIT', 'Unchanged (general rule)')); ?></option>
-                            <option value="any"><?php echo $e($any); ?></option>
-                            <option value="some"><?php echo $e($some); ?></option>
-                        </select>
-                        <div class="d-flex flex-wrap gap-1 mt-1 d-none" data-mr-days-list>
-                            <?php foreach ($weekdayShort as $day => $dayLabel): ?>
-                                <input type="checkbox" class="btn-check" id="mr-panel-<?php echo $rule . '-' . (int) $day; ?>" value="<?php echo (int) $day; ?>" autocomplete="off">
-                                <label class="btn btn-sm btn-outline-danger" for="mr-panel-<?php echo $rule . '-' . (int) $day; ?>"><?php echo $e($dayLabel); ?></label>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?php echo $e($text('MR_CLOSE', 'Close')); ?>"></button>
+            </div>
+            <form class="modal-body mr-period-modal__body" id="mr-panel-form" data-mr-panel-form novalidate>
+                <div class="alert alert-danger small py-2 d-none" data-mr-error role="alert"></div>
+
+                <!-- Step 1: Rooms & Dates Card -->
+                <div class="mr-period-top">
+                    <fieldset class="mr-period-rooms" data-mr-rooms-field>
+                        <legend class="mr-period-eyebrow"><i class="fa-light fa-bed me-1" aria-hidden="true"></i> <?php echo $e($text('MR_ROOMS', 'Rooms')); ?></legend>
+                        <div class="mr-period-room-chips">
+                            <?php foreach ($ratesRooms as $roomId => $room): ?>
+                                <input type="checkbox" class="btn-check" id="mr-panel-room-<?php echo (int) $roomId; ?>" name="rooms" value="<?php echo (int) $roomId; ?>" autocomplete="off">
+                                <label class="mr-period-chip" for="mr-panel-room-<?php echo (int) $roomId; ?>">
+                                    <i class="fa-light fa-check mr-period-chip__check" aria-hidden="true"></i>
+                                    <span><?php echo $e($room['title']); ?></span>
+                                </label>
                             <?php endforeach; ?>
                         </div>
-                    </div>
-                <?php endforeach; ?>
-                <div class="mt-2">
-                    <label class="form-label small mb-1" for="mr-panel-stop"><?php echo $e($text('MR_SALE', 'Sale')); ?></label>
-                    <select class="form-select form-select-sm" id="mr-panel-stop" name="stop_sell">
-                        <option value=""><?php echo $e($text('MR_RULE_INHERIT', 'Unchanged (general rule)')); ?></option>
-                        <option value="0"><?php echo $e($text('MR_OPEN_SALE', 'Open to sale')); ?></option>
-                        <option value="1"><?php echo $e($text('MR_STOP_SELL', 'Closed to sale')); ?></option>
-                    </select>
-                </div>
-                <p class="form-text mb-0"><?php echo $e($text('MR_RULES_HINT', 'An empty field keeps the rule of a longer period or of the whole hotel. Set 1 night to lift a minimum stay.')); ?></p>
-            </div>
-        </section>
+                    </fieldset>
 
-        <section class="mr-section" data-mr-section="closing">
-            <div class="form-check form-switch mr-section-toggle">
-                <input class="form-check-input" type="checkbox" id="mr-toggle-closing" data-mr-toggle>
-                <label class="form-check-label fw-semibold" for="mr-toggle-closing"><i class="fa-light fa-fw fa-door-closed"></i> <?php echo $e($text('MR_CLOSE_ROOMS', 'Close rooms')); ?></label>
-            </div>
-            <div class="mr-section-body">
-                <div class="row g-2">
-                    <div class="col-4">
-                        <label class="form-label small" for="mr-panel-quantity"><?php echo $e($text('MR_QUANTITY', 'Rooms')); ?></label>
-                        <input type="number" min="1" max="999" class="form-control form-control-sm" id="mr-panel-quantity" name="quantity" value="1">
-                    </div>
-                    <div class="col-8">
-                        <label class="form-label small" for="mr-panel-note"><?php echo $e($text('MR_NOTE', 'Note')); ?></label>
-                        <input type="text" maxlength="250" class="form-control form-control-sm" id="mr-panel-note" name="note">
+                    <div class="mr-period-dates">
+                        <div class="mr-period-eyebrow"><i class="fa-light fa-calendar-range me-1" aria-hidden="true"></i> Dates</div>
+                        <div class="mr-period-date-row">
+                            <div class="mr-period-date-box">
+                                <label class="form-label small fw-semibold mb-1" for="mr-panel-start"><?php echo $e($text('MR_FIRST_NIGHT', 'First night')); ?></label>
+                                <input type="date" class="form-control" id="mr-panel-start" name="start" required>
+                            </div>
+                            <span class="mr-period-date-arrow" aria-hidden="true"><i class="fa-light fa-arrow-right"></i></span>
+                            <div class="mr-period-date-box">
+                                <label class="form-label small fw-semibold mb-1" for="mr-panel-end"><?php echo $e($text('MR_LAST_NIGHT', 'Last night')); ?></label>
+                                <input type="date" class="form-control" id="mr-panel-end" name="end" required>
+                            </div>
+                        </div>
+                        <p class="mr-period-nights mb-0" data-mr-nights></p>
                     </div>
                 </div>
-                <p class="form-text mb-0"><?php echo $e($text('MR_CLOSING_HINT', 'Per room type. Closings add up; delete one to reopen.')); ?></p>
-            </div>
-        </section>
 
-        <div class="mr-existing mt-3" data-mr-existing></div>
-    </form>
-    <div class="border-top p-3 d-flex gap-2">
-        <button type="submit" form="mr-panel-form" class="btn btn-primary" data-mr-save><i class="fa-light fa-fw fa-floppy-disk"></i> <?php echo $e($text('MR_SAVE', 'Save')); ?></button>
-        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas"><?php echo $e($text('MR_CANCEL', 'Cancel')); ?></button>
+                <!-- Section: Night Price -->
+                <section class="mr-section mr-period-card" data-mr-section="price">
+                    <div class="mr-period-card__head">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="mr-period-card__icon mr-period-card__icon--price" aria-hidden="true"><i class="fa-light fa-coins"></i></span>
+                            <div>
+                                <label class="form-check-label fw-bold mb-0 d-block" for="mr-toggle-price"><?php echo $e($text('MR_NIGHT_PRICE', 'Night price')); ?></label>
+                                <span class="small text-muted">Base nightly rate, weekday overrides &amp; extra guests</span>
+                            </div>
+                        </div>
+                        <div class="form-check form-switch mr-section-toggle mb-0">
+                            <input class="form-check-input" type="checkbox" id="mr-toggle-price" data-mr-toggle aria-label="<?php echo $e($text('MR_NIGHT_PRICE', 'Night price')); ?>">
+                        </div>
+                    </div>
+                    <div class="mr-section-body mr-period-card__body">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-6">
+                                <div class="input-group input-group-lg mr-period-price-input">
+                                    <span class="input-group-text fw-bold"><?php echo $e($format->currencySign()); ?></span>
+                                    <input type="text" inputmode="decimal" class="form-control fw-bold" name="price" aria-label="<?php echo $e($text('MR_NIGHT_PRICE', 'Night price')); ?>">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted" data-mr-price-hint><?php echo $e($text('MR_PRICE_HINT', 'For the guests included in the room.')); ?></div>
+                            </div>
+                        </div>
+                        <details class="mr-period-sub mt-3" data-mr-weekdays-details>
+                            <summary><i class="fa-light fa-calendar-week me-1" aria-hidden="true"></i> <?php echo $e($text('MR_WEEKDAY_PRICES', 'Different price on some weekdays')); ?></summary>
+                            <div class="mr-weekdays mt-2">
+                                <?php foreach ($weekdayShort as $day => $label): ?>
+                                    <label class="small"><span><?php echo $e($label); ?></span>
+                                        <input type="text" inputmode="decimal" class="form-control form-control-sm" name="weekday_<?php echo (int) $day; ?>">
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </details>
+                        <details class="mr-period-sub mt-2" data-mr-occupancy-details>
+                            <summary><i class="fa-light fa-user-group me-1" aria-hidden="true"></i> <?php echo $e($text('MR_PERIOD_OCCUPANCY', 'Guests and children for this period')); ?></summary>
+                            <p class="form-text mt-2 mb-2"><?php echo $e($text('MR_PERIOD_OCCUPANCY_HINT', 'Leave empty to use the room settings.')); ?></p>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold" for="mr-panel-people"><?php echo $e($text('MR_BASE_OCCUPANCY', 'Guests included')); ?></label>
+                                    <input type="number" min="0" max="50" class="form-control form-control-sm" id="mr-panel-people" name="people">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold" for="mr-panel-adult"><?php echo $e($text('MR_EXTRA_ADULT', 'Extra adult / night')); ?></label>
+                                    <input type="text" inputmode="decimal" class="form-control form-control-sm" id="mr-panel-adult" name="extra_adult">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold" for="mr-panel-child"><?php echo $e($text('MR_EXTRA_CHILD', 'Extra child / night')); ?></label>
+                                    <input type="text" inputmode="decimal" class="form-control form-control-sm" id="mr-panel-child" name="extra_child">
+                                </div>
+                            </div>
+                            <div class="mt-2" data-mr-children-editor data-inheritable="1"></div>
+                        </details>
+                    </div>
+                </section>
+
+                <!-- Section: Stay Rules -->
+                <section class="mr-section mr-period-card" data-mr-section="rules">
+                    <div class="mr-period-card__head">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="mr-period-card__icon mr-period-card__icon--rules" aria-hidden="true"><i class="fa-light fa-sliders"></i></span>
+                            <div>
+                                <label class="form-check-label fw-bold mb-0 d-block" for="mr-toggle-rules"><?php echo $e($text('MR_STAY_RULES', 'Stay rules')); ?></label>
+                                <span class="small text-muted">Minimum/maximum nights, check-in/out days &amp; sale status</span>
+                            </div>
+                        </div>
+                        <div class="form-check form-switch mr-section-toggle mb-0">
+                            <input class="form-check-input" type="checkbox" id="mr-toggle-rules" data-mr-toggle aria-label="<?php echo $e($text('MR_STAY_RULES', 'Stay rules')); ?>">
+                        </div>
+                    </div>
+                    <div class="mr-section-body mr-period-card__body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold" for="mr-panel-min"><?php echo $e($text('MR_MIN_STAY', 'Minimum stay (nights)')); ?></label>
+                                <input type="number" min="0" max="365" class="form-control" id="mr-panel-min" name="min_stay">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold" for="mr-panel-max"><?php echo $e($text('MR_MAX_STAY', 'Maximum stay (nights)')); ?></label>
+                                <input type="number" min="0" max="365" class="form-control" id="mr-panel-max" name="max_stay">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold" for="mr-panel-stop"><?php echo $e($text('MR_SALE', 'Sale')); ?></label>
+                                <select class="form-select" id="mr-panel-stop" name="stop_sell">
+                                    <option value=""><?php echo $e($text('MR_RULE_INHERIT', 'Unchanged (general rule)')); ?></option>
+                                    <option value="0"><?php echo $e($text('MR_OPEN_SALE', 'Open to sale')); ?></option>
+                                    <option value="1"><?php echo $e($text('MR_STOP_SELL', 'Closed to sale')); ?></option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-3 mt-1">
+                            <?php foreach (['closed_arrival' => [$text('MR_ARRIVALS', 'Arrivals'), $text('MR_ARRIVAL_ANY', 'Every day'), $text('MR_ARRIVAL_SOME', 'Not on some days')], 'closed_departure' => [$text('MR_DEPARTURES', 'Departures'), $text('MR_DEPARTURE_ANY', 'Every day'), $text('MR_DEPARTURE_SOME', 'Not on some days')]] as $rule => [$label, $any, $some]): ?>
+                                <div class="col-md-6" data-mr-days="<?php echo $rule; ?>">
+                                    <label class="form-label small fw-semibold mb-1" for="mr-panel-<?php echo $rule; ?>"><?php echo $e($label); ?></label>
+                                    <select class="form-select" id="mr-panel-<?php echo $rule; ?>" data-mr-days-mode>
+                                        <option value="inherit"><?php echo $e($text('MR_RULE_INHERIT', 'Unchanged (general rule)')); ?></option>
+                                        <option value="any"><?php echo $e($any); ?></option>
+                                        <option value="some"><?php echo $e($some); ?></option>
+                                    </select>
+                                    <div class="d-flex flex-wrap gap-1 mt-2 d-none" data-mr-days-list>
+                                        <?php foreach ($weekdayShort as $day => $dayLabel): ?>
+                                            <input type="checkbox" class="btn-check" id="mr-panel-<?php echo $rule . '-' . (int) $day; ?>" value="<?php echo (int) $day; ?>" autocomplete="off">
+                                            <label class="btn btn-sm btn-outline-danger rounded-pill px-2" for="mr-panel-<?php echo $rule . '-' . (int) $day; ?>"><?php echo $e($dayLabel); ?></label>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <p class="form-text mt-2 mb-0"><?php echo $e($text('MR_RULES_HINT', 'An empty field keeps the rule of a longer period or of the whole hotel. Set 1 night to lift a minimum stay.')); ?></p>
+                    </div>
+                </section>
+
+                <!-- Section: Close Rooms -->
+                <section class="mr-section mr-period-card mb-0" data-mr-section="closing">
+                    <div class="mr-period-card__head">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="mr-period-card__icon mr-period-card__icon--closing" aria-hidden="true"><i class="fa-light fa-door-closed"></i></span>
+                            <div>
+                                <label class="form-check-label fw-bold mb-0 d-block" for="mr-toggle-closing"><?php echo $e($text('MR_CLOSE_ROOMS', 'Close rooms')); ?></label>
+                                <span class="small text-muted">Temporarily block rooms for maintenance or holds</span>
+                            </div>
+                        </div>
+                        <div class="form-check form-switch mr-section-toggle mb-0">
+                            <input class="form-check-input" type="checkbox" id="mr-toggle-closing" data-mr-toggle aria-label="<?php echo $e($text('MR_CLOSE_ROOMS', 'Close rooms')); ?>">
+                        </div>
+                    </div>
+                    <div class="mr-section-body mr-period-card__body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-semibold" for="mr-panel-quantity"><?php echo $e($text('MR_QUANTITY', 'Rooms')); ?></label>
+                                <input type="number" min="1" max="999" class="form-control" id="mr-panel-quantity" name="quantity" value="1">
+                            </div>
+                            <div class="col-md-9">
+                                <label class="form-label small fw-semibold" for="mr-panel-note"><?php echo $e($text('MR_NOTE', 'Note')); ?></label>
+                                <input type="text" maxlength="250" class="form-control" id="mr-panel-note" name="note" placeholder="e.g. Renovation, VIP hold…">
+                            </div>
+                        </div>
+                        <p class="form-text mt-2 mb-0"><?php echo $e($text('MR_CLOSING_HINT', 'Per room type. Closings add up; delete one to reopen.')); ?></p>
+                    </div>
+                </section>
+
+                <div class="mr-existing mt-3" data-mr-existing></div>
+            </form>
+            <div class="modal-footer mr-period-modal__foot">
+                <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal"><?php echo $e($text('MR_CANCEL', 'Cancel')); ?></button>
+                <button type="submit" form="mr-panel-form" class="btn btn-primary px-4" data-mr-save><i class="fa-light fa-fw fa-floppy-disk"></i> <?php echo $e($text('MR_SAVE', 'Save')); ?></button>
+            </div>
+        </div>
     </div>
 </div>
 

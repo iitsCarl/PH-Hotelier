@@ -946,36 +946,257 @@ html.dark .mr-mp-month.is-selected {
     grid-template-columns: 4rem auto 4rem auto minmax(6rem, 1fr) auto;
 }
 
-/* Side panel */
+/* Period modal (redesigned from side drawer) */
 
-.mr-panel {
-    width: min(30rem, 100vw);
+.mr-period-modal .mr-panel {
+    width: 100%;
+    border: 0;
+    border-radius: 1.2rem;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, .22);
+}
+
+.mr-period-modal__head {
+    padding: 1.15rem 1.5rem;
+    border-bottom: 1px solid var(--mr-line);
+    background: linear-gradient(135deg, rgba(128, 117, 255, .07), rgba(248, 250, 252, .95));
+}
+
+.mr-period-modal__badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: .9rem;
+    background: linear-gradient(135deg, var(--theme-color-1, #7c3aed), #9d4edd);
+    color: #fff;
+    font-size: 1.15rem;
+    box-shadow: 0 8px 18px rgba(124, 58, 237, .24);
+}
+
+.mr-period-modal__body {
+    padding: 1.35rem 1.5rem;
+    background: #f8fafc;
+}
+
+.mr-period-modal__foot {
+    padding: .95rem 1.5rem;
+    border-top: 1px solid var(--mr-line);
+    background: #fff;
+}
+
+.mr-period-top {
+    display: grid;
+    gap: 1rem;
+    padding: 1.1rem 1.2rem;
+    margin-bottom: 1rem;
+    border-radius: 1rem;
+    border: 1px solid rgba(15, 23, 42, .08);
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .03);
+}
+
+.mr-period-eyebrow {
+    font-size: .74rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--mr-muted);
+    margin-bottom: .55rem;
+}
+
+.mr-period-room-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+}
+
+.mr-period-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .4rem .82rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(15, 23, 42, .12);
+    background: #f8fafc;
+    color: #334155;
+    font-size: .83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s ease;
+    user-select: none;
+}
+
+.mr-period-chip__check {
+    display: none;
+    font-size: .75rem;
+}
+
+.mr-period-chip:hover {
+    border-color: var(--theme-color-1, #7c3aed);
+    color: var(--theme-color-1, #7c3aed);
+}
+
+.btn-check:checked + .mr-period-chip {
+    background: linear-gradient(135deg, var(--theme-color-1, #7c3aed), #9d4edd);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, .22);
+}
+
+.btn-check:checked + .mr-period-chip .mr-period-chip__check {
+    display: inline-block;
+}
+
+.mr-period-date-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: .65rem;
+}
+
+.mr-period-date-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    color: var(--mr-muted);
+    font-size: .95rem;
+}
+
+.mr-period-nights {
+    display: inline-flex;
+    align-items: center;
+    margin-top: .6rem;
+    padding: .28rem .75rem;
+    border-radius: 9999px;
+    background: rgba(124, 58, 237, .08);
+    color: var(--theme-color-1, #7c3aed);
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.mr-period-nights:empty {
+    display: none;
 }
 
 .mr-section {
-    border: 1px solid var(--mr-line);
-    border-radius: .6rem;
-    margin-bottom: .75rem;
-    padding: .7rem .85rem;
-    transition: border-color .15s, background-color .15s;
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 1rem;
+    margin-bottom: .9rem;
+    padding: 0;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .03);
+    transition: border-color .16s ease, box-shadow .16s ease;
+    overflow: hidden;
 }
 
 .mr-section.is-on {
-    background: rgba(128, 117, 255, .05);
-    border-color: var(--mr-accent);
+    border-color: rgba(124, 58, 237, .45);
+    box-shadow: 0 8px 24px rgba(124, 58, 237, .09);
+}
+
+.mr-period-card__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .95rem 1.2rem;
+    border-bottom: 1px solid transparent;
+    transition: background-color .16s ease, border-color .16s ease;
+}
+
+.mr-section.is-on .mr-period-card__head {
+    background: rgba(124, 58, 237, .04);
+    border-bottom-color: rgba(124, 58, 237, .12);
+}
+
+.mr-period-card__icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: .75rem;
+    font-size: 1rem;
+}
+
+.mr-period-card__icon--price {
+    background: rgba(16, 185, 129, .12);
+    color: #059669;
+}
+
+.mr-period-card__icon--rules {
+    background: rgba(59, 130, 246, .12);
+    color: #2563eb;
+}
+
+.mr-period-card__icon--closing {
+    background: rgba(239, 68, 68, .11);
+    color: #dc2626;
 }
 
 .mr-section-toggle {
-    margin-bottom: .5rem;
+    margin: 0;
+}
+
+.mr-section-toggle .form-check-input {
+    width: 2.6rem;
+    height: 1.4rem;
+    cursor: pointer;
+}
+
+.mr-period-card__body {
+    padding: 1rem 1.2rem 1.15rem;
 }
 
 .mr-section:not(.is-on) .mr-section-body {
-    opacity: .72;
+    display: none;
+}
+
+.mr-period-price-input .input-group-text {
+    background: rgba(16, 185, 129, .1);
+    border-color: rgba(16, 185, 129, .24);
+    color: #059669;
+}
+
+.mr-period-sub {
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: .75rem;
+    padding: .65rem .9rem;
+    background: #f8fafc;
+}
+
+.mr-period-sub > summary {
+    cursor: pointer;
+    font-size: .85rem;
+    font-weight: 600;
+    color: #334155;
+    list-style: none;
+}
+
+.mr-period-sub > summary::-webkit-details-marker {
+    display: none;
+}
+
+.mr-period-sub > summary::before {
+    content: "▸";
+    display: inline-block;
+    margin-right: .35rem;
+    color: var(--theme-color-1, #7c3aed);
+    transition: transform .15s ease;
+}
+
+.mr-period-sub[open] > summary::before {
+    transform: rotate(90deg);
 }
 
 .mr-weekdays {
     display: grid;
-    gap: .35rem;
+    gap: .4rem;
     grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
@@ -984,11 +1205,13 @@ html.dark .mr-mp-month.is-selected {
     display: block;
     text-align: center;
     text-transform: capitalize;
+    font-weight: 600;
+    margin-bottom: .2rem;
 }
 
 .mr-weekdays input {
-    padding-left: .3rem;
-    padding-right: .3rem;
+    padding-left: .25rem;
+    padding-right: .25rem;
     text-align: center;
 }
 
@@ -998,6 +1221,51 @@ html.dark .mr-mp-month.is-selected {
     display: flex;
     gap: .5rem;
     padding: .45rem 0;
+}
+
+/* Dark mode */
+html.dark .mr-period-modal__head {
+    background: linear-gradient(135deg, rgba(167, 139, 250, .14), var(--gogo-paper, #1f2430));
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .1));
+}
+
+html.dark .mr-period-modal__body {
+    background: var(--gogo-bg, #151821);
+}
+
+html.dark .mr-period-modal__foot,
+html.dark .mr-period-top,
+html.dark .mr-section {
+    background: var(--gogo-paper, #1f2430);
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .1));
+}
+
+html.dark .mr-period-chip,
+html.dark .mr-period-sub {
+    background: var(--gogo-subtle, rgba(255, 255, 255, .05));
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .12));
+    color: var(--gogo-text, #e2e8f0);
+}
+
+html.dark .mr-period-sub > summary {
+    color: var(--gogo-text-strong, #f8fafc);
+}
+
+html.dark .mr-period-nights {
+    background: rgba(167, 139, 250, .16);
+    color: #c4b5fd;
+}
+
+@media (max-width: 767.98px) {
+    .mr-period-date-row {
+        grid-template-columns: 1fr;
+    }
+    .mr-period-date-arrow {
+        display: none;
+    }
+    .mr-weekdays {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 }
 
 .mr-rates [aria-busy="true"],
