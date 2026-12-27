@@ -2671,8 +2671,16 @@ html.dark {
     --bs-body-bg: var(--gogo-bg);
     --bs-body-color: var(--gogo-text);
     --bs-heading-color: var(--gogo-text-strong);
+    --bs-emphasis-color: var(--gogo-text-strong);
     --bs-secondary-color: var(--gogo-text-secondary);
+    --bs-tertiary-color: #8f96a4;
+    --bs-secondary-bg: var(--gogo-subtle);
+    --bs-tertiary-bg: var(--gogo-subtle);
     --bs-border-color: var(--gogo-border-soft);
+    --bs-border-color-translucent: rgba(255, 255, 255, 0.12);
+    --gogo-muted: var(--gogo-text-secondary);
+    --mr-line: rgba(255, 255, 255, 0.1);
+    --mr-muted: var(--gogo-text-secondary);
 }
 
 /* Global typography, links, and Bootstrap utilities */
@@ -3366,4 +3374,215 @@ html.dark .gogo-confirm-btn--cancel {
 html.dark .gogo-confirm-btn--cancel:hover {
     background: rgba(255, 255, 255, 0.12);
     color: #ffffff;
+}
+
+/* ---------- Comprehensive Global Dark-Mode Safeguards (Icons, Fonts, Surfaces) ---------- */
+
+/* Icon picker tiles (Services, Facilities) */
+html.dark .mr-icon-picker {
+    background: var(--gogo-input-bg) !important;
+    border-color: var(--gogo-border) !important;
+    color: var(--gogo-text) !important;
+}
+
+html.dark .mr-icon-picker__group {
+    color: var(--gogo-text-secondary) !important;
+}
+
+html.dark .mr-icon-picker__icon {
+    background: var(--gogo-subtle) !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .mr-icon-picker__icon i {
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .mr-icon-picker__icon:hover {
+    background: var(--gogo-primary-soft) !important;
+    border-color: var(--gogo-primary) !important;
+    color: #ffffff !important;
+}
+
+html.dark .mr-icon-picker__icon:hover i {
+    color: #ffffff !important;
+}
+
+html.dark .mr-icon-picker__icon.is-active {
+    background: hsl(var(--primary)) !important;
+    border-color: hsl(var(--primary)) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px hsla(var(--primary) / 0.35);
+}
+
+html.dark .mr-icon-picker__icon.is-active i {
+    color: #ffffff !important;
+}
+
+html.dark .mr-icon-cell i {
+    color: var(--gogo-primary) !important;
+}
+
+/* Light surfaces & dark-text utilities must flip cleanly inside dark mode */
+html.dark .bg-white:not(.btn-close),
+html.dark .bg-light:not(.badge),
+html.dark .list-group-item,
+html.dark .dropdown-menu,
+html.dark .modal-content,
+html.dark .offcanvas,
+html.dark .popover {
+    background-color: var(--gogo-paper) !important;
+    border-color: var(--gogo-border) !important;
+    color: var(--gogo-text) !important;
+}
+
+html.dark .badge.bg-light,
+html.dark .badge.text-dark.border {
+    background-color: var(--gogo-subtle) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .text-dark:not(.bg-warning):not(.bg-info),
+html.dark .text-black {
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .btn-light,
+html.dark .btn-outline-dark {
+    background-color: var(--gogo-subtle) !important;
+    border-color: var(--gogo-border) !important;
+    color: var(--gogo-text-strong) !important;
+}
+
+html.dark .btn-light:hover,
+html.dark .btn-outline-dark:hover {
+    background-color: #363941 !important;
+    color: #ffffff !important;
+}
+
+html.dark .btn-outline-secondary {
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: var(--gogo-text) !important;
+}
+
+html.dark .btn-outline-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+}
+
+html.dark .btn-close {
+    filter: invert(1) grayscale(100%) brightness(190%);
+    opacity: 0.78;
+}
+
+html.dark .btn-close:hover {
+    opacity: 1;
+}
+
+/* Icons inherit readable contrast by default */
+html.dark .card-body i.text-muted,
+html.dark .card i.text-muted,
+html.dark main i.text-muted {
+    color: var(--gogo-text-secondary) !important;
+}
+
+html.dark .dropdown-item {
+    color: var(--gogo-text) !important;
+}
+
+html.dark .dropdown-item:hover,
+html.dark .dropdown-item:focus {
+    background-color: var(--gogo-subtle) !important;
+    color: #ffffff !important;
+}
+
+html.dark .dropdown-divider,
+html.dark hr,
+html.dark .border-top,
+html.dark .border-bottom {
+    border-color: var(--gogo-border-soft) !important;
+}
+
+/* Form controls, placeholders & disabled inputs */
+html.dark .form-control::placeholder,
+html.dark textarea::placeholder,
+html.dark input::placeholder {
+    color: #8b93a3 !important;
+    opacity: 1;
+}
+
+html.dark .form-control:disabled,
+html.dark .form-control[readonly],
+html.dark .form-select:disabled {
+    background-color: #1f2024 !important;
+    color: #9ba2b0 !important;
+    border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .input-group-text {
+    background-color: var(--gogo-subtle) !important;
+    border-color: var(--gogo-border) !important;
+    color: var(--gogo-text-strong) !important;
+}
+
+/* Native date/time/calendar icon color-scheme hint */
+html.dark input[type="date"],
+html.dark input[type="time"],
+html.dark input[type="datetime-local"],
+html.dark input[type="month"],
+html.dark select {
+    color-scheme: dark;
+}
+
+/* Global icon fallback inside card/tab headers & summary controls */
+html.dark .form-switch .form-check-input:not(:checked) {
+    background-color: #3a3d45;
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+html.dark .mr-period-chip i,
+html.dark .gogo-form-tabs__btn i,
+html.dark .mr-hotel-tabs .nav-link i {
+    color: currentColor;
+}
+
+html.dark .table {
+    --bs-table-color: var(--gogo-text);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--gogo-border-soft);
+    --bs-table-hover-color: var(--gogo-text-strong);
+    --bs-table-hover-bg: rgba(255, 255, 255, 0.04);
+    --bs-table-striped-color: var(--gogo-text);
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.025);
+}
+
+html.dark .table thead th {
+    color: var(--gogo-text-secondary) !important;
+    border-bottom-color: var(--gogo-border) !important;
+}
+
+html.dark .alert-info {
+    background-color: rgba(56, 189, 248, 0.12) !important;
+    border-color: rgba(56, 189, 248, 0.28) !important;
+    color: #bae6fd !important;
+}
+
+html.dark .alert-warning {
+    background-color: rgba(245, 158, 11, 0.14) !important;
+    border-color: rgba(245, 158, 11, 0.3) !important;
+    color: #fde68a !important;
+}
+
+html.dark .alert-success {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    border-color: rgba(16, 185, 129, 0.3) !important;
+    color: #a7f3d0 !important;
+}
+
+html.dark .alert-danger {
+    background-color: rgba(239, 68, 68, 0.14) !important;
+    border-color: rgba(239, 68, 68, 0.3) !important;
+    color: #fecaca !important;
 }
