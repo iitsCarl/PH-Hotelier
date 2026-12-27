@@ -134,7 +134,7 @@
     position: absolute;
     top: calc(100% + 0.5rem);
     left: 0;
-    z-index: 1050;
+    z-index: 1090;
     width: min(360px, 100%);
     padding: 1rem;
     background: var(--gogo-paper, #ffffff);
@@ -142,6 +142,17 @@
     border-radius: var(--border-radius-xl, 1.25rem);
     box-shadow: var(--shadow-lg, 0 14px 36px rgba(0, 0, 0, 0.14));
     display: none;
+}
+
+.form-aside .mr-tp-popover {
+    left: auto;
+    right: 0;
+    width: 318px;
+    max-width: calc(100vw - 2rem);
+}
+
+.mr-tp-field.is-open {
+    z-index: 1090;
 }
 
 .mr-tp-field.is-open .mr-tp-popover {

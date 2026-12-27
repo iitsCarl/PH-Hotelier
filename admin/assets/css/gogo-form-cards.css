@@ -5,6 +5,13 @@
     border-radius: 1rem;
     border: 1px solid rgba(15, 23, 42, .08);
     box-shadow: 0 6px 22px rgba(15, 23, 42, .04);
+    overflow: visible;
+}
+
+.gogo-modern-form .gogo-form-card:has(.is-open),
+.gogo-modern-form .admin-panel-card:has(.is-open) {
+    position: relative;
+    z-index: 30;
 }
 
 .gogo-modern-form .gogo-form-card__head {
@@ -13,6 +20,7 @@
     gap: .55rem;
     padding: .9rem 1.25rem;
     border-bottom: 1px solid rgba(15, 23, 42, .07);
+    border-radius: 1rem 1rem 0 0;
     font-weight: 700;
     font-size: .95rem;
 }
