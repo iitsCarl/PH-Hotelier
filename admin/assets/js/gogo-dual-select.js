@@ -67,13 +67,13 @@
         addAllBtn.type = 'button';
         addAllBtn.title = 'Add all visible';
         addAllBtn.setAttribute('aria-label', 'Add all visible');
-        addAllBtn.innerHTML = '<i class="fa-light fa-chevrons-right" aria-hidden="true"></i>';
+        addAllBtn.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 3.5 9 8l-4.5 4.5"/><path d="M9 3.5 13.5 8 9 12.5"/></svg>';
 
         var removeAllBtn = el('button', 'gogo-dl__arrow');
         removeAllBtn.type = 'button';
         removeAllBtn.title = 'Remove all';
         removeAllBtn.setAttribute('aria-label', 'Remove all');
-        removeAllBtn.innerHTML = '<i class="fa-light fa-chevrons-left" aria-hidden="true"></i>';
+        removeAllBtn.innerHTML = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 3.5 7 8l4.5 4.5"/><path d="M7 3.5 2.5 8 7 12.5"/></svg>';
 
         mid.appendChild(addAllBtn);
         mid.appendChild(removeAllBtn);
