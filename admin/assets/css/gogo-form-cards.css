@@ -924,6 +924,250 @@ html.dark .gogo-dl__item--selected {
     }
 }
 
+/* Global custom Select dropdown & visual Star Rating picker */
+.gogo-sel-native-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.gogo-stars {
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .5rem .7rem;
+    border-radius: .75rem;
+    border: 1px solid var(--bs-border-color, #dbe2ee);
+    background: var(--bs-body-bg, #fff);
+}
+
+.gogo-stars__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: .5rem;
+    background: transparent;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: transform .12s ease, color .12s ease, background-color .12s ease;
+}
+
+.gogo-stars__btn:hover {
+    transform: scale(1.12);
+    background: rgba(245, 158, 45, .12);
+}
+
+.gogo-stars__btn.is-filled {
+    color: #f59e2d;
+}
+
+.gogo-stars__label {
+    margin-left: auto;
+    padding: .18rem .58rem;
+    border-radius: 9999px;
+    background: rgba(245, 158, 45, .14);
+    color: #d97706;
+    font-size: .78rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.gogo-sel-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    width: 100%;
+    min-width: 0;
+    padding: .48rem .78rem;
+    border-radius: .72rem;
+    font-size: .88rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.gogo-sel-trigger.is-open,
+.gogo-sel-trigger:focus-visible {
+    border-color: var(--theme-color-1, #7c3aed);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, .14);
+    outline: 0;
+}
+
+.gogo-sel-trigger__text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gogo-sel-trigger__text.is-placeholder {
+    color: var(--bs-secondary-color, #94a3b8);
+    font-weight: 500;
+}
+
+.gogo-sel-trigger__chev {
+    display: inline-flex;
+    color: var(--bs-secondary-color, #94a3b8);
+    flex: none;
+    transition: transform .15s ease;
+}
+
+.gogo-sel-trigger.is-open .gogo-sel-trigger__chev {
+    transform: rotate(180deg);
+    color: var(--theme-color-1, #7c3aed);
+}
+
+.gogo-sel-menu {
+    position: fixed;
+    z-index: 1095;
+    border-radius: .9rem;
+    border: 1px solid rgba(15, 23, 42, .1);
+    background: #fff;
+    box-shadow: 0 18px 46px rgba(15, 23, 42, .18);
+    overflow: hidden;
+    animation: gogoTpPop .13s ease-out;
+}
+
+.gogo-sel-search-wrap {
+    padding: .5rem;
+    border-bottom: 1px solid rgba(15, 23, 42, .07);
+    background: #f8fafc;
+}
+
+.gogo-sel-search {
+    width: 100%;
+    padding: .38rem .68rem;
+    border: 1px solid rgba(15, 23, 42, .12);
+    border-radius: .55rem;
+    background: #fff;
+    color: #0f172a;
+    font-size: .82rem;
+    outline: 0;
+}
+
+.gogo-sel-search:focus {
+    border-color: var(--theme-color-1, #7c3aed);
+}
+
+.gogo-sel-list {
+    max-height: 248px;
+    overflow-y: auto;
+    padding: .35rem;
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+}
+
+.gogo-sel-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    width: 100%;
+    padding: .48rem .7rem;
+    border: 0;
+    border-radius: .58rem;
+    background: transparent;
+    color: #1e293b;
+    font-size: .86rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+.gogo-sel-opt:hover {
+    background: rgba(124, 58, 237, .09);
+    color: var(--theme-color-1, #7c3aed);
+}
+
+.gogo-sel-opt.is-selected {
+    background: rgba(124, 58, 237, .12);
+    color: var(--theme-color-1, #7c3aed);
+    font-weight: 700;
+}
+
+.gogo-sel-opt__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.gogo-sel-opt__check {
+    display: inline-flex;
+    flex: none;
+    color: var(--theme-color-1, #7c3aed);
+}
+
+.gogo-sel-empty {
+    padding: 1rem;
+    text-align: center;
+    font-size: .82rem;
+    color: #94a3b8;
+}
+
+html.dark .gogo-stars {
+    background: var(--gogo-input-bg, #1b1c20);
+    border-color: var(--gogo-border, rgba(255, 255, 255, .12));
+}
+
+html.dark .gogo-stars__btn:not(.is-filled) {
+    color: #4b5563;
+}
+
+html.dark .gogo-stars__label {
+    background: rgba(245, 158, 45, .18);
+    color: #fbbf24;
+}
+
+html.dark .gogo-sel-menu {
+    background: var(--gogo-paper, #222327);
+    border-color: var(--gogo-border, rgba(255, 255, 255, .12));
+    box-shadow: 0 22px 54px rgba(0, 0, 0, .5);
+}
+
+html.dark .gogo-sel-search-wrap {
+    background: var(--gogo-subtle, #2a2c31);
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .08));
+}
+
+html.dark .gogo-sel-search {
+    background: var(--gogo-input-bg, #1b1c20);
+    border-color: var(--gogo-border, rgba(255, 255, 255, .12));
+    color: #f1f5f9;
+}
+
+html.dark .gogo-sel-opt {
+    color: #e2e8f0;
+}
+
+html.dark .gogo-sel-opt:hover {
+    background: rgba(167, 139, 250, .14);
+    color: #f5d0fe;
+}
+
+html.dark .gogo-sel-opt.is-selected {
+    background: rgba(167, 139, 250, .2);
+    color: #ffffff;
+}
+
+html.dark .gogo-sel-opt__check {
+    color: #e879f9;
+}
+
 /* Dark mode */
 html.dark .gogo-modern-form .gogo-form-card,
 html.dark .gogo-modern-form .admin-panel-card {
