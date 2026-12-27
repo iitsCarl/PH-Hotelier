@@ -6,9 +6,9 @@ use DevCarl\Admin\Controllers\ModuleController;
 use DevCarl\Common\Services\Csrf;
 use DevCarl\Extensions\Multiresorts\Admin\Rates\RatesAccess;
 use DevCarl\Extensions\Multiresorts\Admin\Rates\RatesFormat;
+use DevCarl\Extensions\Multiresorts\Booking\BookingMailer;
 use DevCarl\Extensions\Multiresorts\Pricing\Stay;
 use DevCarl\Extensions\Multiresorts\Repositories\BookingRepository;
-use DevCarl\Extensions\Multiresorts\Repositories\CatalogRepository;
 use DevCarl\Extensions\Multiresorts\Services\PmsOperationsService;
 
 /**
@@ -146,7 +146,7 @@ final class PmsOperationsScreen extends ModuleController
         $ops->ensureOrNumber($id);
         $stayOps = $ops->getStayOps($id);
         $folio = $ops->computeFolio($booking, $stayOps);
-        $hotel = (new CatalogRepository($this->pms_db, RatesAccess::language()))->findHotelById((int) $booking['id_hotel']);
+        $hotel = (new BookingMailer($this->pms_db))->hotel($booking);
 
         $this->viewData = array_merge($this->viewData, [
             'booking' => $booking,

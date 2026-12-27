@@ -10,10 +10,13 @@ $cents = static fn(int $c) => $format->cents($c);
 $orNumber = (string) ($folio['orNumber'] ?? 'OR-DRAFT');
 $ref = (string) ($booking['reference'] ?? '');
 $guestName = trim((string) ($booking['firstname'] ?? '') . ' ' . (string) ($booking['lastname'] ?? '')) ?: 'Guest';
-$hotelTitle = $hotel !== null ? (string) $hotel->title : (defined('PMS_SITE_TITLE') ? (string) PMS_SITE_TITLE : 'PH Hotelier');
-$hotelAddr = $hotel !== null ? (string) $hotel->address : '';
-$hotelPhone = $hotel !== null ? (string) $hotel->phone : '';
-$hotelEmail = $hotel !== null ? (string) $hotel->email : '';
+$hotelRow = is_array($hotel ?? null) ? $hotel : [];
+$hotelTitle = trim((string) ($hotelRow['title'] ?? '')) !== ''
+    ? (string) $hotelRow['title']
+    : (defined('PMS_SITE_TITLE') ? (string) PMS_SITE_TITLE : 'PH Hotelier');
+$hotelAddr = (string) ($hotelRow['address'] ?? '');
+$hotelPhone = (string) ($hotelRow['phone'] ?? '');
+$hotelEmail = (string) ($hotelRow['email'] ?? '');
 $arrival = gmdate('M j, Y', (int) $booking['arrival']);
 $departure = gmdate('M j, Y', (int) $booking['departure']);
 $sc = $folio['scPwd'] ?? null;
