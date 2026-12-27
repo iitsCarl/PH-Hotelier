@@ -12,6 +12,7 @@
 						<xs:enumeration value="registered" />
 						<xs:enumeration value="hotel" />
 						<xs:enumeration value="receptionist" />
+						<xs:enumeration value="housekeeping" />
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:attribute>
@@ -180,7 +181,7 @@
 				<xs:simpleType>
                     <xs:annotation>
                         <xs:documentation>
-                            administrator,manager,editor,registered,hotel,receptionist
+                            administrator,manager,editor,registered,hotel,receptionist,housekeeping
                         </xs:documentation>
                     </xs:annotation>
 					<xs:restriction base="xs:string">

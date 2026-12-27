@@ -17,6 +17,7 @@ use DevCarl\Extensions\Multiresorts\Admin\HotelMapPicker;
 use DevCarl\Extensions\Multiresorts\Admin\HotelPaymentsScreen;
 use DevCarl\Extensions\Multiresorts\Admin\HotelTaxesScreen;
 use DevCarl\Extensions\Multiresorts\Admin\ImportXhr;
+use DevCarl\Extensions\Multiresorts\Admin\PmsOperationsScreen;
 use DevCarl\Extensions\Multiresorts\Admin\Rates\RatesXhr;
 use DevCarl\Extensions\Multiresorts\Calendars\CalendarTasks;
 use DevCarl\Extensions\Multiresorts\Account\AccountEraser;
@@ -117,6 +118,10 @@ class Extension extends \DevCarl\Common\Core\Extensions\Extension
         $registry->systemRoute($api . 'account', ['GET' => [MobileApiController::class, 'account'], 'OPTIONS' => [MobileApiController::class, 'account']]);
         $registry->systemRoute($api . 'account/profile', ['POST' => [MobileApiController::class, 'updateProfile'], 'OPTIONS' => [MobileApiController::class, 'updateProfile']]);
         $registry->systemRoute($api . 'reviews', ['POST' => [MobileApiController::class, 'submitReview'], 'OPTIONS' => [MobileApiController::class, 'submitReview']]);
+        $registry->systemRoute($api . 'booking/pass', ['GET' => [MobileApiController::class, 'bookingPass'], 'OPTIONS' => [MobileApiController::class, 'bookingPass']]);
+        $registry->systemRoute($api . 'booking/precheckin', ['POST' => [MobileApiController::class, 'preCheckIn'], 'OPTIONS' => [MobileApiController::class, 'preCheckIn']]);
+        $registry->systemRoute($api . 'booking/folio', ['GET' => [MobileApiController::class, 'bookingFolio'], 'OPTIONS' => [MobileApiController::class, 'bookingFolio']]);
+        $registry->systemRoute($api . 'frontdesk/summary', ['GET' => [MobileApiController::class, 'frontDeskSummary'], 'OPTIONS' => [MobileApiController::class, 'frontDeskSummary']]);
         $registry->cron(PaymentTasks::NAME, [PaymentTasks::class, 'expire'], PaymentTasks::INTERVAL, '[MR_TASK_UNPAID]');
         // Prices shown in the currency of the visitor: the rates of the European Central Bank (module exchange_rate).
         $registry->cron(ExchangeTasks::NAME, [ExchangeTasks::class, 'update'], ExchangeTasks::INTERVAL, '[MR_TASK_RATES]');
@@ -174,8 +179,9 @@ class Extension extends \DevCarl\Common\Core\Extensions\Extension
             ]);
         }
 
-        // Front-desk staff role available in both Single Resort and Multi-Resort modes.
+        // Front-desk & housekeeping staff roles available in both Single Resort and Multi-Resort modes.
         $registry->adminRole('receptionist', 'Receptionist');
+        $registry->adminRole('housekeeping', 'Housekeeping');
 
         if ($multi) {
             // Owners manage their own hotels, rooms, rates and bookings.
@@ -197,6 +203,11 @@ class Extension extends \DevCarl\Common\Core\Extensions\Extension
         $registry->adminView('booking', 'planning', [PlanningScreen::class, 'show'], 'view');
         $registry->adminXhr(PlanningXhr::NAME, [PlanningXhr::class, 'handle'], 'booking', 'edit');
         $registry->adminView('booking', 'edit', [BookingEditScreen::class, 'edit'], 'edit');
+        $registry->adminView('booking', 'frontdesk', [PmsOperationsScreen::class, 'frontdesk'], 'view');
+        $registry->adminView('booking', 'housekeeping', [PmsOperationsScreen::class, 'housekeeping'], 'view');
+        $registry->adminView('booking', 'reports', [PmsOperationsScreen::class, 'reports'], 'view');
+        $registry->adminView('booking', 'invoice', [PmsOperationsScreen::class, 'invoice'], 'view');
+        $registry->adminView('booking', 'folio', [PmsOperationsScreen::class, 'folioAction'], 'edit');
         $registry->adminXhr(BookingEditXhr::NAME, [BookingEditXhr::class, 'handle'], 'booking', 'edit');
         $registry->on('admin.list_actions', [AdminLinks::class, 'listActions']);
         $registry->on('admin.dashboard', [AdminLinks::class, 'dashboard']);

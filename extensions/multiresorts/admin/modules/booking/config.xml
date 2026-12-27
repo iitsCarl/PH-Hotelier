@@ -71,5 +71,6 @@
 		<user type="editor" permissions="no_access"/>
 		<user type="hotel" permissions="view,edit"/>
 		<user type="receptionist" permissions="view,edit"/>
+		<user type="housekeeping" permissions="view"/>
 	</roles>
 </module>

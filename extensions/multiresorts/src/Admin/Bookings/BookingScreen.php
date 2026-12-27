@@ -18,6 +18,7 @@ use DevCarl\Extensions\Multiresorts\Repositories\BookingRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\CalendarRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\PaymentRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\PlanningRepository;
+use DevCarl\Extensions\Multiresorts\Services\PmsOperationsService;
 
 /**
  * Booking sheet of the administration (module=booking&view=form&id=…): the
@@ -89,6 +90,17 @@ class BookingScreen extends ModuleController
         }
 
         $mailer = new BookingMailer($this->pms_db);
+        $ops = new PmsOperationsService($this->pms_db);
+        $stayOps = $ops->getStayOps($id);
+        $folio = $ops->computeFolio($booking, $stayOps);
+        $unitHousekeeping = [];
+        foreach ($booking['rooms'] ?? [] as $room) {
+            $rId = (int) ($room['id_room'] ?? 0);
+            $u = isset($room['unit']) ? (int) $room['unit'] : 0;
+            if ($rId > 0 && $u > 0) {
+                $unitHousekeeping[$rId . '_' . $u] = $ops->getHousekeeping($rId, $u);
+            }
+        }
         $this->viewData = array_merge($this->viewData, [
             'booking' => $booking,
             'bookingOrigin' => $origin,
@@ -100,6 +112,9 @@ class BookingScreen extends ModuleController
             'canEdit' => $this->adminContext->editAllowed,
             'bookingFormat' => new RatesFormat(),
             'bookingUnits' => $this->unitNames((int) $booking['id_hotel']),
+            'stayOps' => $stayOps,
+            'bookingFolio' => $folio,
+            'unitHousekeeping' => $unitHousekeeping,
             'csrf_token' => Csrf::generateToken()
         ]);
         $this->render('detail', 'module', $this->module->name);

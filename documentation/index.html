@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PH Hotelier — System Documentation</title>
+  <style>
+    :root {
+      --navy: #16243d;
+      --navy-2: #1f3354;
+      --amber: #f59e2d;
+      --amber-soft: #fff4e0;
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #059669;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+    }
+    html.dark {
+      --bg: #0d1321;
+      --surface: #151e31;
+      --surface-2: #1d2840;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #263450;
+      --amber-soft: rgba(245, 158, 45, .14);
+      --code-bg: #0a0f1a;
+      --code-fg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--navy);
+      color: #e2e8f0;
+      padding: 1.25rem 1rem 2rem;
+      border-right: 1px solid rgba(255, 255, 255, .08);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .12);
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--amber);
+      color: var(--navy);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .brand strong { display: block; font-size: 1rem; color: #fff; line-height: 1.1; }
+    .brand small { color: #94a3b8; font-size: .75rem; }
+    .search-box {
+      width: 100%;
+      padding: .55rem .75rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      background: rgba(255, 255, 255, .08);
+      color: #fff;
+      font-size: .88rem;
+      margin-bottom: .9rem;
+    }
+    .search-box::placeholder { color: #94a3b8; }
+    nav a {
+      display: block;
+      padding: .42rem .65rem;
+      border-radius: 7px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: .88rem;
+      margin-bottom: .15rem;
+      transition: background .15s, color .15s;
+    }
+    nav a:hover, nav a.active {
+      background: rgba(245, 158, 45, .16);
+      color: var(--amber);
+      font-weight: 600;
+    }
+    .nav-group {
+      font-size: .68rem;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: #64748b;
+      font-weight: 700;
+      margin: 1rem .65rem .35rem;
+    }
+    main {
+      padding: 2rem 3rem 4rem;
+      max-width: 1020px;
+      width: 100%;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: .45rem .85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: .84rem;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff;
+      padding: 2rem 2.25rem;
+      border-radius: 18px;
+      margin-bottom: 2rem;
+      border-bottom: 4px solid var(--amber);
+    }
+    .hero h1 { margin: 0 0 .4rem; font-size: 2rem; line-height: 1.2; }
+    .hero p { margin: 0; color: #cbd5e1; max-width: 68ch; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+    .pill {
+      display: inline-block;
+      padding: .24rem .7rem;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+    }
+    .pill--amber { background: var(--amber); color: var(--navy); }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.65rem 1.85rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, .03);
+    }
+    section h2 {
+      margin: 0 0 .75rem;
+      font-size: 1.35rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding-bottom: .55rem;
+      border-bottom: 1px solid var(--border);
+    }
+    section h2::before {
+      content: "";
+      width: 5px;
+      height: 20px;
+      border-radius: 4px;
+      background: var(--amber);
+      display: inline-block;
+    }
+    h3 { font-size: 1.02rem; margin: 1.25rem 0 .45rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: .9rem;
+      margin-top: .75rem;
+    }
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+    }
+    .card strong { display: block; margin-bottom: .25rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: .85rem 0;
+      font-size: .88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: .6rem .75rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-size: .74rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: .85em;
+      background: var(--surface-2);
+      padding: .12rem .36rem;
+      border-radius: 5px;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 1rem 1.15rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: .84rem;
+      line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; color: inherit; }
+    .callout {
+      padding: .85rem 1rem;
+      border-left: 4px solid var(--amber);
+      background: var(--amber-soft);
+      border-radius: 8px;
+      margin: .9rem 0;
+      font-size: .9rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: .14rem .48rem;
+      border-radius: 5px;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+    .badge-get { background: #dcfce7; color: #166534; }
+    .badge-post { background: #dbeafe; color: #1e40af; }
+    .hidden { display: none !important; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: .84rem;
+      margin-top: 2rem;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { position: relative; height: auto; }
+      main { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">
+      <div class="brand-mark">PH</div>
+      <div>
+        <strong>PH Hotelier</strong>
+        <small>DevCarl CMS Docs</small>
+      </div>
+    </div>
+    <input type="search" id="docSearch" class="search-box" placeholder="Search documentation..." aria-label="Search documentation">
+    <nav id="sideNav">
+      <div class="nav-group">Getting Started</div>
+      <a href="#overview">System Overview</a>
+      <a href="#architecture">Architecture &amp; Stack</a>
+      <a href="#install">Installation &amp; Setup</a>
+      <a href="#server">Nginx, CloudPanel &amp; Cron</a>
+      <div class="nav-group">Core PMS &amp; Operations</div>
+      <a href="#modes">Single vs Multi-Resort</a>
+      <a href="#roles">Roles &amp; Permissions</a>
+      <a href="#frontdesk">Front Desk &amp; Lifecycle</a>
+      <a href="#housekeeping">Housekeeping Board</a>
+      <a href="#folio">Folio, Receipts &amp; SC/PWD</a>
+      <a href="#reports">Reports &amp; CSV Export</a>
+      <div class="nav-group">Payments &amp; Sync</div>
+      <a href="#xendit">Xendit Payments &amp; Webhooks</a>
+      <a href="#ical">OTA / iCal Sync</a>
+      <div class="nav-group">Mobile &amp; API</div>
+      <a href="#api">REST API Reference</a>
+      <a href="#flutter">Flutter Mobile App</a>
+      <div class="nav-group">Support</div>
+      <a href="#troubleshooting">Troubleshooting &amp; FAQ</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <span style="font-size:.86rem;color:var(--muted)">Complete Guide &bull; Web CMS, Admin PMS &amp; Flutter App</span>
+      <button type="button" class="theme-btn" id="themeToggle">Toggle Dark Mode</button>
+    </div>
+
+    <div class="hero">
+      <h1>PH Hotelier Documentation</h1>
+      <p>Everything you need to install, operate, customize, and connect the PH Hotelier booking platform (DevCarl CMS + MultiResorts PMS + Xendit + Flutter mobile app).</p>
+      <div class="pill-row">
+        <span class="pill pill--amber">PHP 8.2+ &amp; MySQL/MariaDB</span>
+        <span class="pill">Namespace: DevCarl\</span>
+        <span class="pill">CLI: bin/hotelier</span>
+        <span class="pill">Xendit + QRPh + GCash</span>
+        <span class="pill">Flutter 3.x Mobile App</span>
+        <span class="pill">Zero-Migration PMS Ops</span>
+      </div>
+    </div>
+
+    <section id="overview">
+      <h2>System Overview</h2>
+      <p><strong>PH Hotelier</strong> is a full-stack hotel and resort reservation platform built for Philippine hospitality operations with native <code>₱</code> (PHP) currency, <code>Asia/Manila</code> timezone, 12-hour clock formatting, and BIR-style Official Receipt generation.</p>
+      <div class="grid">
+        <div class="card"><strong>Guest Website</strong>Property &amp; room showcase, quick-view modals, live date-range search, extras, activities, promo codes, guest account area, and online cancellation.</div>
+        <div class="card"><strong>Admin PMS Suite</strong>Front Desk Board, Housekeeping Board, visual room Planning grid, Revenue Reports (ADR/RevPAR/Occupancy) with CSV export, and printable Official Receipts.</div>
+        <div class="card"><strong>Flutter Mobile App</strong>Guest-ready iOS/Android app synced live to the same REST API with Digital QR Check-In Pass, Mobile Pre-Check-In, Folio viewer, and reviews.</div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <h2>Architecture &amp; Stack</h2>
+      <table>
+        <thead><tr><th>Layer</th><th>Location / Technology</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Core CMS &amp; Admin</td><td><code>admin/</code>, <code>common/</code></td><td>Bootstrap 5 Gogo admin theme with full Light &amp; Dark mode, custom dropdowns, 12hr time picker, and searchable dual-select.</td></tr>
+          <tr><td>Root PHP Namespace</td><td><code>DevCarl\</code></td><td>PSR-4 autoloaded via <code>common/core/Autoloader.php</code>.</td></tr>
+          <tr><td>Hotel / PMS Engine</td><td><code>extensions/multiresorts/</code></td><td>Booking engine, rates, taxes, Xendit payments, iCal sync, PMS ops, and REST JSON API.</td></tr>
+          <tr><td>Operational Storage</td><td><code>pm_option</code> via <code>OptionStore</code></td><td>Stay lifecycle, housekeeping states, pre-check-in cards, incidental folio charges, SC/PWD flags, and OR sequence numbers require <strong>zero schema migrations</strong>.</td></tr>
+          <tr><td>CLI Runner</td><td><code>bin/hotelier</code></td><td>Runs scheduled cron tasks, extension checks, and diagnostics.</td></tr>
+          <tr><td>Mobile Client</td><td><code> Hotel App/</code></td><td>Flutter app consuming <code>/multiresorts/api/v1/*</code>.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="install">
+      <h2>Installation &amp; Setup</h2>
+      <ol>
+        <li>Upload or clone the <strong>Hotel</strong> repository into your web root (e.g., <code>/home/site/htdocs/hotel.yourdomain.com</code>).</li>
+        <li>Create a MySQL/MariaDB database and user.</li>
+        <li>Open <code>https://yourdomain.com/admin/module=setup</code> in your browser and complete the step-by-step installer wizard (Requirements &rarr; Database &rarr; Site &amp; Admin Account &rarr; Finish).</li>
+        <li>Verify <code>config/config.php</code> was generated and never commit it to Git.</li>
+        <li>Log into <code>/admin</code>, configure your property under <strong>Catalogue &rarr; My property</strong>, add rooms, and set rates under <strong>Pricing</strong>.</li>
+      </ol>
+      <div class="callout"><strong>Local Dev Tip (XAMPP macOS):</strong> Run PHP with <code>php -d pdo_mysql.default_socket=/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock -S 127.0.0.1:8088 router.php</code> so PDO connects smoothly to XAMPP MariaDB.</div>
+    </section>
+
+    <section id="server">
+      <h2>Nginx, CloudPanel &amp; Cron</h2>
+      <p>Ensure Nginx routes clean URLs to <code>index.php?$args</code> and serves <code>/admin/assets/</code> directly. Add the single cron job below in CloudPanel or crontab (runs every 5 minutes):</p>
+      <pre><code>*/5 * * * * /usr/bin/php8.3 /home/ivancarl-hotel/htdocs/hotel.ivancarl.dev/bin/hotelier cron &gt;/dev/null 2&gt;&amp;1</code></pre>
+      <p>You can test the CLI at any time with:</p>
+      <pre><code>php bin/hotelier help
+php bin/hotelier extension:list</code></pre>
+      <div class="callout"><strong>Permission Fix for <code>git pull</code> on CloudPanel:</strong> If <code>git pull</code> reports permission denied in <code>.git/objects</code>, run as root:<br><code>chown -R ivancarl-hotel:ivancarl-hotel /home/ivancarl-hotel/htdocs/hotel.ivancarl.dev &amp;&amp; chmod -R u+rwX /home/ivancarl-hotel/htdocs/hotel.ivancarl.dev/.git</code></div>
+    </section>
+
+    <section id="modes">
+      <h2>Single Resort vs Multi-Resort Mode</h2>
+      <p>Switch modes anytime in <strong>Admin &rarr; Settings &rarr; General</strong>:</p>
+      <ul>
+        <li><strong>Single Resort Mode:</strong> Focuses on your primary property. The frontend and mobile app hide the multi-property switcher and display only the default property.</li>
+        <li><strong>Multi-Resort Mode:</strong> Unlocks multiple properties, destinations, owner accounts (<code>hotel</code> role), and per-property tax/payment overrides.</li>
+      </ul>
+    </section>
+
+    <section id="roles">
+      <h2>Roles &amp; Permissions</h2>
+      <p>Module-level permissions can be customized per user inside <strong>Admin &rarr; Admin &rarr; Users &rarr; Permissions</strong>.</p>
+      <table>
+        <thead><tr><th>Role</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>administrator</code></td><td>Full system access across all settings, users, catalogue, rates, and bookings.</td></tr>
+          <tr><td><code>manager</code></td><td>Daily operations, bookings, reporting, catalogue, and pricing management.</td></tr>
+          <tr><td><code>receptionist</code></td><td>Front-desk preset: walk-in bookings, confirming reservations, check-in/out, recording payments, and printing receipts.</td></tr>
+          <tr><td><code>housekeeping</code></td><td>Read-only booking access with full control over the Housekeeping Board room-unit status updates.</td></tr>
+          <tr><td><code>hotel</code></td><td>Multi-Resort property owner scoped strictly to their assigned hotels, rooms, rates, and bookings.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="frontdesk">
+      <h2>Front Desk &amp; Stay Lifecycle</h2>
+      <p>Access via <strong>Bookings &rarr; Front Desk</strong> (<code>module=booking&amp;view=frontdesk</code>):</p>
+      <ul>
+        <li><strong>Today's Queues:</strong> Instant tabs for <em>Arrivals</em>, <em>Departures</em>, <em>In House</em>, and <em>Pending / Awaiting</em>.</li>
+        <li><strong>Cash Today Shift Card:</strong> Sums confirmed cash receipts collected on the selected date.</li>
+        <li><strong>1-Click Actions:</strong> Check In, Check Out, mark No-Show, open Official Receipt, or jump to Walk-In Booking.</li>
+        <li><strong>Housekeeping Guardrail:</strong> Checking in a guest whose assigned room unit is marked <em>Dirty</em> or <em>Out of Order</em> displays a clear warning banner on the booking sheet.</li>
+        <li><strong>Auto-Dirty on Checkout:</strong> Checking out automatically transitions every assigned room unit to <code>dirty</code> on the Housekeeping Board.</li>
+      </ul>
+    </section>
+
+    <section id="housekeeping">
+      <h2>Housekeeping Board</h2>
+      <p>Access via <strong>Bookings &rarr; Housekeeping</strong> (<code>module=booking&amp;view=housekeeping</code>). Every physical room unit displays its current occupancy, guest departure date, assigned staff member, notes, and last update timestamp in 12-hour format.</p>
+      <div class="grid">
+        <div class="card"><strong>Clean</strong>Sanitized and ready for guest arrival.</div>
+        <div class="card"><strong>Dirty</strong>Needs cleaning (auto-set on guest check-out).</div>
+        <div class="card"><strong>Inspected</strong>Supervisor-verified and VIP-ready.</div>
+        <div class="card"><strong>Out of Order</strong>Blocked for maintenance or repair.</div>
+      </div>
+    </section>
+
+    <section id="folio">
+      <h2>Incidental Folio, Official Receipts &amp; PH SC/PWD</h2>
+      <p>Open any booking sheet to manage incidental charges (mini-bar, restaurant, late check-out, early check-in, laundry, damage, deposit) and apply Philippine statutory discounts.</p>
+      <ul>
+        <li><strong>Sequential OR Numbers:</strong> Auto-generated as <code>OR-YYYY-NNNNN</code> the first time an Official Receipt / Folio or Digital Pass is opened.</li>
+        <li><strong>RA 9994 / RA 10754 SC &amp; PWD Calculation:</strong> Strips 12% VAT from the gross folio total first, marks the net amount as VAT-Exempt Sales, and deducts 20% off the net total.</li>
+        <li><strong>Printable View:</strong> Click <strong>Receipt / Folio</strong> (<code>module=booking&amp;view=invoice&amp;id=...</code>) for a clean print/PDF layout with an inline SVG verification code.</li>
+      </ul>
+    </section>
+
+    <section id="reports">
+      <h2>Revenue &amp; Operations Reports</h2>
+      <p>Access via <strong>Bookings &rarr; Reports</strong> (<code>module=booking&amp;view=reports</code>) with date-range pickers and quick presets (<em>Last 7 days</em>, <em>Last 30 days</em>, <em>This Month</em>, <em>Year to Date</em>):</p>
+      <ul>
+        <li><strong>Occupancy %:</strong> Room nights sold &divide; available room nights.</li>
+        <li><strong>ADR:</strong> Average Daily Rate (gross revenue &divide; room nights sold).</li>
+        <li><strong>RevPAR:</strong> Revenue Per Available Room (gross revenue &divide; available room nights).</li>
+        <li><strong>Collections by Method &amp; Booking Sources:</strong> Visual horizontal bar breakdowns.</li>
+        <li><strong>1-Click CSV Export:</strong> Appends <code>&amp;format=csv</code> for Excel / accounting import.</li>
+      </ul>
+    </section>
+
+    <section id="xendit">
+      <h2>Xendit Payments &amp; Webhooks</h2>
+      <p>Configure your Xendit Secret API Key and Callback Verification Token under <strong>Admin &rarr; Settings &rarr; Payments</strong> (or per property in Multi-Resort mode).</p>
+      <ul>
+        <li><strong>Required Key Permissions:</strong> Ensure your Xendit API key has <strong>Write</strong> access on <em>Invoices</em> / <em>Money-in</em> so Xendit does not respond with <code>403 Forbidden</code>.</li>
+        <li><strong>Webhook URL:</strong> Point Xendit's Invoice Paid callback to:<br><code>https://yourdomain.com/multiresorts/webhooks/xendit</code></li>
+      </ul>
+    </section>
+
+    <section id="ical">
+      <h2>OTA / iCal Calendar Sync</h2>
+      <p>Two-way iCal sync under <strong>Catalogue &rarr; My property &rarr; Calendars</strong> connects rooms with Airbnb, Booking.com, Vrbo, and Google Calendar. Incoming stays are automatically tagged by platform and sync on the <code>bin/hotelier cron</code> schedule.</p>
+    </section>
+
+    <section id="api">
+      <h2>REST API Reference (v1)</h2>
+      <p>Base URL: <code>https://yourdomain.com/multiresorts/api/v1/</code>. CORS and <code>OPTIONS</code> preflight are enabled for mobile/web clients. Protected endpoints use <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+      <table>
+        <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>bootstrap</code></td><td>App config, mode, currency, properties, rooms, activities, countries.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>hotels</code> / <code>hotels/detail</code></td><td>List properties or inspect one with services, reviews, payment methods.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>rooms</code> / <code>availability</code></td><td>Room catalog and live stay quotes by date/guests.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>services</code> / <code>activities</code></td><td>Extras and bookable activity schedules.</td></tr>
+          <tr><td><span class="badge badge-post">POST</span></td><td><code>quote</code> / <code>bookings</code></td><td>Live server-side quote calculation and booking creation.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>bookings/lookup</code></td><td>Guest lookup by <code>reference</code> and <code>email</code>.</td></tr>
+          <tr><td><span class="badge badge-post">POST</span></td><td><code>bookings/cancel</code></td><td>Online guest cancellation.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>booking/pass</code></td><td>Digital QR check-in pass, OR#, stage, room unit &amp; housekeeping state.</td></tr>
+          <tr><td><span class="badge badge-post">POST</span></td><td><code>booking/precheckin</code></td><td>Submit ID, ETA, vehicle plate, SC/PWD request, and digital consent.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>booking/folio</code></td><td>Itemized guest folio, incidental charges, VAT &amp; SC/PWD breakdown.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>frontdesk/summary</code></td><td>Staff-only arrivals/departures/in-house/cash/housekeeping counters.</td></tr>
+          <tr><td><span class="badge badge-post">POST</span></td><td><code>auth/login</code> / <code>auth/register</code> / <code>auth/logout</code></td><td>Bearer token authentication (30-day TTL).</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>account</code> / <code>POST account/profile</code></td><td>Signed-in profile &amp; reservation history.</td></tr>
+          <tr><td><span class="badge badge-post">POST</span></td><td><code>reviews</code></td><td>Submit guest stay review.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="flutter">
+      <h2>Flutter Mobile App</h2>
+      <p>Located in the sibling <code> Hotel App</code> folder (Flutter 3.x). It shares the PH Hotelier navy &amp; amber identity and syncs directly with the backend API.</p>
+      <ul>
+        <li><strong>Single vs Multi-Resort Aware:</strong> Automatically hides <em>Our Properties</em> in Single Resort mode and shows all properties in Multi-Resort mode.</li>
+        <li><strong>Stay Operations Sheets:</strong> Built-in bottom sheets on every reservation card for <em>Digital Pass</em> (QR matrix), <em>Mobile Pre-Check-In</em>, <em>Guest Folio / Official Receipt</em>, and <em>Leave Review</em>.</li>
+        <li><strong>Server Switching:</strong> Switch between Live (<code>https://hotel.ivancarl.dev</code>) and Localhost anytime under <strong>Account &rarr; Server URL</strong>.</li>
+      </ul>
+      <pre><code>cd " Hotel App"
+flutter pub get
+flutter run</code></pre>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>Troubleshooting &amp; FAQ</h2>
+      <table>
+        <thead><tr><th>Issue</th><th>Solution</th></tr></thead>
+        <tbody>
+          <tr><td>Xendit says <em>"Online payment is unavailable"</em></td><td>Check <code>php/error.log</code>. A <code>403</code> error means your Xendit API key needs <em>Write</em> permission on Invoices.</td></tr>
+          <tr><td>New admin modules missing after update</td><td>Ensure <code>admin/includes/config.xsd</code> includes the role enum (<code>receptionist</code>, <code>housekeeping</code>) and refresh the admin page.</td></tr>
+          <tr><td>Flutter Hot Reload rejected</td><td>Perform a full Hot Restart (<code>R</code>) after editing model fields or providers.</td></tr>
+          <tr><td>Map tiles show <em>"API KEY REQUIRED"</em></td><td>Supply a CARTO API key or switch the Leaflet tile URL in <code>MapConfig.php</code> to a keyless tile provider such as Esri World Street Map.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>PH Hotelier &bull; DevCarl CMS Documentation &bull; Built for Philippine Hospitality</footer>
+  </main>
+</div>
+
+<script>
+  (function () {
+    const html = document.documentElement;
+    const toggle = document.getElementById('themeToggle');
+    if (localStorage.getItem('phh-docs-theme') === 'dark') {
+      html.classList.add('dark');
+    }
+    toggle.addEventListener('click', function () {
+      html.classList.toggle('dark');
+      localStorage.setItem('phh-docs-theme', html.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    const search = document.getElementById('docSearch');
+    const sections = Array.from(document.querySelectorAll('main section'));
+    const links = Array.from(document.querySelectorAll('#sideNav a'));
+    search.addEventListener('input', function () {
+      const q = search.value.trim().toLowerCase();
+      sections.forEach(function (sec) {
+        const match = !q || sec.textContent.toLowerCase().includes(q);
+        sec.classList.toggle('hidden', !match);
+        const link = links.find(function (a) { return a.getAttribute('href') === '#' + sec.id; });
+        if (link) link.classList.toggle('hidden', !match);
+      });
+    });
+
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          links.forEach(function (a) {
+            a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-20% 0px -65% 0px' });
+    sections.forEach(function (sec) { observer.observe(sec); });
+  })();
+</script>
+</body>
+</html>

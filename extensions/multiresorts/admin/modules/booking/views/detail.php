@@ -5,6 +5,7 @@ use DevCarl\Common\Utils\UrlUtils;
 use DevCarl\Extensions\Multiresorts\Booking\BookingStatus;
 use DevCarl\Extensions\Multiresorts\Payments\PaymentMethod;
 use DevCarl\Extensions\Multiresorts\Repositories\PaymentRepository;
+use DevCarl\Extensions\Multiresorts\Services\PmsOperationsService;
 
 debug_backtrace() || die('Direct access not permitted');
 
@@ -119,6 +120,25 @@ if ($initials === '') {
 }
 $normalizeText = static function (string $val): string {
     return strtolower(trim((string) preg_replace('/[^a-z0-9]+/i', '', $val)));
+};
+$opsData = is_array($stayOps ?? null) ? $stayOps : [];
+$folioData = is_array($bookingFolio ?? null) ? $bookingFolio : [];
+$hkMap = is_array($unitHousekeeping ?? null) ? $unitHousekeeping : [];
+$stayStage = (string) ($opsData['stage'] ?? PmsOperationsService::STAGE_EXPECTED);
+$dirtyAssignedUnits = [];
+foreach ($booking['rooms'] ?? [] as $r) {
+    $rKey = (int) ($r['id_room'] ?? 0) . '_' . (int) ($r['unit'] ?? 0);
+    $uHk = $hkMap[$rKey] ?? null;
+    if (is_array($uHk) && in_array($uHk['status'] ?? '', [PmsOperationsService::HK_DIRTY, PmsOperationsService::HK_OOO], true)) {
+        $uName = $bookingUnits[(int) $r['id_room']][(int) $r['unit']] ?? ('Unit ' . (int) $r['unit']);
+        $dirtyAssignedUnits[] = $uName . ' (' . (PmsOperationsService::HK_LABELS[$uHk['status']] ?? $uHk['status']) . ')';
+    }
+}
+$stageBadgeHtml = match ($stayStage) {
+    PmsOperationsService::STAGE_CHECKED_IN => '<span class="badge rounded-pill bg-success"><i class="fa-light fa-door-open me-1"></i>Checked In</span>',
+    PmsOperationsService::STAGE_CHECKED_OUT => '<span class="badge rounded-pill bg-secondary"><i class="fa-light fa-door-closed me-1"></i>Checked Out</span>',
+    PmsOperationsService::STAGE_NO_SHOW => '<span class="badge rounded-pill bg-danger"><i class="fa-light fa-user-slash me-1"></i>No Show</span>',
+    default => '',
 };
 ?>
 
@@ -461,6 +481,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
             $contentHeaderIcon = defined('ICON') ? ICON : 'calendar-check';
             $contentHeaderSubtitle = '<p class="mb-0 mt-1 d-flex flex-wrap align-items-center gap-2">'
                 . '<span class="badge rounded-pill bg-' . $statusTones[$status] . '">' . $e($statusLabel($status)) . '</span>'
+                . $stageBadgeHtml
                 . (!$imported ? '<span class="badge rounded-pill bg-' . $payBadgeTone . '">' . $e($payBadgeLabel) . '</span>' : '')
                 . ($unplacedRooms > 0 ? '<span class="badge rounded-pill bg-warning text-dark"><i class="fa-light fa-triangle-exclamation"></i> ' . $e($unplacedRooms === 1 ? '1 room to assign' : $unplacedRooms . ' rooms to assign') . '</span>' : '')
                 . ($status === BookingStatus::CANCELLED && ($booking['cancelled_by'] ?? '') === 'guest'
@@ -471,6 +492,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
             $contentHeaderActions = ($canEdit && $status !== BookingStatus::CANCELLED && !$imported
                     ? '<a class="btn btn-primary" href="module=booking&amp;view=edit&amp;id=' . (int) $booking['id'] . '"><i class="fa-light fa-fw fa-pen"></i> ' . $e($text('MR_EDIT', 'Change')) . '</a> '
                     : '')
+                . '<a class="btn btn-outline-primary" href="module=booking&amp;view=invoice&amp;id=' . (int) $booking['id'] . '"><i class="fa-light fa-fw fa-receipt"></i> Receipt / Folio</a> '
                 . '<a class="btn btn-outline-secondary" href="module=booking&amp;view=planning&amp;hotel=' . (int) $booking['id_hotel'] . '&amp;from=' . $e(gmdate('Y-m-d', (int) $booking['arrival'] - 2 * 86400)) . '">'
                 . '<i class="fa-light fa-fw fa-calendar-days"></i> ' . $e($text('MR_PLANNING', 'Planning')) . '</a> '
                 . '<a class="btn btn-outline-secondary" href="module=booking&amp;view=list"><i class="fa-light fa-fw fa-arrow-left"></i> ' . $e($text('MR_BACK_TO_LIST', 'Bookings')) . '</a>';
@@ -804,10 +826,217 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                             </div>
                         </div>
                     <?php endif; ?>
+
+                    <!-- Incidental Folio Charges & PH SC/PWD Discount -->
+                    <?php if (!$imported):
+                        $folioCharges = $folioData['charges'] ?? [];
+                        $scPwd = $folioData['scPwd'] ?? null;
+                        $scEnabled = is_array($scPwd) && !empty($scPwd['enabled']);
+                        ?>
+                        <div class="card mr-bk-card mb-4">
+                            <div class="mr-bk-card__head">
+                                <h2 class="mr-bk-card__title"><i class="fa-light fa-receipt" aria-hidden="true"></i> Incidental Folio Charges</h2>
+                                <?php if (!empty($folioData['orNumber'])): ?>
+                                    <span class="mr-bk-ref"><?php echo $e($folioData['orNumber']); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="card-body">
+                                <?php if ($folioCharges !== []): ?>
+                                    <div class="table-responsive mb-3">
+                                        <table class="table table-sm mr-bk-table align-middle mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Item</th>
+                                                    <th>Category</th>
+                                                    <th class="text-end">Qty</th>
+                                                    <th class="text-end">Amount</th>
+                                                    <th></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <?php foreach ($folioCharges as $chg): ?>
+                                                    <tr>
+                                                        <td class="fw-semibold"><?php echo $e($chg['title']); ?></td>
+                                                        <td><span class="badge bg-light text-dark border"><?php echo $e(PmsOperationsService::FOLIO_CATEGORIES[$chg['category']] ?? $chg['category']); ?></span></td>
+                                                        <td class="text-end"><?php echo (int) ($chg['qty'] ?? 1); ?></td>
+                                                        <td class="text-end fw-semibold text-nowrap"><?php echo $e($cents((int) ($chg['amount_cents'] ?? 0))); ?></td>
+                                                        <td class="text-end">
+                                                            <?php if ($canEdit): ?>
+                                                                <form method="post" action="module=booking&amp;view=folio" class="d-inline" data-gogo-confirm="Remove this folio charge?">
+                                                                    <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                                                    <input type="hidden" name="booking_id" value="<?php echo (int) $booking['id']; ?>">
+                                                                    <input type="hidden" name="ops_action" value="remove_charge">
+                                                                    <input type="hidden" name="charge_id" value="<?php echo $e($chg['id']); ?>">
+                                                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Remove"><i class="fa-light fa-trash-can"></i></button>
+                                                                </form>
+                                                            <?php endif; ?>
+                                                        </td>
+                                                    </tr>
+                                                <?php endforeach; ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                <?php else: ?>
+                                    <p class="small text-muted mb-3">No extra room charges yet (mini-bar, restaurant, late check-out, laundry, etc.).</p>
+                                <?php endif; ?>
+
+                                <?php if ($canEdit): ?>
+                                    <form method="post" action="module=booking&amp;view=folio" class="row g-2 align-items-end mb-3">
+                                        <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                        <input type="hidden" name="booking_id" value="<?php echo (int) $booking['id']; ?>">
+                                        <input type="hidden" name="ops_action" value="add_charge">
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-semibold mb-1">Description</label>
+                                            <input type="text" name="title" class="form-control form-control-sm" placeholder="e.g. Late check-out 2hrs" required maxlength="140">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small fw-semibold mb-1">Category</label>
+                                            <select name="category" class="form-select form-select-sm">
+                                                <?php foreach (PmsOperationsService::FOLIO_CATEGORIES as $ck => $cl): ?>
+                                                    <option value="<?php echo $e($ck); ?>"><?php echo $e($cl); ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                        <div class="col-6 col-md-2">
+                                            <label class="form-label small fw-semibold mb-1">Unit Price</label>
+                                            <input type="number" step="0.01" min="1" name="amount" class="form-control form-control-sm" placeholder="0.00" required>
+                                        </div>
+                                        <div class="col-3 col-md-1">
+                                            <label class="form-label small fw-semibold mb-1">Qty</label>
+                                            <input type="number" min="1" max="99" name="qty" class="form-control form-control-sm" value="1">
+                                        </div>
+                                        <div class="col-3 col-md-2 d-grid">
+                                            <button type="submit" class="btn btn-sm btn-primary"><i class="fa-light fa-plus me-1"></i>Add</button>
+                                        </div>
+                                    </form>
+                                <?php endif; ?>
+
+                                <div class="pt-3 border-top">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                        <div class="small fw-bold"><i class="fa-light fa-id-card me-1 text-primary"></i>PH Senior Citizen / PWD Discount (RA 9994 / 10754)</div>
+                                        <?php if ($scEnabled): ?>
+                                            <span class="badge bg-success">Applied · −<?php echo $e($cents((int) ($folioData['scPwdDiscountCents'] ?? 0))); ?> (VAT-Exempt)</span>
+                                        <?php endif; ?>
+                                    </div>
+                                    <?php if ($canEdit): ?>
+                                        <form method="post" action="module=booking&amp;view=folio" class="row g-2 align-items-end">
+                                            <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                            <input type="hidden" name="booking_id" value="<?php echo (int) $booking['id']; ?>">
+                                            <input type="hidden" name="ops_action" value="sc_pwd">
+                                            <div class="col-sm-3">
+                                                <select name="type" class="form-select form-select-sm">
+                                                    <option value="senior"<?php echo ($scPwd['type'] ?? 'senior') === 'senior' ? ' selected' : ''; ?>>Senior Citizen</option>
+                                                    <option value="pwd"<?php echo ($scPwd['type'] ?? '') === 'pwd' ? ' selected' : ''; ?>>PWD</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <input type="text" name="id_number" class="form-control form-control-sm" placeholder="OSCA / PWD ID #" value="<?php echo $e($scPwd['id_number'] ?? ''); ?>">
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <input type="text" name="guest_name" class="form-control form-control-sm" placeholder="Holder Name" value="<?php echo $e($scPwd['guest_name'] ?? $guestFullName); ?>">
+                                            </div>
+                                            <div class="col-sm-3 d-flex gap-1">
+                                                <button type="submit" name="enabled" value="1" class="btn btn-sm btn-outline-success flex-fill">Apply 20%</button>
+                                                <?php if ($scEnabled): ?>
+                                                    <button type="submit" name="enabled" value="0" class="btn btn-sm btn-outline-secondary">Remove</button>
+                                                <?php endif; ?>
+                                            </div>
+                                        </form>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top small">
+                                    <span class="text-muted">Adjusted Folio Total (Rooms + Incidentals<?php echo $scEnabled ? ' − SC/PWD' : ''; ?>):</span>
+                                    <strong class="fs-6"><?php echo $e($cents((int) ($folioData['finalTotalCents'] ?? $balanceCents))); ?></strong>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Right Sidebar -->
                 <div class="col-xl-4">
+                    <?php if ($canEdit && !$imported && $status !== BookingStatus::CANCELLED): ?>
+                        <div class="card mr-bk-card mb-4">
+                            <div class="mr-bk-card__head">
+                                <h2 class="mr-bk-card__title"><i class="fa-light fa-key" aria-hidden="true"></i> Front Desk Lifecycle</h2>
+                            </div>
+                            <div class="card-body">
+                                <?php if ($dirtyAssignedUnits !== [] && $stayStage === PmsOperationsService::STAGE_EXPECTED): ?>
+                                    <div class="alert alert-warning small py-2 mb-2">
+                                        <i class="fa-light fa-triangle-exclamation me-1"></i>
+                                        Room housekeeping warning: <?php echo $e(implode(', ', $dirtyAssignedUnits)); ?>.
+                                    </div>
+                                <?php endif; ?>
+                                <form method="post" action="module=booking&amp;view=folio" class="d-grid gap-2">
+                                    <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                    <input type="hidden" name="booking_id" value="<?php echo (int) $booking['id']; ?>">
+                                    <input type="hidden" name="ops_action" value="stage">
+                                    <?php if ($stayStage !== PmsOperationsService::STAGE_CHECKED_IN && $stayStage !== PmsOperationsService::STAGE_CHECKED_OUT): ?>
+                                        <button type="submit" name="stage" value="<?php echo PmsOperationsService::STAGE_CHECKED_IN; ?>" class="btn btn-success"><i class="fa-light fa-door-open me-1"></i>Check In Guest</button>
+                                    <?php endif; ?>
+                                    <?php if ($stayStage === PmsOperationsService::STAGE_CHECKED_IN): ?>
+                                        <button type="submit" name="stage" value="<?php echo PmsOperationsService::STAGE_CHECKED_OUT; ?>" class="btn btn-primary" data-gogo-confirm="Check out this guest? Assigned room units will automatically be marked Dirty for Housekeeping."><i class="fa-light fa-door-closed me-1"></i>Check Out Guest</button>
+                                    <?php endif; ?>
+                                    <?php if ($stayStage === PmsOperationsService::STAGE_EXPECTED): ?>
+                                        <button type="submit" name="stage" value="<?php echo PmsOperationsService::STAGE_NO_SHOW; ?>" class="btn btn-outline-danger btn-sm" data-gogo-confirm="Mark this booking as No-Show?"><i class="fa-light fa-user-slash me-1"></i>Mark No-Show</button>
+                                    <?php endif; ?>
+                                    <?php if (in_array($stayStage, [PmsOperationsService::STAGE_CHECKED_OUT, PmsOperationsService::STAGE_NO_SHOW], true)): ?>
+                                        <button type="submit" name="stage" value="<?php echo PmsOperationsService::STAGE_EXPECTED; ?>" class="btn btn-outline-secondary btn-sm"><i class="fa-light fa-rotate-left me-1"></i>Reset to Expected</button>
+                                    <?php endif; ?>
+                                </form>
+                                <?php if (!empty($opsData['checked_in_at'])): ?>
+                                    <div class="small text-muted mt-2">Checked in: <?php echo $e(date('M j, Y · g:i A', (int) $opsData['checked_in_at'])); ?> <?php echo !empty($opsData['checked_in_by']) ? '(' . $e($opsData['checked_in_by']) . ')' : ''; ?></div>
+                                <?php endif; ?>
+                                <?php if (!empty($opsData['checked_out_at'])): ?>
+                                    <div class="small text-muted">Checked out: <?php echo $e(date('M j, Y · g:i A', (int) $opsData['checked_out_at'])); ?> <?php echo !empty($opsData['checked_out_by']) ? '(' . $e($opsData['checked_out_by']) . ')' : ''; ?></div>
+                                <?php endif; ?>
+                                <a href="module=booking&amp;view=invoice&amp;id=<?php echo (int) $booking['id']; ?>" class="btn btn-outline-primary btn-sm w-100 mt-2"><i class="fa-light fa-print me-1"></i>Print Official Receipt</a>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if (!$imported && (!empty($opsData['precheckin']) || $canEdit)):
+                        $pre = is_array($opsData['precheckin'] ?? null) ? $opsData['precheckin'] : null;
+                        ?>
+                        <div class="card mr-bk-card mb-4">
+                            <div class="mr-bk-card__head">
+                                <h2 class="mr-bk-card__title"><i class="fa-light fa-id-card" aria-hidden="true"></i> Guest Registration Card</h2>
+                                <?php if ($pre !== null): ?><span class="badge bg-success">Submitted</span><?php endif; ?>
+                            </div>
+                            <div class="card-body">
+                                <?php if ($pre !== null): ?>
+                                    <div class="small d-grid gap-1 mb-2">
+                                        <div><strong>ID:</strong> <?php echo $e(($pre['id_type'] ?? '') . ' · ' . ($pre['id_number'] ?? '')); ?></div>
+                                        <div><strong>ETA:</strong> <?php echo $e($pre['eta'] ?? '3:00 PM'); ?></div>
+                                        <?php if (!empty($pre['vehicle_plate'])): ?><div><strong>Plate:</strong> <?php echo $e($pre['vehicle_plate']); ?></div><?php endif; ?>
+                                        <?php if (!empty($pre['notes'])): ?><div><strong>Notes:</strong> <?php echo $e($pre['notes']); ?></div><?php endif; ?>
+                                        <div class="text-muted">Signed: <?php echo $e($pre['signature_name'] ?? ''); ?> · <?php echo $e(date('M j · g:i A', (int) ($pre['submitted_at'] ?? time()))); ?></div>
+                                    </div>
+                                <?php else: ?>
+                                    <p class="small text-muted mb-2">Guest has not submitted online pre-check-in yet.</p>
+                                <?php endif; ?>
+                                <?php if ($canEdit): ?>
+                                    <details>
+                                        <summary class="small fw-semibold text-primary" style="cursor:pointer"><?php echo $pre !== null ? 'Update registration' : 'Record at front desk'; ?></summary>
+                                        <form method="post" action="module=booking&amp;view=folio" class="row g-2 mt-1">
+                                            <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                            <input type="hidden" name="booking_id" value="<?php echo (int) $booking['id']; ?>">
+                                            <input type="hidden" name="ops_action" value="precheckin">
+                                            <input type="hidden" name="consent" value="1">
+                                            <div class="col-6"><input type="text" name="id_type" class="form-control form-control-sm" placeholder="ID Type" value="<?php echo $e($pre['id_type'] ?? 'PhilSys / Passport'); ?>"></div>
+                                            <div class="col-6"><input type="text" name="id_number" class="form-control form-control-sm" placeholder="ID Number" value="<?php echo $e($pre['id_number'] ?? ''); ?>"></div>
+                                            <div class="col-6"><input type="text" name="eta" class="form-control form-control-sm" placeholder="ETA e.g. 3:00 PM" value="<?php echo $e($pre['eta'] ?? '3:00 PM'); ?>"></div>
+                                            <div class="col-6"><input type="text" name="vehicle_plate" class="form-control form-control-sm" placeholder="Vehicle Plate" value="<?php echo $e($pre['vehicle_plate'] ?? ''); ?>"></div>
+                                            <div class="col-12"><input type="text" name="signature_name" class="form-control form-control-sm" placeholder="Signed Name" value="<?php echo $e($pre['signature_name'] ?? $guestFullName); ?>"></div>
+                                            <div class="col-12"><button type="submit" class="btn btn-sm btn-primary w-100">Save Card</button></div>
+                                        </form>
+                                    </details>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
                     <?php if ($nextStatuses !== []): ?>
                         <div class="card mr-bk-card mb-4">
                             <div class="mr-bk-card__head">

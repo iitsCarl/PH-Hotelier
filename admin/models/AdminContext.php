@@ -63,7 +63,7 @@ class AdminContext
     private const CORE_MENU_FILE = '/modules/menu.json';
 
     /** Roles that see every item, whatever its "users" column. */
-    public const ALL_ITEMS_ROLES = ['administrator', 'manager', 'editor', 'receptionist'];
+    public const ALL_ITEMS_ROLES = ['administrator', 'manager', 'editor', 'receptionist', 'housekeeping'];
 
     /**
      * AdminContext constructor. Initializes the class and loads texts and modules.

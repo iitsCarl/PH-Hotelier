@@ -22,6 +22,7 @@ use DevCarl\Extensions\Multiresorts\Repositories\CatalogRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\PaymentRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\PricingRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\ReviewRepository;
+use DevCarl\Extensions\Multiresorts\Services\PmsOperationsService;
 use DevCarl\Extensions\Multiresorts\Settings;
 use DevCarl\Extensions\Multiresorts\ViewHelper;
 
@@ -897,11 +898,203 @@ final class MobileApiController
         ];
     }
 
+    public function bookingPass(): void
+    {
+        $this->preflight();
+        $reference = strtoupper(trim((string) ($_GET['reference'] ?? '')));
+        $email = strtolower(trim((string) ($_GET['email'] ?? '')));
+        $booking = $this->resolveAuthorizedBooking($reference, $email);
+        if ($booking === null) {
+            $this->json(['ok' => false, 'error' => 'Booking not found or unauthorized.'], 404);
+            return;
+        }
+        $ops = new PmsOperationsService($this->db);
+        $ops->ensureOrNumber((int) $booking['id']);
+        $stayOps = $ops->getStayOps((int) $booking['id']);
+        $folio = $ops->computeFolio($booking, $stayOps);
+        $hotel = (new CatalogRepository($this->db, $this->lang))->findHotelById((int) $booking['id_hotel']);
+
+        $units = [];
+        foreach ($booking['rooms'] ?? [] as $room) {
+            $rId = (int) ($room['id_room'] ?? 0);
+            $u = isset($room['unit']) ? (int) $room['unit'] : 0;
+            $hk = ($rId > 0 && $u > 0) ? $ops->getHousekeeping($rId, $u) : null;
+            $units[] = [
+                'roomTitle' => (string) ($room['room_title'] ?? ''),
+                'unit' => $u > 0 ? $u : null,
+                'housekeepingStatus' => $hk ? (string) $hk['status'] : PmsOperationsService::HK_CLEAN,
+            ];
+        }
+
+        $qrPayload = 'PHH|' . $booking['reference'] . '|' . $folio['orNumber'] . '|' . gmdate('Y-m-d', (int) $booking['arrival']);
+        $this->json([
+            'ok' => true,
+            'pass' => [
+                'reference' => (string) $booking['reference'],
+                'orNumber' => (string) $folio['orNumber'],
+                'qrPayload' => $qrPayload,
+                'status' => (string) $booking['status'],
+                'stage' => (string) ($stayOps['stage'] ?? PmsOperationsService::STAGE_EXPECTED),
+                'hotelTitle' => $hotel !== null ? (string) $hotel->title : 'PH Hotelier',
+                'guestName' => trim((string) ($booking['firstname'] ?? '') . ' ' . (string) ($booking['lastname'] ?? '')),
+                'arrival' => gmdate('Y-m-d', (int) $booking['arrival']),
+                'departure' => gmdate('Y-m-d', (int) $booking['departure']),
+                'checkInTime' => $hotel !== null && $hotel->checkIn !== '' ? ViewHelper::time((string) $hotel->checkIn) : '3:00 PM',
+                'checkOutTime' => $hotel !== null && $hotel->checkOut !== '' ? ViewHelper::time((string) $hotel->checkOut) : '11:00 AM',
+                'units' => $units,
+                'precheckin' => $stayOps['precheckin'],
+                'balanceCents' => (int) $folio['balanceCents'],
+            ],
+        ]);
+    }
+
+    public function preCheckIn(): void
+    {
+        $this->preflight();
+        $body = $this->readJson();
+        $reference = strtoupper(trim((string) ($body['reference'] ?? '')));
+        $email = strtolower(trim((string) ($body['email'] ?? '')));
+        $booking = $this->resolveAuthorizedBooking($reference, $email);
+        if ($booking === null) {
+            $this->json(['ok' => false, 'error' => 'Booking not found or unauthorized.'], 404);
+            return;
+        }
+        $idNumber = trim((string) ($body['idNumber'] ?? ''));
+        if ($idNumber === '') {
+            $this->json(['ok' => false, 'error' => 'Valid government ID or passport number is required.'], 422);
+            return;
+        }
+        $ops = new PmsOperationsService($this->db);
+        $updated = $ops->savePreCheckIn((int) $booking['id'], [
+            'id_type' => (string) ($body['idType'] ?? 'Passport'),
+            'id_number' => $idNumber,
+            'eta' => (string) ($body['eta'] ?? '3:00 PM'),
+            'vehicle_plate' => (string) ($body['vehiclePlate'] ?? ''),
+            'notes' => (string) ($body['notes'] ?? ''),
+            'signature_name' => (string) ($body['signatureName'] ?? trim(($booking['firstname'] ?? '') . ' ' . ($booking['lastname'] ?? ''))),
+            'consent' => !empty($body['consent']),
+            'sc_pwd_type' => (string) ($body['scPwdType'] ?? ''),
+            'sc_pwd_id' => (string) ($body['scPwdId'] ?? ''),
+        ]);
+        $this->json([
+            'ok' => true,
+            'message' => 'Pre-check-in registration saved.',
+            'precheckin' => $updated['precheckin'],
+        ]);
+    }
+
+    public function bookingFolio(): void
+    {
+        $this->preflight();
+        $reference = strtoupper(trim((string) ($_GET['reference'] ?? '')));
+        $email = strtolower(trim((string) ($_GET['email'] ?? '')));
+        $booking = $this->resolveAuthorizedBooking($reference, $email);
+        if ($booking === null) {
+            $this->json(['ok' => false, 'error' => 'Booking not found or unauthorized.'], 404);
+            return;
+        }
+        $ops = new PmsOperationsService($this->db);
+        $ops->ensureOrNumber((int) $booking['id']);
+        $stayOps = $ops->getStayOps((int) $booking['id']);
+        $folio = $ops->computeFolio($booking, $stayOps);
+        $hotel = (new CatalogRepository($this->db, $this->lang))->findHotelById((int) $booking['id_hotel']);
+
+        $this->json([
+            'ok' => true,
+            'booking' => $this->serializeBooking($booking, $hotel),
+            'folio' => $this->serializeFolio($folio),
+        ]);
+    }
+
+    public function frontDeskSummary(): void
+    {
+        $this->preflight();
+        $user = $this->authUser();
+        $allowedRoles = ['administrator', 'manager', 'receptionist', 'housekeeping', 'hotel'];
+        if ($user === null || !in_array((string) ($user['type'] ?? ''), $allowedRoles, true)) {
+            $this->json(['ok' => false, 'error' => 'Staff access required.'], 403);
+            return;
+        }
+        $ops = new PmsOperationsService($this->db);
+        $date = trim((string) ($_GET['date'] ?? Stay::today()));
+        $summary = $ops->frontDeskSummary([], $date);
+        $hk = $ops->housekeepingUnits([]);
+        $hkCounts = ['clean' => 0, 'dirty' => 0, 'inspected' => 0, 'out_of_order' => 0];
+        foreach ($hk as $u) {
+            $st = (string) ($u['status'] ?? 'clean');
+            if (isset($hkCounts[$st])) {
+                $hkCounts[$st]++;
+            }
+        }
+        $this->json([
+            'ok' => true,
+            'date' => $summary['date'],
+            'counts' => [
+                'arrivals' => count($summary['arrivals']),
+                'departures' => count($summary['departures']),
+                'inHouse' => count($summary['inHouse']),
+                'pending' => count($summary['pending']),
+            ],
+            'cashToday' => (float) $summary['cashToday'],
+            'housekeeping' => $hkCounts,
+        ]);
+    }
+
+    private function resolveAuthorizedBooking(string $reference, string $email): ?array
+    {
+        if ($reference === '') {
+            return null;
+        }
+        $repo = new BookingRepository($this->db);
+        $stmt = $this->db->prepare('SELECT id, email, id_user FROM pm_booking WHERE UPPER(reference) = :ref LIMIT 1');
+        $stmt->execute([':ref' => $reference]);
+        $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+        if (!$row) {
+            return null;
+        }
+        $user = $this->authUser();
+        $isStaff = $user !== null && in_array((string) ($user['type'] ?? ''), ['administrator', 'manager', 'receptionist', 'housekeeping', 'hotel'], true);
+        $matchesUser = $user !== null && ((int) $row['id_user'] === (int) $user['id'] || strtolower((string) $row['email']) === strtolower((string) $user['email']));
+        $matchesEmail = $email !== '' && strtolower((string) $row['email']) === strtolower($email);
+        if (!$isStaff && !$matchesUser && !$matchesEmail) {
+            return null;
+        }
+        return $repo->find((int) $row['id']);
+    }
+
+    private function serializeFolio(array $folio): array
+    {
+        return [
+            'orNumber' => (string) ($folio['orNumber'] ?? ''),
+            'baseTotal' => round(((int) ($folio['baseTotalCents'] ?? 0)) / 100, 2),
+            'incidentalTotal' => round(((int) ($folio['folioCents'] ?? 0)) / 100, 2),
+            'grossTotal' => round(((int) ($folio['grossCents'] ?? 0)) / 100, 2),
+            'vatableSales' => round(((int) ($folio['vatableSalesCents'] ?? 0)) / 100, 2),
+            'vatAmount' => round(((int) ($folio['vatAmountCents'] ?? 0)) / 100, 2),
+            'vatExemptSales' => round(((int) ($folio['vatExemptCents'] ?? 0)) / 100, 2),
+            'scPwdDiscount' => round(((int) ($folio['scPwdDiscountCents'] ?? 0)) / 100, 2),
+            'scPwd' => $folio['scPwd'] ?? null,
+            'finalTotal' => round(((int) ($folio['finalTotalCents'] ?? 0)) / 100, 2),
+            'paid' => round(((int) ($folio['paidCents'] ?? 0)) / 100, 2),
+            'balance' => round(((int) ($folio['balanceCents'] ?? 0)) / 100, 2),
+            'charges' => array_values(array_map(static fn($c) => [
+                'id' => (string) ($c['id'] ?? ''),
+                'title' => (string) ($c['title'] ?? ''),
+                'category' => (string) ($c['category'] ?? 'other'),
+                'qty' => (int) ($c['qty'] ?? 1),
+                'amount' => round(((int) ($c['amount_cents'] ?? 0)) / 100, 2),
+            ], $folio['charges'] ?? [])),
+        ];
+    }
+
     private function serializeBooking(array $b, $hotel): array
     {
         $paid = (float) ($b['paid'] ?? 0);
         $total = (float) ($b['total'] ?? 0);
-        $balance = max(0.0, $total - $paid);
+        $opsService = new PmsOperationsService($this->db);
+        $stayOps = $opsService->getStayOps((int) ($b['id'] ?? 0));
+        $folio = $opsService->computeFolio($b, $stayOps);
+        $balance = round(((int) $folio['balanceCents']) / 100, 2);
         $eval = GuestCancellation::evaluate(
             $b,
             GuestCancellation::allowedBy($hotel !== null ? $hotel->onlineCancellation : null, true),
@@ -911,6 +1104,10 @@ final class MobileApiController
             'id' => (int) ($b['id'] ?? 0),
             'reference' => (string) ($b['reference'] ?? ''),
             'status' => (string) ($b['status'] ?? ''),
+            'stage' => (string) ($stayOps['stage'] ?? PmsOperationsService::STAGE_EXPECTED),
+            'orNumber' => (string) ($folio['orNumber'] ?? ''),
+            'precheckin' => $stayOps['precheckin'] ?? null,
+            'folio' => $this->serializeFolio($folio),
             'hotelId' => (int) ($b['id_hotel'] ?? 0),
             'hotelTitle' => $hotel !== null ? (string) $hotel->title : 'PH Hotelier',
             'hotelAddress' => $hotel !== null ? (string) $hotel->address : '',
