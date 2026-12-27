@@ -36,6 +36,8 @@ final class PaymentConfig
     public $holdMinutes;
     /** @var int Days given to pay by transfer, by check or from a payment link; 0 for no limit. */
     public $paymentDays;
+    /** @var int Hours before check-in after which Xendit OTC retail outlets are excluded; 0 disables cutoff. */
+    public $otcCutoffHours;
     /** @var string */
     public $transferDetails;
     /** @var string */
@@ -62,6 +64,7 @@ final class PaymentConfig
         $config->threshold = max(0, (int) round(((float) ($value('prepayment_threshold') ?? 0)) * 100));
         $config->holdMinutes = max(30, min(1440, (int) ($site['hold_minutes'] ?? 30)));
         $config->paymentDays = max(0, min(60, (int) ($site['payment_days'] ?? 7)));
+        $config->otcCutoffHours = max(0, min(168, (int) ($site['otc_cutoff_hours'] ?? PaymentDeadline::DEFAULT_OTC_CUTOFF_HOURS)));
         $config->transferDetails = trim((string) $value('transfer_details'));
         $config->checkDetails = trim((string) $value('check_details'));
 

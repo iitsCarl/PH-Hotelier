@@ -35,7 +35,9 @@ $paymentRupees = $paymentRupees ?? null;
             <?php endif; ?>
             <span class="mr-payment-option__body">
                 <strong><?php echo $e($t('MR_PAYMENT_' . strtoupper($method), $method)); ?></strong>
-                <small><?php echo $e($t('MR_PAYMENT_' . strtoupper($method) . '_NOTE', '')); ?></small>
+                <small><?php echo $e($method === PaymentMethod::XENDIT && !($otcAllowed ?? true)
+                    ? $t('MR_PAYMENT_XENDIT_INSTANT_NOTE', 'Instant payment only (GCash, Maya, QR Ph, card or direct debit) — over-the-counter outlets are unavailable close to check-in.')
+                    : $t('MR_PAYMENT_' . strtoupper($method) . '_NOTE', '')); ?></small>
             </span>
             <span class="mr-payment-option__amounts">
                 <?php if ($due > 0): ?>

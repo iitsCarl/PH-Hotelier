@@ -98,6 +98,58 @@ final class BookingMailer
     }
 
     /**
+     * Urgent alert to the hotel when a payment (such as a delayed OTC settlement)
+     * arrives after a booking has already been cancelled.
+     */
+    public function sendLatePaymentAlert(array $booking, array $hotel, int $amountCents, string $currency, string $channel, string $transactionRef): void
+    {
+        $recipients = [];
+        foreach ([$hotel['email'] ?? '', defined('PMS_EMAIL') ? (string) PMS_EMAIL : ''] as $email) {
+            if (filter_var($email, FILTER_VALIDATE_EMAIL) && !in_array(strtolower($email), $recipients, true)) {
+                $recipients[] = strtolower($email);
+            }
+        }
+        if ($recipients === []) {
+            return;
+        }
+
+        $lang = (int) ($booking['lang'] ?? 0);
+        $locale = $this->locale($lang);
+        $e = static function ($value): string {
+            return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+        };
+        $formattedAmount = $this->money(number_format($amountCents / 100, 2, '.', ''), $currency, $locale);
+        $reference = (string) ($booking['reference'] ?? '');
+        $arrival = gmdate('Y-m-d', (int) ($booking['arrival'] ?? 0));
+        $departure = gmdate('Y-m-d', (int) ($booking['departure'] ?? 0));
+        $adminLink = UrlUtils::absolute(
+            rtrim(defined('DOCBASE') ? (string) DOCBASE : '/', '/') . '/'
+            . (defined('PMS_ADMIN_FOLDER') ? (string) PMS_ADMIN_FOLDER : 'admin')
+            . '/module=booking&view=form&id=' . (int) ($booking['id'] ?? 0)
+        );
+        $channelLabel = $channel !== '' ? $channel : 'Xendit';
+
+        $subject = sprintf('Action required: late payment received on cancelled booking %s', $reference);
+        $content = '<p>A payment of <strong>' . $e($formattedAmount) . '</strong> was received via <strong>' . $e($channelLabel) . '</strong>'
+            . ' for booking <strong>' . $e($reference) . '</strong>, which is already <strong>cancelled</strong>.</p>'
+            . '<p>Because the room hold had already expired or been cancelled, this booking was <strong>not</strong> automatically confirmed. '
+            . 'Please check current room availability to either rebook the guest or process a manual refund/payout.</p>'
+            . '<ul>'
+            . '<li><strong>Booking reference:</strong> ' . $e($reference) . '</li>'
+            . '<li><strong>Guest:</strong> ' . $e($this->guestName($booking)) . ' (' . $e((string) ($booking['email'] ?? '')) . ($booking['phone'] ? ', ' . $e((string) $booking['phone']) : '') . ')</li>'
+            . '<li><strong>Stay:</strong> ' . $e($arrival) . ' → ' . $e($departure) . '</li>'
+            . '<li><strong>Amount received:</strong> ' . $e($formattedAmount) . '</li>'
+            . '<li><strong>Transaction reference:</strong> ' . $e($transactionRef) . '</li>'
+            . '</ul>'
+            . '<p><a href="' . $e($adminLink) . '">Open booking in admin</a></p>';
+
+        $mail = ['subject' => $subject, 'content' => $content];
+        foreach ($recipients as $email) {
+            $this->deliver($email, (string) ($hotel['title'] ?? ''), $mail, (string) ($booking['email'] ?? ''), $this->guestName($booking));
+        }
+    }
+
+    /**
      * What happens to the money of a cancelled booking, in the language of the booking.
      */
     private function refundText(array $booking, array $refunds, bool $forHotel): string

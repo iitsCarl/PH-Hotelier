@@ -677,6 +677,11 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                                         <br><i class="fa-light fa-fw fa-envelope" aria-hidden="true"></i> <?php echo $e(sprintf($text('MR_REMINDER_SENT', 'Payment reminder sent on %s.'), $formatTimestamp((int) $booking['reminded_at']))); ?>
                                     <?php endif; ?>
                                 </div>
+                            <?php elseif ($status === BookingStatus::CANCELLED && $paidFloat > 0): ?>
+                                <div class="alert alert-danger small py-2 mb-3" role="alert">
+                                    <i class="fa-light fa-fw fa-triangle-exclamation" aria-hidden="true"></i>
+                                    <?php echo $e(sprintf($text('MR_LATE_PAYMENT_CANCELLED_ALERT', 'Payment of %s was received on a cancelled booking. Check room availability to rebook the guest or process a manual refund/payout.'), $amount($booking['paid']))); ?>
+                                </div>
                             <?php endif; ?>
 
                             <?php if ($bookingPayments !== []): ?>

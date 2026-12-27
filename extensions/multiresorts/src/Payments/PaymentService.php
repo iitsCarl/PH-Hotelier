@@ -116,19 +116,26 @@ final class PaymentService
      */
     public function start(array $booking, string $method, string $link, string $hotelTitle, string $locale, array $options = []): array
     {
+        $now = time();
         $config = $this->config($booking);
         $amount = self::dueNow($booking);
-        if (!PaymentMethod::isOnline($method) || !$config->offers($method) || $amount <= 0 || !$this->canPayOnline($booking, time())) {
+        if (!PaymentMethod::isOnline($method) || !$config->offers($method) || $amount <= 0 || !$this->canPayOnline($booking, $now)) {
             throw new PaymentException('This booking cannot be paid online now.');
         }
 
+        // Void any earlier open Xendit invoice so the guest does not hold multiple payable OTC codes.
+        $this->voidPendingInvoices($booking, 'Superseded by a new payment attempt');
+
         $currency = (string) ($booking['currency'] ?: (defined('PMS_DEFAULT_CURRENCY_CODE') ? PMS_DEFAULT_CURRENCY_CODE : 'PHP'));
         $paymentId = $this->payments->create((int) $booking['id'], $method, PaymentRepository::PENDING, $amount, $currency);
-        // The rooms stay held while the payment page is open.
-        $until = time() + self::PAGE_MINUTES * 60;
-        if ($booking['expires_at'] !== null && (int) $booking['expires_at'] < $until) {
-            $this->bookings->setPaymentDeadline((int) $booking['id'], $until);
+
+        $checkInAt = PaymentDeadline::fromBooking($booking, $this->hotelCheckIn($booking));
+        $currentExpires = $booking['expires_at'] !== null ? (int) $booking['expires_at'] : null;
+        $holdUntil = PaymentDeadline::extendHoldForPayment($now, $currentExpires, self::PAGE_MINUTES, $checkInAt);
+        if ($currentExpires !== null && $holdUntil !== null && $holdUntil > $currentExpires) {
+            $this->bookings->setPaymentDeadline((int) $booking['id'], $holdUntil);
         }
+        $invoiceDuration = PaymentDeadline::invoiceDuration($now, $holdUntil, $config->holdMinutes * 60);
 
         $separator = strpos($link, '?') === false ? '?' : '&';
         $payment = [
@@ -140,10 +147,18 @@ final class PaymentService
             'booking' => (int) $booking['id'],
             'payment' => $paymentId,
             'cancel_url' => $link . $separator . 'payment=cancelled',
-            'expires_at' => time() + 1800,
+            'expires_at' => $now + $invoiceDuration,
+            'invoice_duration' => $invoiceDuration,
             'locale' => $locale,
             'brand' => $hotelTitle
         ];
+        if (
+            $method === PaymentMethod::XENDIT
+            && strtoupper($currency) === 'PHP'
+            && !PaymentDeadline::allowsOtc($now, $checkInAt, $config->otcCutoffHours)
+        ) {
+            $payment['payment_methods'] = XenditGateway::INSTANT_PH_METHODS;
+        }
 
         try {
             if ($method === PaymentMethod::XENDIT) {
@@ -195,16 +210,57 @@ final class PaymentService
 
     /**
      * Record a payment received by the hotel (cash, card terminal, transfer…).
+     * Voids any open online/OTC invoices once the prepayment is covered so the
+     * guest cannot be double-charged later.
      *
      * @param int $amount In cents.
      * @return bool Whether the booking has just been confirmed by this payment.
      */
     public function record(array $booking, int $amount, string $method, string $note, ?int $userId, int $paidDate, bool $notify): bool
     {
-        $currency = (string) ($booking['currency'] ?: (defined('PMS_DEFAULT_CURRENCY_CODE') ? PMS_DEFAULT_CURRENCY_CODE : 'EUR'));
+        $currency = (string) ($booking['currency'] ?: (defined('PMS_DEFAULT_CURRENCY_CODE') ? PMS_DEFAULT_CURRENCY_CODE : 'PHP'));
         $this->payments->create((int) $booking['id'], $method, PaymentRepository::PAID, $amount, $currency, $note, $userId, $paidDate);
 
-        return $this->settle((int) $booking['id'], $notify);
+        $confirmed = $this->settle((int) $booking['id'], $notify);
+        $updated = $this->bookings->find((int) $booking['id']);
+        if ($confirmed || ($updated !== null && self::dueNow($updated) <= 0)) {
+            $this->voidPendingInvoices($booking, 'Paid at the hotel');
+        }
+
+        return $confirmed;
+    }
+
+    /**
+     * Expire any still-pending Xendit invoices for a booking (best-effort) and
+     * close their local pending payment rows so open OTC slips or links cannot
+     * be paid after the reservation is settled, cancelled, expired, or superseded.
+     *
+     * @return int Pending payment attempts closed.
+     */
+    public function voidPendingInvoices(array $booking, string $reason): int
+    {
+        $closed = 0;
+        $config = null;
+        foreach ($this->payments->forBooking((int) $booking['id']) as $payment) {
+            if ($payment['status'] !== PaymentRepository::PENDING) {
+                continue;
+            }
+            $invoiceId = trim((string) ($payment['provider_ref'] ?? ''));
+            if ($payment['method'] === PaymentMethod::XENDIT && XenditGateway::isInvoiceId($invoiceId)) {
+                $config = $config ?? $this->config($booking);
+                if ($config->xendit['secret'] !== '') {
+                    try {
+                        (new XenditGateway($config->xendit['secret'], $this->http))->expireInvoice($invoiceId);
+                    } catch (\Throwable $exception) {
+                        error_log('Multiresorts: could not expire Xendit invoice ' . $invoiceId . ': ' . $exception->getMessage());
+                    }
+                }
+            }
+            $this->payments->close((int) $payment['id'], PaymentRepository::CANCELLED, $reason);
+            $closed++;
+        }
+
+        return $closed;
     }
 
     /**
@@ -243,19 +299,16 @@ final class PaymentService
     /**
      * A booking cancelled by its guest: the payments made online are refunded
      * with their provider, those received by the hotel (transfer, cheque, at
-     * the hotel) are left to the hotel, an attempt still open is closed.
+     * the hotel) are left to the hotel, an attempt still open is expired and closed.
      *
      * @return array<int,array{method:string,amount:int,currency:string,state:string}> state: refunded, manual or failed.
      */
     public function refundForCancellation(array $booking): array
     {
+        $this->voidPendingInvoices($booking, 'Booking cancelled by the guest');
         $lines = [];
         $config = null;
         foreach ($this->payments->forBooking((int) $booking['id']) as $payment) {
-            if ($payment['status'] === PaymentRepository::PENDING) {
-                $this->payments->close((int) $payment['id'], PaymentRepository::CANCELLED, 'Booking cancelled by the guest');
-                continue;
-            }
             $amount = self::cents($payment['amount']);
             if ($payment['status'] !== PaymentRepository::PAID || $amount <= 0) {
                 continue;
@@ -314,8 +367,8 @@ final class PaymentService
     }
 
     /**
-     * Cancel the bookings still unpaid after their deadline, and tell the
-     * guests (scheduled task).
+     * Cancel the bookings still unpaid after their deadline, void any open
+     * Xendit invoices, and tell the guests (scheduled task).
      *
      * @return int Bookings cancelled.
      */
@@ -328,11 +381,7 @@ final class PaymentService
                 continue;
             }
             $cancelled++;
-            foreach ($this->payments->forBooking((int) $booking['id']) as $payment) {
-                if ($payment['status'] === PaymentRepository::PENDING) {
-                    $this->payments->close((int) $payment['id'], PaymentRepository::CANCELLED, 'Booking expired');
-                }
-            }
+            $this->voidPendingInvoices($booking, 'Booking expired');
             // The e-mail needs the rooms and taxes of the booking.
             $booking = $this->bookings->find((int) $booking['id']);
             if ($booking !== null) {
@@ -373,7 +422,8 @@ final class PaymentService
             $txRef = is_string($invoice['payment_id'] ?? null) && $invoice['payment_id'] !== ''
                 ? $invoice['payment_id']
                 : $invoiceId;
-            $this->complete($payment, $txRef, $expectedAmount);
+            $channel = trim((string) ($invoice['payment_channel'] ?? $invoice['payment_method'] ?? ''));
+            $this->complete($payment, $txRef, $expectedAmount, $channel);
             return 'paid';
         }
         if ($status === 'EXPIRED') {
@@ -384,11 +434,39 @@ final class PaymentService
         return $status === 'PENDING' ? 'processing' : null;
     }
 
-    private function complete(array $payment, string $transaction, int $amount): void
+    private function complete(array $payment, string $transaction, int $amount, string $channel = ''): void
     {
-        if ($this->payments->markPaid((int) $payment['id'], $transaction, $amount > 0 ? $amount : self::cents($payment['amount']))) {
-            $this->settle((int) $payment['id_booking'], true);
+        $recordedAmount = $amount > 0 ? $amount : self::cents($payment['amount']);
+        if (!$this->payments->markPaid((int) $payment['id'], $transaction, $recordedAmount)) {
+            return;
         }
+
+        $confirmed = $this->settle((int) $payment['id_booking'], true);
+        $booking = $this->bookings->find((int) $payment['id_booking']);
+        if ($booking === null) {
+            return;
+        }
+
+        if ($booking['status'] === BookingStatus::CANCELLED) {
+            $note = 'Late payment after cancellation' . ($channel !== '' ? ' (' . $channel . ')' : '') . ' — review availability or refund';
+            $this->payments->setNote((int) $payment['id'], $note);
+            error_log('Multiresorts: late payment ' . (int) $payment['id'] . ' received for cancelled booking ' . ($booking['reference'] ?? $booking['id']) . '.');
+            $mailer = new BookingMailer($this->db);
+            $currency = strtoupper((string) ($payment['currency'] ?: ($booking['currency'] ?? 'PHP')));
+            $mailer->sendLatePaymentAlert($booking, $mailer->hotel($booking), $recordedAmount, $currency, $channel, $transaction);
+        } elseif ($confirmed) {
+            $this->voidPendingInvoices($booking, 'Booking already paid');
+        }
+    }
+
+    private function hotelCheckIn(array $booking): string
+    {
+        $statement = $this->db->prepare('SELECT check_in FROM pm_hotel WHERE id = :id LIMIT 1');
+        if ($statement === false || !$statement->execute([':id' => (int) ($booking['id_hotel'] ?? 0)])) {
+            return '';
+        }
+
+        return (string) ($statement->fetchColumn() ?: '');
     }
 
     /**

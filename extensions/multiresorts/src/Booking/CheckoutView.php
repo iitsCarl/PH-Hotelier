@@ -3,6 +3,7 @@
 namespace DevCarl\Extensions\Multiresorts\Booking;
 
 use DevCarl\Extensions\Multiresorts\Currency\ExchangeRates;
+use DevCarl\Extensions\Multiresorts\Payments\PaymentDeadline;
 use DevCarl\Extensions\Multiresorts\Payments\PaymentMethod;
 use DevCarl\Extensions\Multiresorts\Pricing\Stay;
 use DevCarl\Extensions\Multiresorts\Repositories\ActivityRepository;
@@ -98,11 +99,14 @@ final class CheckoutView
         // Payment methods of the hotel, with the amount each one asks before the arrival.
         $config = $hotel !== null ? Settings::payment($db, (int) $hotel->id) : null;
         $options = [];
+        $otcAllowed = true;
         if ($config !== null) {
             $firstNight = BookingService::firstNight($quote);
             foreach ($config->methods as $method) {
                 $options[$method] = $config->amountDue($method, $quote->total, $firstNight);
             }
+            $checkInAt = PaymentDeadline::checkInTimestamp($cart->arrival(), (string) $hotel->checkIn);
+            $otcAllowed = PaymentDeadline::allowsOtc(time(), $checkInAt, $config->otcCutoffHours);
         }
 
         return [
@@ -124,6 +128,7 @@ final class CheckoutView
             'paymentSelected' => isset($options[$payment]) ? $payment : (string) array_key_first($options),
             'paymentRupees' => null,
             'paymentDays' => $config !== null ? $config->paymentDays : 0,
+            'otcAllowed' => $otcAllowed,
             'isRequest' => $hotel !== null && $hotel->bookingMode === BookingStatus::MODE_REQUEST
         ];
     }

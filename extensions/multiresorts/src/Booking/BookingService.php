@@ -4,6 +4,7 @@ namespace DevCarl\Extensions\Multiresorts\Booking;
 
 use DevCarl\Extensions\Multiresorts\Models\Hotel;
 use DevCarl\Extensions\Multiresorts\Payments\PaymentConfig;
+use DevCarl\Extensions\Multiresorts\Payments\PaymentDeadline;
 use DevCarl\Extensions\Multiresorts\Payments\PaymentMethod;
 use DevCarl\Extensions\Multiresorts\Pricing\Stay;
 use DevCarl\Extensions\Multiresorts\Repositories\BookingRepository;
@@ -87,9 +88,8 @@ final class BookingService
             $status = BookingStatus::initial($hotel->bookingMode, $method, $dueNow);
             $expiresAt = null;
             if ($status === BookingStatus::AWAITING_PAYMENT) {
-                $expiresAt = PaymentMethod::isOnline($method)
-                    ? time() + $payment->holdMinutes * 60
-                    : ($payment->paymentDays > 0 ? time() + $payment->paymentDays * 86400 : null);
+                $checkInAt = PaymentDeadline::checkInTimestamp($cart->arrival(), (string) $hotel->checkIn);
+                $expiresAt = PaymentDeadline::deadline($method, time(), $payment->holdMinutes, $payment->paymentDays, $checkInAt);
             }
             // Each room booked gets the first room of its type free over the stay.
             $roomIds = [];

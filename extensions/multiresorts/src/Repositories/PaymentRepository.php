@@ -80,13 +80,9 @@ final class PaymentRepository
     /**
      * Mark a pending attempt as paid, once: false when it already was.
      */
-    public function markPaid(int $id, string $transaction, int $amount): bool
+    public function markPaid(int $id, string $transaction, int $amount, ?string $note = null): bool
     {
-        $statement = $this->db->prepare(
-            'UPDATE pm_booking_payment SET status = :paid, transaction_ref = :transaction, amount = :amount, paid_date = :date'
-            . ' WHERE id = :id AND status IN (:pending, :cancelled)'
-        );
-        $statement->execute([
+        $params = [
             ':paid' => self::PAID,
             ':transaction' => mb_substr($transaction, 0, 191),
             ':amount' => self::decimal($amount),
@@ -94,9 +90,29 @@ final class PaymentRepository
             ':id' => $id,
             ':pending' => self::PENDING,
             ':cancelled' => self::CANCELLED
-        ]);
+        ];
+        $noteSql = '';
+        if ($note !== null) {
+            $noteSql = ', note = :note';
+            $params[':note'] = mb_substr($note, 0, 250);
+        }
+        $statement = $this->db->prepare(
+            'UPDATE pm_booking_payment SET status = :paid, transaction_ref = :transaction, amount = :amount, paid_date = :date'
+            . $noteSql
+            . ' WHERE id = :id AND status IN (:pending, :cancelled)'
+        );
+        $statement->execute($params);
 
         return $statement->rowCount() === 1;
+    }
+
+    /**
+     * Update the audit note of a payment row.
+     */
+    public function setNote(int $id, string $note): void
+    {
+        $this->db->prepare('UPDATE pm_booking_payment SET note = :note WHERE id = :id')
+            ->execute([':note' => mb_substr($note, 0, 250), ':id' => $id]);
     }
 
     /**

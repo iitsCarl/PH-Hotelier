@@ -12,6 +12,23 @@ final class XenditGateway
     private const API = 'https://api.xendit.co/';
     /** Currencies without fractional minor units for Xendit invoice amounts. */
     private const ZERO_DECIMAL = ['IDR', 'JPY', 'VND'];
+    /**
+     * Instant Philippine Xendit Invoice channels (excludes retail / over-the-counter
+     * outlets such as 7-Eleven, Cebuana, ECPay, LBC, and Palawan Express).
+     */
+    public const INSTANT_PH_METHODS = [
+        'CREDIT_CARD',
+        'GCASH',
+        'PAYMAYA',
+        'GRABPAY',
+        'SHOPEEPAY',
+        'QRPH',
+        'DD_BPI',
+        'DD_UBP',
+        'DD_RCBC',
+        'DD_BDO_ONLINE_BANKING',
+        'DD_CHINABANK'
+    ];
 
     /** @var string Secret API key (xnd_development_… or xnd_production_…). */
     private $secretKey;
@@ -43,7 +60,7 @@ final class XenditGateway
     /**
      * Open a Xendit hosted invoice for an amount (in cents of currency).
      *
-     * @param array{amount:int,currency:string,label:string,email:string,reference:string,booking:int,payment:int,success_url:string,cancel_url:string,expires_at:int} $payment
+     * @param array{amount:int,currency:string,label:string,email:string,reference:string,booking:int,payment:int,success_url:string,cancel_url:string,expires_at?:int,invoice_duration?:int,payment_methods?:string[]} $payment
      * @return array{id:string,url:string}
      * @throws PaymentException
      */
@@ -55,13 +72,18 @@ final class XenditGateway
             throw new PaymentException('Invalid Xendit invoice amount.');
         }
 
+        $duration = isset($payment['invoice_duration'])
+            ? (int) $payment['invoice_duration']
+            : ((int) ($payment['expires_at'] ?? (time() + PaymentDeadline::INSTANT_HOLD_SECONDS)) - time());
+        $duration = max(PaymentDeadline::MIN_INVOICE_SECONDS, min(PaymentDeadline::MAX_INVOICE_SECONDS, $duration));
+
         $payload = [
             'external_id' => 'mr-' . (int) $payment['payment'] . '-' . $payment['reference'],
             'amount' => $majorAmount,
             'currency' => $currency,
             'description' => mb_substr($payment['label'], 0, 250),
             'payer_email' => $payment['email'],
-            'invoice_duration' => max(1800, min(86400, (int) $payment['expires_at'] - time())),
+            'invoice_duration' => $duration,
             'success_redirect_url' => $payment['success_url'],
             'failure_redirect_url' => $payment['cancel_url'],
             'metadata' => [
@@ -70,16 +92,33 @@ final class XenditGateway
                 'reference' => (string) $payment['reference']
             ]
         ];
+        $methods = isset($payment['payment_methods']) && is_array($payment['payment_methods'])
+            ? array_values(array_filter(array_map('strval', $payment['payment_methods'])))
+            : [];
+        if ($methods !== []) {
+            $payload['payment_methods'] = $methods;
+        }
 
-        $response = HttpClient::json(
-            $this->http->request(
+        $raw = $this->http->request(
+            'POST',
+            self::API . 'v2/invoices',
+            $this->headers(['Content-Type: application/json']),
+            json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+        );
+        // If a merchant's Xendit account does not have one of the filtered channel codes
+        // activated, fall back once without payment_methods rather than blocking checkout.
+        if ($methods !== [] && $raw['status'] === 400) {
+            error_log('Multiresorts: Xendit rejected payment_methods filter, retrying with account defaults.');
+            unset($payload['payment_methods']);
+            $raw = $this->http->request(
                 'POST',
                 self::API . 'v2/invoices',
                 $this->headers(['Content-Type: application/json']),
                 json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
-            ),
-            'Xendit'
-        );
+            );
+        }
+
+        $response = HttpClient::json($raw, 'Xendit');
 
         $id = $response['id'] ?? null;
         $url = $response['invoice_url'] ?? null;
@@ -103,6 +142,29 @@ final class XenditGateway
 
         return HttpClient::json(
             $this->http->request('GET', self::API . 'v2/invoices/' . rawurlencode($invoiceId), $this->headers()),
+            'Xendit'
+        );
+    }
+
+    /**
+     * Manually expire (void) an open Xendit invoice so any generated OTC
+     * payment code or link can no longer be paid.
+     *
+     * @throws PaymentException
+     */
+    public function expireInvoice(string $invoiceId): array
+    {
+        if (!self::isInvoiceId($invoiceId)) {
+            throw new PaymentException('Invalid Xendit invoice id.');
+        }
+
+        return HttpClient::json(
+            $this->http->request(
+                'POST',
+                self::API . 'invoices/' . rawurlencode($invoiceId) . '/expire!',
+                $this->headers(['Content-Type: application/json']),
+                '{}'
+            ),
             'Xendit'
         );
     }

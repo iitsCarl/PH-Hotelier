@@ -11,6 +11,7 @@ use DevCarl\Extensions\Multiresorts\Booking\BookingMailer;
 use DevCarl\Extensions\Multiresorts\Booking\BookingStatus;
 use DevCarl\Extensions\Multiresorts\Booking\RoomUnits;
 use DevCarl\Extensions\Multiresorts\Calendars\CalendarInput;
+use DevCarl\Extensions\Multiresorts\Payments\PaymentDeadline;
 use DevCarl\Extensions\Multiresorts\Payments\PaymentMethod;
 use DevCarl\Extensions\Multiresorts\Payments\PaymentService;
 use DevCarl\Extensions\Multiresorts\Repositories\BookingRepository;
@@ -141,18 +142,32 @@ class BookingScreen extends ModuleController
         $texts = $this->adminContext->texts;
         $from = (string) $booking['status'];
 
+        $paymentService = new PaymentService($this->pms_db);
         if ($from === BookingStatus::PENDING && $to === BookingStatus::CONFIRMED) {
-            // An accepted request waits for its prepayment when one is due.
+            // An accepted request waits for its prepayment when one is due, never past check-in.
             $method = (string) $booking['payment_method'];
             $to = BookingStatus::accepted($method, PaymentService::cents($booking['due_now']), PaymentService::cents($booking['paid']));
-            $days = (new PaymentService($this->pms_db))->config($booking)->paymentDays;
-            $done = $repository->accept((int) $booking['id'], $to, $to === BookingStatus::AWAITING_PAYMENT && $days > 0 ? time() + $days * 86400 : null);
+            $days = $paymentService->config($booking)->paymentDays;
+            $expiresAt = null;
+            if ($to === BookingStatus::AWAITING_PAYMENT && $days > 0) {
+                $now = time();
+                $hotel = (new BookingMailer($this->pms_db))->hotel($booking);
+                $checkInAt = PaymentDeadline::fromBooking($booking, (string) ($hotel['check_in'] ?? ''));
+                $expiresAt = PaymentDeadline::clampToCheckIn($now, $now + $days * 86400, $checkInAt);
+            }
+            $done = $repository->accept((int) $booking['id'], $to, $expiresAt);
         } else {
             $done = $repository->changeStatus((int) $booking['id'], $from, $to);
         }
         if (!$done) {
             $_SESSION['msg_error'][] = $texts['MR_ERROR_STATUS'] ?? 'This status cannot be applied to the booking.';
             return;
+        }
+        if ($from === BookingStatus::AWAITING_PAYMENT && in_array($to, [BookingStatus::CONFIRMED, BookingStatus::CANCELLED], true)) {
+            $paymentService->voidPendingInvoices(
+                $booking,
+                $to === BookingStatus::CANCELLED ? 'Booking cancelled by the hotel' : 'Booking confirmed by the hotel'
+            );
         }
 
         $_SESSION['msg_success'][] = $texts['MR_STATUS_SAVED'] ?? 'Status saved.';
