@@ -276,6 +276,76 @@
     background: var(--bs-tertiary-bg, #f8fafc);
 }
 
+/* Global pill tab bar across all admin forms (matches My property tabs) */
+.gogo-form-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    padding: .5rem;
+    margin-bottom: 1rem;
+    border-radius: 1rem;
+    background: var(--bs-body-bg, #fff);
+    border: 1px solid rgba(15, 23, 42, .08);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .04);
+    list-style: none;
+}
+
+.gogo-form-tabs__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .55rem 1rem;
+    border-radius: .72rem;
+    font-weight: 700;
+    font-size: .88rem;
+    color: var(--bs-secondary-color, #64748b);
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    transition: color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+
+.gogo-form-tabs__btn:hover {
+    color: var(--bs-body-color, #0f172a);
+    background: rgba(124, 58, 237, .06);
+}
+
+.gogo-form-tabs__btn.is-active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--theme-color-1, #7c3aed), #9d4edd);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, .24);
+}
+
+.gogo-form-tabs__btn .gogo-tab-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: #ef4444;
+    display: inline-block;
+}
+
+.gogo-tab-pane-hidden {
+    display: none !important;
+}
+
+html.dark .gogo-form-tabs {
+    background: var(--gogo-paper, #1f2430);
+    border-color: var(--gogo-border-soft, rgba(255, 255, 255, .1));
+}
+
+html.dark .gogo-form-tabs__btn {
+    color: var(--gogo-muted, #94a3b8);
+}
+
+html.dark .gogo-form-tabs__btn:hover {
+    color: var(--gogo-text-strong, #f8fafc);
+    background: rgba(167, 139, 250, .12);
+}
+
+html.dark .gogo-form-tabs__btn.is-active {
+    color: #fff;
+}
+
 /* Dark mode */
 html.dark .gogo-modern-form .gogo-form-card,
 html.dark .gogo-modern-form .admin-panel-card {

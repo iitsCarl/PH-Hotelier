@@ -199,6 +199,7 @@ foreach($assets_js as $js) { ?>
 <script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/utils.js'); ?>"></script>
 <script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-calendars.js?v=' . (int) @filemtime(SYSBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-calendars.js')); ?>"></script>
 <script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-confirm.js?v=' . (int) @filemtime(SYSBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-confirm.js')); ?>"></script>
+<script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-form-tabs.js?v=' . (int) @filemtime(SYSBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-form-tabs.js')); ?>"></script>
 <script defer src="<?php echo HtmlUtils::url(UrlUtils::withTemplateAssetVersion(DOCBASE . 'common/js/utils.min.js')); ?>"></script>
 
 <script>
