@@ -156,8 +156,11 @@ final class PaymentDeadline
      * Whether over-the-counter (OTC) retail channels should remain available
      * on the Xendit invoice page for this stay.
      */
-    public static function allowsOtc(int $now, ?int $checkInAt, int $otcCutoffHours): bool
+    public static function allowsOtc(int $now, ?int $checkInAt, int $otcCutoffHours, bool $allowOtc = true): bool
     {
+        if (!$allowOtc) {
+            return false;
+        }
         if ($otcCutoffHours <= 0 || $checkInAt === null) {
             return true;
         }

@@ -155,7 +155,7 @@ final class PaymentService
         if (
             $method === PaymentMethod::XENDIT
             && strtoupper($currency) === 'PHP'
-            && !PaymentDeadline::allowsOtc($now, $checkInAt, $config->otcCutoffHours)
+            && !PaymentDeadline::allowsOtc($now, $checkInAt, $config->otcCutoffHours, $config->allowOtc)
         ) {
             $payment['payment_methods'] = XenditGateway::INSTANT_PH_METHODS;
         }

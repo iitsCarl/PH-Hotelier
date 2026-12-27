@@ -88,7 +88,8 @@ final class Settings
                 'xendit_secret_key' => ['type' => 'secret', 'label' => '[MR_XENDIT_SECRET_KEY]', 'placeholder' => 'xnd_development_…', 'maxlength' => 255, 'required' => true, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::XENDIT]],
                 'xendit_callback_token' => ['type' => 'secret', 'label' => '[MR_XENDIT_CALLBACK_TOKEN]', 'notice' => '[MR_XENDIT_CALLBACK_NOTICE]', 'maxlength' => 255, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::XENDIT]],
                 'xendit_sandbox' => ['type' => 'toggle', 'label' => '[MR_XENDIT_SANDBOX]', 'notice' => '[MR_XENDIT_SANDBOX_NOTICE]', 'default' => true, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::XENDIT]],
-                'otc_cutoff_hours' => ['type' => 'number', 'label' => '[MR_OTC_CUTOFF_HOURS]', 'notice' => '[MR_OTC_CUTOFF_HOURS_NOTICE]', 'min' => 0, 'max' => 168, 'default' => 24, 'suffix' => '[MR_HOURS]', 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::XENDIT]]
+                'xendit_allow_otc' => ['type' => 'toggle', 'label' => '[MR_XENDIT_ALLOW_OTC]', 'notice' => '[MR_XENDIT_ALLOW_OTC_NOTICE]', 'default' => true, 'show_if' => ['field' => 'methods', 'value' => PaymentMethod::XENDIT]],
+                'otc_cutoff_hours' => ['type' => 'number', 'label' => '[MR_OTC_CUTOFF_HOURS]', 'notice' => '[MR_OTC_CUTOFF_HOURS_NOTICE]', 'min' => 0, 'max' => 168, 'default' => 24, 'suffix' => '[MR_HOURS]', 'show_if' => ['field' => 'xendit_allow_otc', 'value' => true]]
             ]],
             'calendars' => ['label' => '[MR_SETTINGS_CALENDARS]', 'icon' => 'calendar', 'fields' => [
                 'ical_interval' => [

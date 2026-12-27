@@ -19,7 +19,8 @@ final class PaymentConfig
     public const HOTEL_KEYS = [
         'methods', 'prepayment', 'prepayment_rate', 'prepayment_amount', 'prepayment_threshold',
         'transfer_details', 'check_details',
-        'xendit_secret_key', 'xendit_callback_token'
+        'xendit_secret_key', 'xendit_callback_token',
+        'xendit_allow_otc', 'otc_cutoff_hours'
     ];
 
     /** @var string[] Methods offered to the guests, those lacking their settings left out. */
@@ -36,6 +37,8 @@ final class PaymentConfig
     public $holdMinutes;
     /** @var int Days given to pay by transfer, by check or from a payment link; 0 for no limit. */
     public $paymentDays;
+    /** @var bool Whether Xendit retail / over-the-counter channels are allowed at all. */
+    public $allowOtc;
     /** @var int Hours before check-in after which Xendit OTC retail outlets are excluded; 0 disables cutoff. */
     public $otcCutoffHours;
     /** @var string */
@@ -64,7 +67,9 @@ final class PaymentConfig
         $config->threshold = max(0, (int) round(((float) ($value('prepayment_threshold') ?? 0)) * 100));
         $config->holdMinutes = max(30, min(1440, (int) ($site['hold_minutes'] ?? 30)));
         $config->paymentDays = max(0, min(60, (int) ($site['payment_days'] ?? 7)));
-        $config->otcCutoffHours = max(0, min(168, (int) ($site['otc_cutoff_hours'] ?? PaymentDeadline::DEFAULT_OTC_CUTOFF_HOURS)));
+        $allowOtc = $value('xendit_allow_otc');
+        $config->allowOtc = $allowOtc === null ? true : (bool) $allowOtc;
+        $config->otcCutoffHours = max(0, min(168, (int) ($value('otc_cutoff_hours') ?? PaymentDeadline::DEFAULT_OTC_CUTOFF_HOURS)));
         $config->transferDetails = trim((string) $value('transfer_details'));
         $config->checkDetails = trim((string) $value('check_details'));
 
