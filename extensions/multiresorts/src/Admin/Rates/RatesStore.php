@@ -32,7 +32,7 @@ final class RatesStore
         $trash = DbUtils::dbTrashExclusion($this->db, 'room', 'r');
         $rooms = [];
         foreach ($this->fetchAll(
-            'SELECT r.id, r.title, r.stock, r.checked, r.pricing_people, r.pricing_extra_adult, r.pricing_extra_child, r.pricing_children'
+            'SELECT r.id, r.title, r.stock, r.price, r.checked, r.pricing_people, r.pricing_extra_adult, r.pricing_extra_child, r.pricing_children'
             . ' FROM pm_room r WHERE r.id_hotel = :hotel AND r.lang = :lang' . ($trash !== '' ? ' AND ' . $trash : '') . ' ORDER BY r.`rank`, r.id',
             [':hotel' => $hotelId, ':lang' => $this->lang]
         ) as $row) {
@@ -40,6 +40,7 @@ final class RatesStore
                 'id' => (int) $row['id'],
                 'title' => (string) $row['title'],
                 'stock' => (int) $row['stock'],
+                'price' => (float) ($row['price'] ?? 0),
                 'published' => (int) $row['checked'] === 1,
                 'pricing' => self::pricingRow($row)
             ];
@@ -112,14 +113,71 @@ final class RatesStore
         $closed = isset($input['closing']) && is_array($input['closing'])
             ? RatesInput::integer($input['closing']['quantity'] ?? null, 1, 999, 'MR_ERROR_CLOSING')
             : null;
-        if ($rate === null && $rules === null && $closed === null) {
+        $seasonalPct = null;
+        if (isset($input['seasonal']) && is_array($input['seasonal'])) {
+            $rawPct = trim((string) ($input['seasonal']['percent'] ?? ''));
+            if ($rawPct === '' || !is_numeric($rawPct)) {
+                throw new RatesInputException('Enter a valid percentage adjustment (e.g. -15 for 15% discount).');
+            }
+            $pct = (float) $rawPct;
+            if ($pct < -90 || $pct > 500 || abs($pct) < 0.001) {
+                throw new RatesInputException('Seasonal adjustment must be between -90% and +500% (non-zero).');
+            }
+            $seasonalPct = $pct;
+        }
+        if ($rate === null && $rules === null && $closed === null && $seasonalPct === null) {
             throw new RatesInputException('MR_ERROR_NOTHING');
         }
 
-        $this->transaction(function () use ($hotelId, $roomIds, $start, $end, $rate, $rules, $closed, $input, &$counts) {
+        // Preload room base prices when calculating seasonal/holiday percentage adjustments.
+        $roomBasePrices = [];
+        if ($seasonalPct !== null) {
+            foreach ($this->fetchAll('SELECT id, price FROM pm_room WHERE id_hotel = :hotel ORDER BY id', [':hotel' => $hotelId]) as $rr) {
+                $roomBasePrices[(int) $rr['id']] = max(0.0, (float) ($rr['price'] ?? 0));
+            }
+        }
+
+        $this->transaction(function () use ($hotelId, $roomIds, $start, $end, $rate, $rules, $closed, $seasonalPct, $roomBasePrices, $input, &$counts) {
             foreach ($roomIds as $roomId) {
-                if ($rate !== null) {
-                    $this->insert('pm_rate', array_merge($rate, [
+                $roomRate = $rate;
+                if ($seasonalPct !== null) {
+                    $factor = 1.0 + ($seasonalPct / 100.0);
+                    if ($roomRate !== null) {
+                        $base = (float) $roomRate['price'];
+                        $roomRate['price'] = number_format(max(0.01, round($base * $factor, 2)), 2, '.', '');
+                        for ($day = 1; $day <= 7; $day++) {
+                            if ($roomRate['price_' . $day] !== null) {
+                                $roomRate['price_' . $day] = number_format(max(0.01, round(((float) $roomRate['price_' . $day]) * $factor, 2)), 2, '.', '');
+                            }
+                        }
+                    } else {
+                        $base = (float) ($roomBasePrices[$roomId] ?? 0);
+                        if ($base <= 0) {
+                            // Fall back to latest published pm_rate price for this room if base price is unset.
+                            $latest = $this->fetchAll('SELECT price FROM pm_rate WHERE id_hotel = :hotel AND id_room = :room AND checked = 1 ORDER BY start_date DESC, id DESC LIMIT 1', [':hotel' => $hotelId, ':room' => $roomId]);
+                            $base = isset($latest[0]['price']) ? (float) $latest[0]['price'] : 0.0;
+                        }
+                        if ($base <= 0) {
+                            throw new RatesInputException('Set a base room price before applying a seasonal percentage adjustment.');
+                        }
+                        $roomRate = [
+                            'price' => number_format(max(0.01, round($base * $factor, 2)), 2, '.', ''),
+                            'people' => null,
+                            'price_extra_adult' => null,
+                            'price_extra_child' => null,
+                            'child_prices' => null,
+                            'price_1' => null,
+                            'price_2' => null,
+                            'price_3' => null,
+                            'price_4' => null,
+                            'price_5' => null,
+                            'price_6' => null,
+                            'price_7' => null,
+                        ];
+                    }
+                }
+                if ($roomRate !== null) {
+                    $this->insert('pm_rate', array_merge($roomRate, [
                         'id_hotel' => $hotelId,
                         'id_room' => $roomId,
                         'start_date' => self::timestamp($start),

@@ -92,6 +92,8 @@ final class UserPermissions
     /**
      * Default Receptionist front-desk matrix: walk-in bookings, confirming
      * bookings, recording payments, and read-only room/rate/property lookup.
+     * Note: "room_block" (blocking dates for cleaning/maintenance) is restricted
+     * to Administrator and Manager by default.
      *
      * @return array<string,string[]>
      */
@@ -105,7 +107,8 @@ final class UserPermissions
             'hotel' => ['view'],
             'hotel_activity' => ['view'],
             'hotel_activity_session' => ['view'],
-            'service' => ['view']
+            'service' => ['view'],
+            'room_block' => ['view'],
         ];
     }
 

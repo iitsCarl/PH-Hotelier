@@ -90,7 +90,7 @@ class RatesScreen extends ModuleController
                 'currency' => ['sign' => $format->currencySign(), 'after' => $format->currencyAfter()],
                 'maxChildAge' => Stay::MAX_CHILD_AGE,
                 'rooms' => array_values(array_map(static function (array $room) {
-                    return ['id' => $room['id'], 'title' => $room['title'], 'stock' => $room['stock'], 'pricing' => $room['pricing']];
+                    return ['id' => $room['id'], 'title' => $room['title'], 'stock' => $room['stock'], 'price' => (float) ($room['price'] ?? 0), 'pricing' => $room['pricing']];
                 }, $rooms)),
                 'hotelPricing' => $hotelPricing,
                 'rates' => array_column($periods, null, 'id'),

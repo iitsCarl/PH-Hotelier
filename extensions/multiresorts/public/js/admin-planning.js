@@ -287,6 +287,14 @@
             .replace('__ARRIVAL__', chosen.arrival).replace('__DEPARTURE__', chosen.departure);
         link.querySelector('span').textContent = root.getAttribute('data-text-new') + ' · ' + background.dataset.name
             + ' · ' + shortDate(chosen.arrival) + ' → ' + shortDate(chosen.departure);
+        var blockBtn = pick.querySelector('[data-mr-pick-block]');
+        if (blockBtn) {
+            blockBtn.dataset.room = background.dataset.room;
+            blockBtn.dataset.unit = background.dataset.unit;
+            blockBtn.dataset.name = background.dataset.name;
+            blockBtn.dataset.start = chosen.arrival;
+            blockBtn.dataset.end = addDays(chosen.departure, -1);
+        }
         pick.hidden = false;
         var box = selection.getBoundingClientRect();
         var width = pick.offsetWidth;
@@ -295,6 +303,77 @@
         link.focus();
         return true;
     }
+
+    // Room Block modal wiring (Manager & Admin only)
+    var blockModalEl = document.getElementById('mrBlockModal');
+    function openBlockModal(opts) {
+        if (!blockModalEl || !window.bootstrap || !window.bootstrap.Modal) return;
+        document.getElementById('mr-blk-id').value = String(opts.id || 0);
+        document.getElementById('mr-blk-del-id').value = String(opts.id || 0);
+        document.getElementById('mr-blk-room').value = String(opts.room || 0);
+        document.getElementById('mr-blk-room-name').textContent = opts.roomName || '';
+        document.getElementById('mr-blk-start').value = opts.start || '';
+        document.getElementById('mr-blk-end').value = opts.end || '';
+        document.getElementById('mr-blk-reason').value = opts.reason || 'maintenance';
+        document.getElementById('mr-blk-note').value = opts.note || '';
+        document.getElementById('mr-blk-sync').checked = opts.sync !== false;
+
+        var unitSelect = document.getElementById('mr-blk-unit');
+        unitSelect.innerHTML = '';
+        if (opts.unit && opts.unit !== 'all') {
+            var optOne = document.createElement('option');
+            optOne.value = String(opts.unit);
+            optOne.textContent = 'Unit #' + opts.unit + ' only';
+            unitSelect.appendChild(optOne);
+        }
+        var optAll = document.createElement('option');
+        optAll.value = 'all';
+        optAll.textContent = 'All units of this room type';
+        unitSelect.appendChild(optAll);
+        unitSelect.value = (opts.unit && opts.unit !== 'all') ? String(opts.unit) : 'all';
+        unitSelect.disabled = !!opts.id;
+
+        var isEdit = (opts.id || 0) > 0;
+        blockModalEl.querySelector('[data-mr-block-title]').textContent = isEdit ? 'Edit Room Block' : 'Block Room Dates';
+        blockModalEl.querySelector('[data-mr-block-submit]').textContent = isEdit ? 'Save Changes' : 'Block Dates';
+        document.getElementById('mr-block-delete-form').classList.toggle('d-none', !isEdit);
+        clearPick();
+        window.bootstrap.Modal.getOrCreateInstance(blockModalEl).show();
+    }
+
+    var pickBlockBtn = pick.querySelector('[data-mr-pick-block]');
+    if (pickBlockBtn) {
+        pickBlockBtn.addEventListener('click', function () {
+            openBlockModal({
+                id: 0,
+                room: pickBlockBtn.dataset.room,
+                roomName: pickBlockBtn.dataset.name,
+                unit: pickBlockBtn.dataset.unit,
+                start: pickBlockBtn.dataset.start,
+                end: pickBlockBtn.dataset.end,
+                reason: 'emergency_cleaning',
+                note: '',
+                sync: true
+            });
+        });
+    }
+
+    root.addEventListener('click', function (event) {
+        var blk = event.target.closest('[data-mr-block-edit]');
+        if (!blk) return;
+        event.preventDefault();
+        openBlockModal({
+            id: parseInt(blk.dataset.mrBlockEdit, 10) || 0,
+            room: blk.dataset.blockRoom,
+            roomName: blk.dataset.blockRoomName,
+            unit: blk.dataset.blockUnit,
+            start: blk.dataset.blockStart,
+            end: blk.dataset.blockEnd,
+            reason: blk.dataset.blockReason,
+            note: blk.dataset.blockNote,
+            sync: blk.dataset.blockSync === '1'
+        });
+    });
 
     if (newUrl) {
         root.addEventListener('mousedown', function (event) {

@@ -183,15 +183,23 @@ $step = max(7, intdiv($planningLength, 2));
                 <?php foreach ($toneLabels as $tone => $toneLabel): ?>
                     <li class="list-inline-item"><span class="mr-pl-dot is-<?php echo $e($tone); ?>"></span> <?php echo $e($toneLabel); ?></li>
                 <?php endforeach; ?>
+                <li class="list-inline-item"><span class="mr-pl-dot mr-pl-dot--blocked"></span> Blocked (Cleaning / Maintenance)</li>
                 <li class="list-inline-item"><i class="fa-light fa-coins text-danger" aria-hidden="true"></i> <?php echo $e($text('MR_BALANCE_TO_COLLECT', 'Balance to collect')); ?></li>
                 <?php if ($planningCanMove): ?>
                     <li class="list-inline-item text-muted"><i class="fa-light fa-arrows-up-down" aria-hidden="true"></i> <?php echo $e($text('MR_PLANNING_MOVE_NOTICE', 'Drag a booking to another room of the same type to move it.')); ?></li>
-                    <li class="list-inline-item text-muted"><i class="fa-light fa-plus" aria-hidden="true"></i> <?php echo $e($text('MR_PLANNING_NEW_NOTICE', 'Click and drag over free days of a room to book it.')); ?></li>
+                    <li class="list-inline-item text-muted"><i class="fa-light fa-plus" aria-hidden="true"></i> <?php echo $e(!empty($planningCanBlock) ? 'Click and drag free days to book or block dates.' : $text('MR_PLANNING_NEW_NOTICE', 'Click and drag over free days of a room to book it.')); ?></li>
                 <?php endif; ?>
             </ul>
 
+            <div class="alert-container">
+                <div class="alert alert-success alert-dismissible fade show" role="alert"></div>
+                <div class="alert alert-warning alert-dismissible fade show" role="alert"></div>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert"></div>
+            </div>
+
             <div class="mr-planning is-<?php echo (int) $planningLength; ?>" data-mr-planning data-csrf="<?php echo $e($csrf_token); ?>" data-xhr="<?php echo $e($planningXhr); ?>"
                  data-first="<?php echo $e($planningFirst); ?>" data-days="<?php echo (int) $dayCount; ?>" data-locale="<?php echo $e(str_replace('_', '-', $format->locale())); ?>"
+                 data-can-block="<?php echo !empty($planningCanBlock) ? '1' : '0'; ?>"
                  <?php if ($planningCanMove): ?>data-new-url="<?php echo $e('module=booking&view=edit&hotel=' . $planningHotelId . '&room=__ROOM__&unit=__UNIT__&arrival=__ARRIVAL__&departure=__DEPARTURE__'); ?>" data-text-new="<?php echo $e($text('MR_NEW_BOOKING', 'New booking')); ?>"<?php endif; ?>
                  data-text-taken="<?php echo $e($text('MR_ERROR_ROOM_TAKEN', 'This room is already booked over these dates.')); ?>"
                  data-text-error="<?php echo $e($text('MR_ERROR_SAVE', 'The changes could not be saved.')); ?>">
@@ -257,6 +265,50 @@ $step = max(7, intdiv($planningLength, 2));
                                 <div class="mr-pl-rowbg" style="grid-row:<?php echo $row; ?>" data-row="<?php echo $row; ?>" data-drop data-room="<?php echo (int) $type['id']; ?>" data-unit="<?php echo (int) $unit['unit']; ?>" data-name="<?php echo $e($type['title'] . ' · ' . $unitName); ?>"></div>
                                 <?php foreach ($unit['bars'] as $unitBar) {
                                     echo $bar($unitBar, $row);
+                                }
+                                // Render room blocks (emergency cleaning, maintenance, etc.) directly on unit rows.
+                                foreach (($planningBlocks ?? []) as $blk) {
+                                    if ((int) $blk['room'] !== (int) $type['id']) {
+                                        continue;
+                                    }
+                                    if ($blk['unit'] !== null && (int) $blk['unit'] !== (int) $unit['unit']) {
+                                        continue;
+                                    }
+                                    $bStartIdx = max(0, Stay::daysBetween($planningFirst, (string) $blk['start']));
+                                    $bEndDay = Stay::addDays((string) $blk['end'], 1);
+                                    $bEndIdx = min($dayCount - 1, Stay::daysBetween($planningFirst, (string) $blk['end']));
+                                    if ($bEndIdx < 0 || $bStartIdx >= $dayCount || $bEndIdx < $bStartIdx) {
+                                        continue;
+                                    }
+                                    $bLabel = (string) $blk['reasonLabel'] . ($blk['note'] !== '' ? ' · ' . $blk['note'] : '');
+                                    $bDates = $format->range((string) $blk['start'], $bEndDay);
+                                    $bAttr = 'class="mr-pl-bar mr-pl-block is-block-' . $e($blk['tone']) . '"'
+                                        . ' style="grid-row:' . $row . ';grid-column:' . (2 + $bStartIdx) . ' / ' . (4 + $bEndIdx) . '"'
+                                        . ' data-row="' . $row . '"'
+                                        . ' data-arrival="' . $e($blk['start']) . '" data-departure="' . $e($bEndDay) . '"'
+                                        . ' data-tip-name="' . $e($blk['reasonLabel']) . '"'
+                                        . ' data-tip-reference="' . $e($blk['unit'] !== null ? ('Unit #' . $blk['unit']) : 'All units') . '"'
+                                        . ' data-tip-status="Blocked"'
+                                        . ' data-tip-tone="departed"'
+                                        . ' data-tip-dates="' . $e($bDates) . '"'
+                                        . ' data-tip-guests="' . $e($blk['note']) . '"'
+                                        . ' data-tip-total="' . $e($blk['createdBy'] !== '' ? ('By: ' . $blk['createdBy']) : '') . '"'
+                                        . ' data-tip-balance="" data-tip-conflict=""';
+                                    if (!empty($planningCanBlock)) {
+                                        $bAttr .= ' data-mr-block-edit="' . (int) $blk['id'] . '"'
+                                            . ' data-block-room="' . (int) $blk['room'] . '"'
+                                            . ' data-block-room-name="' . $e($type['title']) . '"'
+                                            . ' data-block-unit="' . ($blk['unit'] !== null ? (int) $blk['unit'] : 'all') . '"'
+                                            . ' data-block-start="' . $e($blk['start']) . '"'
+                                            . ' data-block-end="' . $e($blk['end']) . '"'
+                                            . ' data-block-reason="' . $e($blk['reason']) . '"'
+                                            . ' data-block-note="' . $e($blk['note']) . '"'
+                                            . ' data-block-sync="' . (!empty($blk['syncHousekeeping']) ? '1' : '0') . '"';
+                                    }
+                                    echo '<button type="button" ' . $bAttr . '>'
+                                        . '<i class="fa-light fa-ban flex-shrink-0" aria-hidden="true"></i>'
+                                        . '<span class="mr-pl-bar__name">' . $e($bLabel) . '</span>'
+                                        . '</button>';
                                 } ?>
                             <?php endforeach; ?>
 
@@ -273,9 +325,107 @@ $step = max(7, intdiv($planningLength, 2));
                     </div>
                 </div>
                 <div class="mr-pl-tip" role="tooltip" hidden></div>
-                <div class="mr-pl-pick" hidden><a class="btn btn-sm btn-primary" href="#" data-mr-pick-link><i class="fa-light fa-plus" aria-hidden="true"></i> <span></span></a></div>
+                <div class="mr-pl-pick" hidden>
+                    <div class="d-flex align-items-center gap-1 flex-nowrap">
+                        <a class="btn btn-sm btn-primary text-nowrap" href="#" data-mr-pick-link><i class="fa-light fa-plus" aria-hidden="true"></i> <span></span></a>
+                        <?php if (!empty($planningCanBlock)): ?>
+                            <button type="button" class="btn btn-sm btn-danger text-nowrap" data-mr-pick-block><i class="fa-light fa-ban" aria-hidden="true"></i> Block Dates</button>
+                        <?php endif; ?>
+                    </div>
+                </div>
                 <div class="mr-pl-toast" role="status" aria-live="polite" hidden></div>
             </div>
+
+            <?php if (!empty($planningCanBlock)): ?>
+                <div class="modal fade" id="mrBlockModal" tabindex="-1" aria-labelledby="mrBlockModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title fw-bold" id="mrBlockModalLabel"><i class="fa-light fa-ban text-danger me-2"></i><span data-mr-block-title>Block Room Dates</span></h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form method="post" action="module=booking&amp;view=planning" id="mr-block-form">
+                                <div class="modal-body">
+                                    <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                    <input type="hidden" name="action" value="block_save">
+                                    <input type="hidden" name="hotel" value="<?php echo (int) $planningHotelId; ?>">
+                                    <input type="hidden" name="from" value="<?php echo $e($planningFirst); ?>">
+                                    <input type="hidden" name="days" value="<?php echo (int) $planningLength; ?>">
+                                    <input type="hidden" name="closing_id" value="0" id="mr-blk-id">
+                                    <input type="hidden" name="room_id" value="0" id="mr-blk-room">
+
+                                    <div class="small text-muted mb-3">
+                                        Room: <strong id="mr-blk-room-name">—</strong>
+                                    </div>
+
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold" for="mr-blk-reason">Reason</label>
+                                            <select class="form-select" id="mr-blk-reason" name="reason">
+                                                <?php foreach (($planningBlockReasons ?? []) as $rKey => $rInfo): ?>
+                                                    <option value="<?php echo $e($rKey); ?>"><?php echo $e($rInfo['label']); ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-semibold" for="mr-blk-unit">Scope</label>
+                                            <select class="form-select" id="mr-blk-unit" name="unit">
+                                                <option value="all">All units of this room type</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-6">
+                                            <label class="form-label small fw-semibold" for="mr-blk-start">First blocked night</label>
+                                            <input type="date" class="form-control" id="mr-blk-start" name="start" required>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label small fw-semibold" for="mr-blk-end">Last blocked night</label>
+                                            <input type="date" class="form-control" id="mr-blk-end" name="end" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold" for="mr-blk-note">Note (optional)</label>
+                                        <input type="text" class="form-control" id="mr-blk-note" name="note" maxlength="200" placeholder="e.g. AC compressor repair, deep cleaning…">
+                                    </div>
+
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="mr-blk-sync" name="sync_housekeeping" value="1" checked>
+                                        <label class="form-check-label small" for="mr-blk-sync">
+                                            Sync with Housekeeping Board (<strong>Dirty</strong> for cleaning, <strong>Out of Order</strong> for maintenance/renovation)
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="modal-footer justify-content-between">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-danger"><i class="fa-light fa-ban me-1"></i><span data-mr-block-submit>Block Dates</span></button>
+                                </div>
+                            </form>
+                            <form method="post" action="module=booking&amp;view=planning" id="mr-block-delete-form" class="border-top px-3 py-2 bg-light d-none" data-gogo-confirm="Remove this room block and reopen the dates for booking?">
+                                <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                <input type="hidden" name="action" value="block_delete">
+                                <input type="hidden" name="hotel" value="<?php echo (int) $planningHotelId; ?>">
+                                <input type="hidden" name="from" value="<?php echo $e($planningFirst); ?>">
+                                <input type="hidden" name="days" value="<?php echo (int) $planningLength; ?>">
+                                <input type="hidden" name="closing_id" value="0" id="mr-blk-del-id">
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <label class="small text-muted mb-0" for="mr-blk-revert">After unblock:</label>
+                                        <select class="form-select form-select-sm" style="width:auto" name="revert_hk" id="mr-blk-revert">
+                                            <option value="dirty">Mark Dirty (clean first)</option>
+                                            <option value="clean">Mark Clean (ready)</option>
+                                            <option value="">Leave Housekeeping as-is</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-light fa-trash-can me-1"></i>Unblock Dates</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
             <?php endif; ?>
         </main>
     </div>

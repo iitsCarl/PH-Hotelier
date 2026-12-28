@@ -780,6 +780,7 @@
         form.elements.end.value = options.end || '';
 
         sections.price.node.hidden = mode === 'rule';
+        if (sections.seasonal) sections.seasonal.node.hidden = mode !== 'period';
         sections.rules.node.hidden = mode === 'rate';
         sections.closing.node.hidden = mode !== 'period';
         Object.keys(sections).forEach(function (name) {
@@ -876,6 +877,58 @@
         });
         panelEditor = { editor: childrenEditor(form.querySelector('[data-mr-children-editor]')), inherited: [] };
 
+        // Seasonal & Holiday percentage discount preview + presets
+        var seasonPreview = form.querySelector('[data-mr-seasonal-preview]');
+        function refreshSeasonalPreview() {
+            if (!seasonPreview || !form.elements.seasonal_percent) return;
+            var pct = parseFloat(form.elements.seasonal_percent.value);
+            var rooms = selectedRooms();
+            if (isNaN(pct) || pct === 0 || rooms.length === 0) {
+                seasonPreview.textContent = 'Select rooms and enter a percentage (e.g. -15 for 15% off) to preview adjusted nightly rates.';
+                return;
+            }
+            var factor = 1 + (pct / 100);
+            var sign = pct > 0 ? '+' : '';
+            var lines = [];
+            rooms.forEach(function (rid) {
+                var r = roomById(rid);
+                if (!r) return;
+                var typedPrice = sectionOn('price') && form.elements.price.value ? parseFloat(String(form.elements.price.value).replace(',', '.')) : NaN;
+                var base = !isNaN(typedPrice) && typedPrice > 0 ? typedPrice : (r.price || 0);
+                if (base <= 0) {
+                    lines.push(r.title + ': uses latest rate (' + sign + pct + '%)');
+                } else {
+                    var next = Math.max(0.01, Math.round(base * factor * 100) / 100);
+                    lines.push('<strong>' + r.title + ':</strong> ' + money(base) + ' → <span class="' + (pct < 0 ? 'text-success' : 'text-danger') + ' fw-bold">' + money(next) + '</span> (' + sign + pct + '%)');
+                }
+            });
+            seasonPreview.innerHTML = lines.join('<br>');
+        }
+        form.querySelectorAll('[data-mr-season-preset]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                if (sections.seasonal) setSection('seasonal', true);
+                if (form.elements.seasonal_percent) form.elements.seasonal_percent.value = btn.getAttribute('data-pct') || '';
+                if (form.elements.seasonal_label) form.elements.seasonal_label.value = btn.getAttribute('data-label') || '';
+                var ps = btn.getAttribute('data-start');
+                var pe = btn.getAttribute('data-end');
+                if (ps && pe) {
+                    form.elements.start.value = ps;
+                    form.elements.end.value = pe;
+                    refreshNights();
+                }
+                refreshSeasonalPreview();
+            });
+        });
+        if (form.elements.seasonal_percent) {
+            form.elements.seasonal_percent.addEventListener('input', refreshSeasonalPreview);
+        }
+        if (form.elements.price) {
+            form.elements.price.addEventListener('input', refreshSeasonalPreview);
+        }
+        roomBoxes.forEach(function (box) {
+            box.addEventListener('change', refreshSeasonalPreview);
+        });
+
         form.querySelectorAll('[data-mr-days-mode]').forEach(function (select) {
             select.addEventListener('change', function () {
                 select.parentNode.querySelector('[data-mr-days-list]').classList.toggle('d-none', select.value !== 'some');
@@ -898,14 +951,17 @@
             showError(form, '');
             var payload = { start: form.elements.start.value, end: form.elements.end.value };
             if (state.mode === 'period') {
-                if (!sectionOn('price') && !sectionOn('rules') && !sectionOn('closing')) {
-                    showError(form, t('MR_ERROR_NOTHING', 'Choose what to change: price, stay rules or closing.'));
+                if (!sectionOn('price') && !sectionOn('rules') && !sectionOn('closing') && !(sections.seasonal && sectionOn('seasonal'))) {
+                    showError(form, t('MR_ERROR_NOTHING', 'Choose what to change: price, seasonal discount, stay rules or closing.'));
                     return;
                 }
                 payload.action = 'save_period';
                 payload.rooms = selectedRooms();
                 payload.price = sectionOn('price') ? priceValue() : null;
                 payload.occupancy = sectionOn('price') ? occupancyValue() : null;
+                payload.seasonal = (sections.seasonal && sectionOn('seasonal'))
+                    ? { percent: form.elements.seasonal_percent.value, label: form.elements.seasonal_label.value }
+                    : null;
                 payload.rules = sectionOn('rules') ? rulesValue() : null;
                 payload.closing = sectionOn('closing') ? { quantity: form.elements.quantity.value, note: form.elements.note.value } : null;
             } else if (state.mode === 'rate') {

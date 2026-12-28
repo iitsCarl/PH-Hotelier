@@ -527,7 +527,7 @@ if (count($ratesHotels) > 1) {
                     </fieldset>
 
                     <div class="mr-period-dates">
-                        <div class="mr-period-eyebrow"><i class="fa-light fa-calendar-range me-1" aria-hidden="true"></i> Dates</div>
+                        <div class="mr-period-eyebrow"><i class="fa-light fa-calendar-plus me-1" aria-hidden="true"></i> Dates</div>
                         <div class="mr-period-date-row">
                             <div class="mr-period-date-box">
                                 <label class="form-label small fw-semibold mb-1" for="mr-panel-start"><?php echo $e($text('MR_FIRST_NIGHT', 'First night')); ?></label>
@@ -570,7 +570,7 @@ if (count($ratesHotels) > 1) {
                             </div>
                         </div>
                         <details class="mr-period-sub mt-3" data-mr-weekdays-details>
-                            <summary><i class="fa-light fa-calendar-week me-1" aria-hidden="true"></i> <?php echo $e($text('MR_WEEKDAY_PRICES', 'Different price on some weekdays')); ?></summary>
+                            <summary><i class="fa-light fa-calendar-days me-1" aria-hidden="true"></i> <?php echo $e($text('MR_WEEKDAY_PRICES', 'Different price on some weekdays')); ?></summary>
                             <div class="mr-weekdays mt-2">
                                 <?php foreach ($weekdayShort as $day => $label): ?>
                                     <label class="small"><span><?php echo $e($label); ?></span>
@@ -598,6 +598,64 @@ if (count($ratesHotels) > 1) {
                             </div>
                             <div class="mt-2" data-mr-children-editor data-inheritable="1"></div>
                         </details>
+                    </div>
+                </section>
+
+                <!-- Section: Seasonal & Holiday Adjustment -->
+                <section class="mr-section mr-period-card" data-mr-section="seasonal">
+                    <div class="mr-period-card__head">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="mr-period-card__icon" style="background:rgba(245,158,45,.16);color:#b45309" aria-hidden="true"><i class="fa-light fa-percent"></i></span>
+                            <div>
+                                <label class="form-check-label fw-bold mb-0 d-block" for="mr-toggle-seasonal">Seasonal &amp; Holiday Discount / Rate</label>
+                                <span class="small text-muted">Apply a % discount (e.g. -15%) or holiday surcharge (+20%) across selected rooms</span>
+                            </div>
+                        </div>
+                        <div class="form-check form-switch mr-section-toggle mb-0">
+                            <input class="form-check-input" type="checkbox" id="mr-toggle-seasonal" data-mr-toggle aria-label="Seasonal &amp; Holiday Discount">
+                        </div>
+                    </div>
+                    <div class="mr-section-body mr-period-card__body">
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            <?php
+                            $yr = (int) date('Y');
+                            $holidayPresets = [
+                                ['label' => 'Christmas Promo (-15%)', 'pct' => -15, 'start' => $yr . '-12-20', 'end' => $yr . '-12-26'],
+                                ['label' => 'New Year (+20%)', 'pct' => 20, 'start' => $yr . '-12-29', 'end' => ($yr + 1) . '-01-02'],
+                                ['label' => 'Valentine\'s (-10%)', 'pct' => -10, 'start' => ($yr + 1) . '-02-13', 'end' => ($yr + 1) . '-02-15'],
+                                ['label' => 'Holy Week (-10%)', 'pct' => -10, 'start' => ($yr + 1) . '-03-25', 'end' => ($yr + 1) . '-03-28'],
+                                ['label' => 'Summer Promo (-20%)', 'pct' => -20, 'start' => ($yr + 1) . '-04-01', 'end' => ($yr + 1) . '-05-31'],
+                                ['label' => 'Low Season (-25%)', 'pct' => -25, 'start' => ($yr + 1) . '-07-01', 'end' => ($yr + 1) . '-09-30'],
+                            ];
+                            foreach ($holidayPresets as $hp):
+                            ?>
+                                <button type="button" class="btn btn-sm <?php echo $hp['pct'] < 0 ? 'btn-outline-success' : 'btn-outline-warning'; ?> rounded-pill"
+                                        data-mr-season-preset
+                                        data-pct="<?php echo (int) $hp['pct']; ?>"
+                                        data-label="<?php echo $e($hp['label']); ?>"
+                                        data-start="<?php echo $e($hp['start']); ?>"
+                                        data-end="<?php echo $e($hp['end']); ?>">
+                                    <?php echo $e($hp['label']); ?>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold" for="mr-seasonal-pct">Adjustment (%)</label>
+                                <div class="input-group">
+                                    <input type="number" step="0.5" min="-90" max="500" class="form-control fw-bold" id="mr-seasonal-pct" name="seasonal_percent" placeholder="-15">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <div class="form-text">Negative = discount (<code>-15</code>), Positive = surcharge (<code>+20</code>).</div>
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label small fw-semibold" for="mr-seasonal-label">Season / Holiday Name (optional)</label>
+                                <input type="text" class="form-control" id="mr-seasonal-label" name="seasonal_label" maxlength="80" placeholder="e.g. Christmas Promo, Holy Week Special…">
+                            </div>
+                        </div>
+                        <div class="mt-3 p-2 rounded border bg-light small" id="mr-seasonal-preview" data-mr-seasonal-preview>
+                            Select rooms and enter a percentage to preview discounted nightly rates.
+                        </div>
                     </div>
                 </section>
 
