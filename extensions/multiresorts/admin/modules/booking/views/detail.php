@@ -1304,6 +1304,8 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
     var modal = document.getElementById('mrExtendModal');
     if (!modal) return;
     var bookingId = <?php echo (int) $booking['id']; ?>;
+    var csrfToken = <?php echo json_encode((string) $csrf_token); ?>;
+    var extendXhrUrl = <?php echo json_encode(DOCBASE . PMS_ADMIN_FOLDER . '/xhr/mr_extend_quote'); ?>;
     var dateEl = document.getElementById('mr-ext-date');
     var statusEl = document.getElementById('mr-ext-status');
     var switchEl = document.getElementById('mr-ext-switch');
@@ -1353,10 +1355,15 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
         roomWrap.classList.toggle('d-none', !switchEl.checked);
     }
 
+    function errText(data, fallback) {
+        if (data && typeof data.error === 'string' && data.error) return data.error;
+        if (data && data.error && typeof data.error.message === 'string' && data.error.message) return data.error.message;
+        return fallback;
+    }
+
     function loadQuote(repopulate) {
         var params = new URLSearchParams({
-            module: 'booking',
-            view: 'extend_quote',
+            csrf_token: csrfToken,
             id: bookingId,
             departure: dateEl.value,
             switch: switchEl.checked ? '1' : '0',
@@ -1365,13 +1372,22 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
             override: overrideEl.value || ''
         });
         previewEl.innerHTML = '<div class="small text-muted">Calculating extension quote…</div>';
-        fetch(window.location.pathname + '?' + params.toString(), { credentials: 'same-origin' })
+        fetch(extendXhrUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: params.toString()
+        })
             .then(function (r) { return r.json(); })
             .then(function (data) {
                 if (!data || !data.ok) {
+                    var msg = errText(data, 'Could not compute quote.');
                     statusEl.className = 'alert alert-danger small mb-0 w-100 py-2';
-                    statusEl.textContent = (data && data.error) || 'Invalid extension date.';
-                    previewEl.innerHTML = '<div class="small text-danger">' + esc((data && data.error) || 'Could not compute quote.') + '</div>';
+                    statusEl.textContent = msg;
+                    previewEl.innerHTML = '<div class="small text-danger">' + esc(msg) + '</div>';
                     submitEl.disabled = true;
                     return;
                 }
@@ -1510,6 +1526,8 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
     var modal = document.getElementById('mrTransferModal');
     if (!modal) return;
     var bookingId = <?php echo (int) $booking['id']; ?>;
+    var csrfToken = <?php echo json_encode((string) $csrf_token); ?>;
+    var transferXhrUrl = <?php echo json_encode(DOCBASE . PMS_ADMIN_FOLDER . '/xhr/mr_transfer_quote'); ?>;
     var dateEl = document.getElementById('mr-tr-date');
     var roomEl = document.getElementById('mr-tr-room');
     var unitEl = document.getElementById('mr-tr-unit');
@@ -1552,10 +1570,15 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
         });
     }
 
+    function errText(data, fallback) {
+        if (data && typeof data.error === 'string' && data.error) return data.error;
+        if (data && data.error && typeof data.error.message === 'string' && data.error.message) return data.error.message;
+        return fallback;
+    }
+
     function loadQuote(repopulate) {
         var params = new URLSearchParams({
-            module: 'booking',
-            view: 'transfer_quote',
+            csrf_token: csrfToken,
             id: bookingId,
             date: dateEl.value,
             room: roomEl.value || '0',
@@ -1563,11 +1586,19 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
             override: overrideEl.value || ''
         });
         previewEl.innerHTML = '<div class="small text-muted">Calculating live transfer quote…</div>';
-        fetch(window.location.pathname + '?' + params.toString(), { credentials: 'same-origin' })
+        fetch(transferXhrUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: params.toString()
+        })
             .then(function (r) { return r.json(); })
             .then(function (data) {
                 if (!data || !data.ok) {
-                    previewEl.innerHTML = '<div class="small text-danger">' + esc((data && data.error) || 'Could not compute transfer quote.') + '</div>';
+                    previewEl.innerHTML = '<div class="small text-danger">' + esc(errText(data, 'Could not compute transfer quote.')) + '</div>';
                     submitEl.disabled = true;
                     return;
                 }

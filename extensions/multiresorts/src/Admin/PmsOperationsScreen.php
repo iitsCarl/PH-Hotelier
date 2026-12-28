@@ -164,7 +164,8 @@ final class PmsOperationsScreen extends ModuleController
     public function transferQuote($action = '', $display = ''): void
     {
         header('Content-Type: application/json; charset=utf-8');
-        $id = (int) ($_GET['id'] ?? 0);
+        $in = array_merge($_GET, $_POST);
+        $id = (int) ($in['id'] ?? 0);
         if (!$this->adminContext->can('booking', 'edit') || $id <= 0 || !$this->adminContext->ownsItem($this->pms_db, 'pm_booking', $id)) {
             http_response_code(403);
             echo json_encode(['ok' => false, 'error' => 'Permission denied.']);
@@ -176,10 +177,10 @@ final class PmsOperationsScreen extends ModuleController
             echo json_encode(['ok' => false, 'error' => 'Booking not found.']);
             return;
         }
-        $date = trim((string) ($_GET['date'] ?? ''));
-        $roomId = (int) ($_GET['room'] ?? 0);
-        $planId = (int) ($_GET['plan'] ?? 0);
-        $overrideRaw = trim((string) ($_GET['override'] ?? ''));
+        $date = trim((string) ($in['date'] ?? ''));
+        $roomId = (int) ($in['room'] ?? 0);
+        $planId = (int) ($in['plan'] ?? 0);
+        $overrideRaw = trim((string) ($in['override'] ?? ''));
         $override = $overrideRaw !== '' && is_numeric($overrideRaw) && (float) $overrideRaw > 0 ? (float) $overrideRaw : null;
         try {
             $quote = (new RoomTransferService($this->pms_db, RatesAccess::language()))->quote($booking, $date, $roomId, $planId, $override);
@@ -202,7 +203,8 @@ final class PmsOperationsScreen extends ModuleController
     public function extendQuote($action = '', $display = ''): void
     {
         header('Content-Type: application/json; charset=utf-8');
-        $id = (int) ($_GET['id'] ?? 0);
+        $in = array_merge($_GET, $_POST);
+        $id = (int) ($in['id'] ?? 0);
         if (!$this->adminContext->can('booking', 'edit') || $id <= 0 || !$this->adminContext->ownsItem($this->pms_db, 'pm_booking', $id)) {
             http_response_code(403);
             echo json_encode(['ok' => false, 'error' => 'Permission denied.']);
@@ -214,11 +216,11 @@ final class PmsOperationsScreen extends ModuleController
             echo json_encode(['ok' => false, 'error' => 'Booking not found.']);
             return;
         }
-        $newDep = trim((string) ($_GET['departure'] ?? ''));
-        $switchRoom = !empty($_GET['switch']);
-        $roomId = (int) ($_GET['room'] ?? 0);
-        $planId = (int) ($_GET['plan'] ?? 0);
-        $overrideRaw = trim((string) ($_GET['override'] ?? ''));
+        $newDep = trim((string) ($in['departure'] ?? ''));
+        $switchRoom = !empty($in['switch']);
+        $roomId = (int) ($in['room'] ?? 0);
+        $planId = (int) ($in['plan'] ?? 0);
+        $overrideRaw = trim((string) ($in['override'] ?? ''));
         $override = $overrideRaw !== '' && is_numeric($overrideRaw) && (float) $overrideRaw > 0 ? (float) $overrideRaw : null;
         try {
             $quote = (new RoomTransferService($this->pms_db, RatesAccess::language()))->quoteExtension($booking, $newDep, $switchRoom, $roomId, $planId, $override);
