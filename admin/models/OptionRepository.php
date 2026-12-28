@@ -38,7 +38,7 @@ class OptionRepository
             $params[':lang'] = (int) PMS_DEFAULT_LANG;
         }
         // Roles limited to their own items only choose among them, owned directly or through a parent.
-        if (!in_array($_SESSION['user']['type'] ?? '', ['administrator', 'manager', 'editor'], true)) {
+        if (!in_array($_SESSION['user']['type'] ?? '', AdminContext::ALL_ITEMS_ROLES, true)) {
             $ownerCondition = Ownership::condition($this->db, $table, (int) ($_SESSION['user']['id'] ?? 0));
             if ($ownerCondition !== '') {
                 $conditions[] = $ownerCondition;

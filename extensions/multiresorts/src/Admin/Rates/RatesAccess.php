@@ -8,12 +8,12 @@ use DevCarl\Extensions\Multiresorts\Edition;
 
 /**
  * Hotels whose prices the current administration user may read and change:
- * every hotel for administrators, managers and editors, their own hotels
- * (users column) for hotel owners.
+ * every hotel for administrators, managers, editors, receptionists and
+ * housekeeping, their own hotels (users column) for hotel owners.
  */
 final class RatesAccess
 {
-    private const ALL_HOTELS_ROLES = ['administrator', 'manager', 'editor'];
+    private const ALL_HOTELS_ROLES = ['administrator', 'manager', 'editor', 'receptionist', 'housekeeping'];
 
     /** @var PDO */
     private $db;

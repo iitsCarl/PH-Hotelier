@@ -172,7 +172,7 @@ class FormModel
                         $this->users = array_values(array_filter(array_unique(array_map('intval', $users)), static function ($userId) {
                             return $userId > 0;
                         }));
-                        if (!in_array($_SESSION['user']['type'], array('administrator', 'manager', 'editor')) && !in_array($_SESSION['user']['id'], $users) && Ownership::relation($this->tableName) === null) {
+                        if (!in_array($_SESSION['user']['type'] ?? '', AdminContext::ALL_ITEMS_ROLES, true) && !in_array($_SESSION['user']['id'], $users) && Ownership::relation($this->tableName) === null) {
                             $this->leaveItem();
                         }else{
                             $result_user = $this->pms_db->query('SELECT * FROM pm_user ORDER BY login');

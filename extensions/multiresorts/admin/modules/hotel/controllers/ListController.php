@@ -14,7 +14,7 @@ class ListController extends PropertyList
 {
     public function list($action, $display = '', $render = true)
     {
-        if (Edition::isResort() && (string) $action === '' && empty($_POST)) {
+        if (Edition::isResort() && (string) $action === '' && empty($_POST) && ($this->adminContext->can('hotel', 'edit') || $this->adminContext->can('hotel', 'add'))) {
             header('Location: module=hotel&view=form&id=' . SingleProperty::id($this->pms_db));
             exit;
         }
