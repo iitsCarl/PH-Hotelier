@@ -1118,7 +1118,10 @@ final class MobileApiController
             return;
         }
         $ops = new PmsOperationsService($this->db);
-        $updated = $ops->savePreCheckIn((int) $booking['id'], [
+        $existingOps = $ops->getStayOps((int) $booking['id']);
+        $existingPre = is_array($existingOps['precheckin'] ?? null) ? $existingOps['precheckin'] : [];
+
+        $payload = [
             'id_type' => (string) ($body['idType'] ?? 'Passport'),
             'id_number' => $idNumber,
             'eta' => (string) ($body['eta'] ?? '3:00 PM'),
@@ -1128,12 +1131,89 @@ final class MobileApiController
             'consent' => !empty($body['consent']),
             'sc_pwd_type' => (string) ($body['scPwdType'] ?? ''),
             'sc_pwd_id' => (string) ($body['scPwdId'] ?? ''),
-        ]);
+        ];
+
+        foreach (['front' => 'idFrontImage', 'back' => 'idBackImage'] as $side => $field) {
+            $urlKey = 'id_' . $side . '_url';
+            $removeKey = 'removeId' . ucfirst($side);
+            $prevRel = (string) ($existingPre[$urlKey] ?? '');
+            if (!empty($body[$removeKey])) {
+                $this->deletePreCheckInImage($prevRel);
+                $payload[$urlKey] = '';
+            } elseif (!empty($body[$field]) && is_string($body[$field])) {
+                $stored = $this->storePreCheckInImage((int) $booking['id'], $side, $body[$field], $prevRel);
+                if ($stored === null) {
+                    $this->json(['ok' => false, 'error' => 'Invalid ID ' . $side . ' photo. Use JPG, PNG, or WebP up to 4 MB.'], 422);
+                    return;
+                }
+                $payload[$urlKey] = $stored;
+            }
+        }
+
+        $updated = $ops->savePreCheckIn((int) $booking['id'], $payload);
         $this->json([
             'ok' => true,
             'message' => 'Pre-check-in registration saved.',
-            'precheckin' => $updated['precheckin'],
+            'precheckin' => $this->normalizePreCheckIn($updated['precheckin'] ?? null),
         ]);
+    }
+
+    private function storePreCheckInImage(int $bookingId, string $side, string $raw, string $prevRel): ?string
+    {
+        if (preg_match('/^data:image\/[a-z0-9.+-]+;base64,(.+)$/is', $raw, $m)) {
+            $raw = $m[1];
+        }
+        $bytes = base64_decode($raw, true);
+        if ($bytes === false || $bytes === '' || strlen($bytes) > 4 * 1024 * 1024) {
+            return null;
+        }
+        $info = @getimagesizefromstring($bytes);
+        $mime = is_array($info) ? strtolower((string) ($info['mime'] ?? '')) : '';
+        $extMap = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+        if (!isset($extMap[$mime])) {
+            return null;
+        }
+        $dir = SYSBASE . 'public/medias/uploads/precheckin_ids';
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            return null;
+        }
+        $htaccess = $dir . '/.htaccess';
+        if (!is_file($htaccess)) {
+            @file_put_contents($htaccess, "Options -Indexes\n");
+        }
+        $filename = 'id_' . $bookingId . '_' . $side . '_' . bin2hex(random_bytes(12)) . '.' . $extMap[$mime];
+        if (@file_put_contents($dir . '/' . $filename, $bytes) === false) {
+            return null;
+        }
+        $this->deletePreCheckInImage($prevRel);
+        return '/medias/uploads/precheckin_ids/' . $filename;
+    }
+
+    private function deletePreCheckInImage(string $rel): void
+    {
+        if ($rel !== '' && strpos($rel, '/medias/uploads/precheckin_ids/') === 0) {
+            $file = SYSBASE . 'public' . $rel;
+            if (is_file($file)) {
+                @unlink($file);
+            }
+        }
+    }
+
+    private function normalizePreCheckIn(?array $pre): ?array
+    {
+        if (!is_array($pre)) {
+            return null;
+        }
+        foreach (['id_front_url', 'id_back_url'] as $k) {
+            if (!empty($pre[$k]) && is_string($pre[$k])) {
+                $pre[$k] = $this->absoluteUrl($pre[$k]);
+            }
+        }
+        return $pre;
     }
 
     public function bookingFolio(): void
@@ -1291,7 +1371,7 @@ final class MobileApiController
             'status' => (string) ($b['status'] ?? ''),
             'stage' => (string) ($stayOps['stage'] ?? PmsOperationsService::STAGE_EXPECTED),
             'orNumber' => (string) ($folio['orNumber'] ?? ''),
-            'precheckin' => $stayOps['precheckin'] ?? null,
+            'precheckin' => $this->normalizePreCheckIn($stayOps['precheckin'] ?? null),
             'folio' => $this->serializeFolio($folio),
             'hotelId' => (int) ($b['id_hotel'] ?? 0),
             'hotelTitle' => $hotel !== null ? (string) $hotel->title : 'PH Hotelier',

@@ -1076,6 +1076,20 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                                         <?php if (!empty($pre['notes'])): ?><div><strong>Notes:</strong> <?php echo $e($pre['notes']); ?></div><?php endif; ?>
                                         <div class="text-muted">Signed: <?php echo $e($pre['signature_name'] ?? ''); ?> · <?php echo $e(date('M j · g:i A', (int) ($pre['submitted_at'] ?? time()))); ?></div>
                                     </div>
+                                    <?php if (!empty($pre['id_front_url']) || !empty($pre['id_back_url'])): ?>
+                                        <div class="row g-2 mb-2">
+                                            <?php foreach (['id_front_url' => 'ID Front', 'id_back_url' => 'ID Back'] as $idKey => $idLabel):
+                                                if (empty($pre[$idKey])) continue;
+                                                $idUrl = (string) $pre[$idKey]; ?>
+                                                <div class="col-6">
+                                                    <a href="<?php echo HtmlUtils::url($idUrl); ?>" target="_blank" rel="noopener" class="d-block border rounded overflow-hidden text-decoration-none">
+                                                        <img src="<?php echo HtmlUtils::url($idUrl); ?>" alt="<?php echo $e($idLabel); ?>" style="width:100%;height:78px;object-fit:cover;display:block">
+                                                        <div class="small text-center py-1 text-muted bg-body-tertiary fw-semibold"><?php echo $e($idLabel); ?></div>
+                                                    </a>
+                                                </div>
+                                            <?php endforeach; ?>
+                                        </div>
+                                    <?php endif; ?>
                                 <?php else: ?>
                                     <p class="small text-muted mb-2">Guest has not submitted online pre-check-in yet.</p>
                                 <?php endif; ?>

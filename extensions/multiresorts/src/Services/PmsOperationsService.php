@@ -202,6 +202,7 @@ final class PmsOperationsService
     public function savePreCheckIn(int $bookingId, array $data): array
     {
         $ops = $this->getStayOps($bookingId);
+        $prev = is_array($ops['precheckin'] ?? null) ? $ops['precheckin'] : [];
         $ops['precheckin'] = [
             'id_type' => mb_substr(trim((string) ($data['id_type'] ?? 'Passport')), 0, 60),
             'id_number' => mb_substr(trim((string) ($data['id_number'] ?? '')), 0, 80),
@@ -210,6 +211,12 @@ final class PmsOperationsService
             'notes' => mb_substr(trim((string) ($data['notes'] ?? '')), 0, 500),
             'signature_name' => mb_substr(trim((string) ($data['signature_name'] ?? '')), 0, 120),
             'consent' => !empty($data['consent']),
+            'id_front_url' => array_key_exists('id_front_url', $data)
+                ? (string) $data['id_front_url']
+                : (string) ($prev['id_front_url'] ?? ''),
+            'id_back_url' => array_key_exists('id_back_url', $data)
+                ? (string) $data['id_back_url']
+                : (string) ($prev['id_back_url'] ?? ''),
             'submitted_at' => time(),
         ];
         if (!empty($data['sc_pwd_type']) && !empty($data['sc_pwd_id'])) {
