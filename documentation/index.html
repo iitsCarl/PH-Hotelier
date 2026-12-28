@@ -479,18 +479,20 @@ php bin/hotelier extension:list</code></pre>
         <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
         <tbody>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>bootstrap</code></td><td>App config, mode, currency, properties, rooms, activities, countries.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>locations</code></td><td>Cascading Country &rarr; Province / State &rarr; City / Municipality catalog (PH-first).</td></tr>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>hotels</code> / <code>hotels/detail</code></td><td>List properties or inspect one with services, reviews, payment methods.</td></tr>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>rooms</code> / <code>availability</code></td><td>Room catalog and live stay quotes by date/guests.</td></tr>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>services</code> / <code>activities</code></td><td>Extras and bookable activity schedules.</td></tr>
           <tr><td><span class="badge badge-post">POST</span></td><td><code>quote</code> / <code>bookings</code></td><td>Live server-side quote calculation and booking creation.</td></tr>
-          <tr><td><span class="badge badge-get">GET</span></td><td><code>bookings/lookup</code></td><td>Guest lookup by <code>reference</code> and <code>email</code>.</td></tr>
-          <tr><td><span class="badge badge-post">POST</span></td><td><code>bookings/cancel</code></td><td>Online guest cancellation.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>bookings/lookup</code></td><td>Guest lookup by <code>reference</code> and <code>email</code> (excludes archived bookings).</td></tr>
+          <tr><td><span class="badge badge-post">POST</span></td><td><code>bookings/cancel</code></td><td>Online guest cancellation with automatic Xendit invoice voiding / refund check.</td></tr>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>booking/pass</code></td><td>Digital QR check-in pass, OR#, stage, room unit, HK state &amp; optional <code>transfer</code> summary.</td></tr>
-          <tr><td><span class="badge badge-post">POST</span></td><td><code>booking/precheckin</code></td><td>Submit ID, ETA, vehicle plate, SC/PWD request, and digital consent.</td></tr>
+          <tr><td><span class="badge badge-post">POST</span></td><td><code>booking/precheckin</code></td><td>Submit ID, ETA, vehicle plate, SC/PWD request, ID front/back photos, and digital consent.</td></tr>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>booking/folio</code></td><td>Itemized guest folio, incidental charges, VAT/SC-PWD breakdown &amp; optional <code>transfer</code> summary.</td></tr>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>frontdesk/summary</code></td><td>Staff-only check-ins/check-outs/in-house/cash/housekeeping counters.</td></tr>
           <tr><td><span class="badge badge-post">POST</span></td><td><code>auth/login</code> / <code>auth/register</code> / <code>auth/logout</code></td><td>Bearer token authentication (30-day TTL).</td></tr>
-          <tr><td><span class="badge badge-get">GET</span></td><td><code>account</code> / <code>POST account/profile</code></td><td>Signed-in profile &amp; reservation history.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>account</code> / <code>POST account/profile</code></td><td>Signed-in profile &amp; reservation history (excludes archived bookings).</td></tr>
+          <tr><td><span class="badge badge-post">POST</span></td><td><code>account/avatar</code></td><td>Upload or remove guest profile photo (JPG/PNG/WebP, max 2 MB).</td></tr>
           <tr><td><span class="badge badge-post">POST</span></td><td><code>reviews</code></td><td>Submit guest stay review.</td></tr>
         </tbody>
       </table>
@@ -501,8 +503,11 @@ php bin/hotelier extension:list</code></pre>
       <p>Located in the sibling <code> Hotel App</code> folder (Flutter 3.x). It shares the PH Hotelier navy &amp; amber identity and syncs directly with the backend API.</p>
       <ul>
         <li><strong>Single vs Multi-Resort Aware:</strong> Automatically hides <em>Our Properties</em> in Single Resort mode and shows all properties in Multi-Resort mode.</li>
-        <li><strong>Stay Operations Sheets:</strong> Built-in bottom sheets on every reservation card for <em>Digital Pass</em> (QR matrix), <em>Mobile Pre-Check-In</em>, <em>Guest Folio / Official Receipt</em>, and <em>Leave Review</em>.</li>
-        <li><strong>Server Switching:</strong> Switch between Live (<code>https://hotel.ivancarl.dev</code>) and Localhost anytime under <strong>Account &rarr; Server URL</strong>.</li>
+        <li><strong>Compact Expandable Rooms &amp; Custom Date Picker:</strong> Tight expandable room cards with solid availability badges, plus a hotel-style range calendar sheet with quick stay presets and full-word labels.</li>
+        <li><strong>Dedicated Account Screens &amp; Avatar Upload:</strong> Clean <em>Account &amp; Settings</em> hub linking to dedicated <em>Sign In / Create Account</em> and <em>Edit Details &amp; Address</em> screens (with Country &rarr; Province &rarr; City autocomplete + ZIP auto-fill) and gallery/camera avatar upload.</li>
+        <li><strong>Stay Operations Sheets:</strong> Built-in bottom sheets on every reservation card for <em>Digital Pass</em> (QR matrix), <em>Mobile Pre-Check-In</em> (with <strong>ID Front &amp; Back camera capture</strong>), <em>Guest Folio / Official Receipt</em>, and <em>Leave Review</em>.</li>
+        <li><strong>Frosted Glass Navigation &amp; Offline Lottie Preloader:</strong> iOS-style translucent bottom navigation bar and self-hosted Lottie bootstrap preloader across web, admin, and mobile.</li>
+        <li><strong>Booking Archive Sync:</strong> Bookings archived from admin are automatically hidden from mobile <em>My Bookings</em>, lookup, and web guest accounts.</li>
       </ul>
       <pre><code>cd " Hotel App"
 flutter pub get

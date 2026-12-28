@@ -277,15 +277,21 @@ final class PmsOperationsScreen extends ModuleController
             $ops->setStage($booking, (string) ($_POST['stage'] ?? ''), $this->actor());
             $_SESSION['msg_success'][] = 'Stay status updated to ' . ucwords(str_replace('_', ' ', (string) ($_POST['stage'] ?? ''))) . '.';
         } elseif ($opsAction === 'add_charge') {
-            $ops->addFolioCharge(
-                $id,
-                (string) ($_POST['title'] ?? ''),
-                (string) ($_POST['category'] ?? 'other'),
-                (float) ($_POST['amount'] ?? 0),
-                (int) ($_POST['qty'] ?? 1),
-                $this->actor()
-            );
-            $_SESSION['msg_success'][] = 'Incidental folio charge added.';
+            $chgTitle = trim((string) ($_POST['title'] ?? ''));
+            $chgAmount = (float) ($_POST['amount'] ?? 0);
+            if ($chgTitle === '' || $chgAmount <= 0) {
+                $_SESSION['msg_error'][] = 'Enter a charge description and a positive amount.';
+            } else {
+                $ops->addFolioCharge(
+                    $id,
+                    $chgTitle,
+                    (string) ($_POST['category'] ?? 'other'),
+                    $chgAmount,
+                    max(1, (int) ($_POST['qty'] ?? 1)),
+                    $this->actor()
+                );
+                $_SESSION['msg_success'][] = 'Incidental folio charge added.';
+            }
         } elseif ($opsAction === 'remove_charge') {
             $ops->removeFolioCharge($id, (string) ($_POST['charge_id'] ?? ''));
             $_SESSION['msg_success'][] = 'Incidental folio charge removed.';

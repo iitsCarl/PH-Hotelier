@@ -446,6 +446,9 @@ final class PmsOperationsService
         $sources = [];
 
         foreach ($bookings as $b) {
+            if ($this->isArchived((int) $b['id'])) {
+                continue;
+            }
             $src = (string) ($b['source'] ?: 'website');
             if ($b['status'] === BookingStatus::CANCELLED) {
                 $cancelledCount++;
@@ -530,6 +533,11 @@ final class PmsOperationsService
         $occStmt->execute([':t1' => $today, ':t2' => $today]);
         $occupied = [];
         foreach ($occStmt ? $occStmt->fetchAll(\PDO::FETCH_ASSOC) : [] as $o) {
+            $occId = (int) $o['booking_id'];
+            $occOps = $this->getStayOps($occId);
+            if ($this->isArchived($occId, $occOps) || ($occOps['stage'] ?? '') === self::STAGE_CHECKED_OUT) {
+                continue;
+            }
             $occupied[(int) $o['id_room'] . '_' . (int) $o['unit']] = $o;
         }
 
