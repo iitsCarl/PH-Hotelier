@@ -35,6 +35,15 @@ final class PmsOperationsService
         self::HK_OOO => 'Out of Order',
     ];
 
+    public const HK_TASKS = [
+        'linens' => 'Strip & replace bed linens',
+        'bathroom' => 'Clean & sanitize bathroom',
+        'amenities' => 'Restock towels & toiletries',
+        'floors' => 'Vacuum / mop floors & dust',
+        'fixtures' => 'Check AC, lights, TV & locks',
+        'inspect' => 'Final supervisor inspection',
+    ];
+
     public const FOLIO_CATEGORIES = [
         'minibar' => 'Mini-bar & Snacks',
         'restaurant' => 'Restaurant / Room Service',
@@ -305,22 +314,41 @@ final class PmsOperationsService
             'status' => self::HK_CLEAN,
             'assignee' => '',
             'note' => '',
+            'tasks' => [],
             'updated_at' => null,
             'updated_by' => '',
         ];
         $saved = $this->store->get(self::HK_SCOPE, 'unit_' . $roomId . '_' . $unit, null);
-        return is_array($saved) ? array_replace($default, $saved) : $default;
+        if (!is_array($saved)) {
+            return $default;
+        }
+        $merged = array_replace($default, $saved);
+        $merged['tasks'] = array_values(array_intersect(
+            array_map('strval', is_array($merged['tasks']) ? $merged['tasks'] : []),
+            array_keys(self::HK_TASKS)
+        ));
+        return $merged;
     }
 
-    public function setHousekeeping(int $roomId, int $unit, string $status, string $assignee, string $note, string $actor): array
+    public function setHousekeeping(int $roomId, int $unit, string $status, string $assignee, string $note, string $actor, ?array $tasks = null): array
     {
         if (!isset(self::HK_LABELS[$status])) {
             $status = self::HK_CLEAN;
+        }
+        if ($tasks === null) {
+            $existing = $this->getHousekeeping($roomId, $unit);
+            $cleanTasks = $existing['tasks'];
+        } else {
+            $cleanTasks = array_values(array_unique(array_intersect(
+                array_map('strval', $tasks),
+                array_keys(self::HK_TASKS)
+            )));
         }
         $data = [
             'status' => $status,
             'assignee' => mb_substr(trim($assignee), 0, 80),
             'note' => mb_substr(trim($note), 0, 250),
+            'tasks' => $cleanTasks,
             'updated_at' => time(),
             'updated_by' => $actor,
         ];
@@ -557,6 +585,7 @@ final class PmsOperationsService
                     'status' => $hk['status'],
                     'assignee' => $hk['assignee'],
                     'note' => $hk['note'],
+                    'tasks' => $hk['tasks'],
                     'updatedAt' => $hk['updated_at'],
                     'occupiedBy' => $occ,
                 ];

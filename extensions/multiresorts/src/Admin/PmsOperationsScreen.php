@@ -176,28 +176,59 @@ final class PmsOperationsScreen extends ModuleController
     {
         $ops = new PmsOperationsService($this->pms_db);
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST' && Csrf::verifyToken('post')) {
+            $do = (string) ($_POST['do'] ?? 'save_unit');
             $roomId = (int) ($_POST['room_id'] ?? 0);
-            $unit = (int) ($_POST['unit'] ?? 0);
-            $status = (string) ($_POST['status'] ?? PmsOperationsService::HK_CLEAN);
-            $assignee = (string) ($_POST['assignee'] ?? '');
-            $note = (string) ($_POST['note'] ?? '');
-            if ($roomId > 0 && $unit > 0) {
-                $ops->setHousekeeping($roomId, $unit, $status, $assignee, $note, $this->actor());
-                $_SESSION['msg_success'][] = 'Room unit updated to ' . (PmsOperationsService::HK_LABELS[$status] ?? $status) . '.';
+            $returnRoom = $roomId > 0 ? '&room=' . $roomId : '';
+
+            if ($do === 'bulk_update') {
+                $status = (string) ($_POST['bulk_status'] ?? PmsOperationsService::HK_CLEAN);
+                $assignee = trim((string) ($_POST['bulk_assignee'] ?? ''));
+                $selectedUnits = array_values(array_unique(array_filter(array_map('intval', is_array($_POST['units'] ?? null) ? $_POST['units'] : []), static fn(int $u): bool => $u > 0)));
+                if ($roomId > 0 && $selectedUnits !== []) {
+                    foreach ($selectedUnits as $unitNum) {
+                        $existing = $ops->getHousekeeping($roomId, $unitNum);
+                        $finalAssignee = $assignee !== '' ? $assignee : (string) $existing['assignee'];
+                        $ops->setHousekeeping($roomId, $unitNum, $status, $finalAssignee, (string) $existing['note'], $this->actor(), $existing['tasks']);
+                    }
+                    $_SESSION['msg_success'][] = sprintf(
+                        'Updated %d room unit%s to %s.',
+                        count($selectedUnits),
+                        count($selectedUnits) === 1 ? '' : 's',
+                        PmsOperationsService::HK_LABELS[$status] ?? $status
+                    );
+                } else {
+                    $_SESSION['msg_error'][] = 'Select at least one room unit to update.';
+                }
+            } else {
+                $unit = (int) ($_POST['unit'] ?? 0);
+                $status = (string) ($_POST['status'] ?? PmsOperationsService::HK_CLEAN);
+                $assignee = (string) ($_POST['assignee'] ?? '');
+                $note = (string) ($_POST['note'] ?? '');
+                $tasks = isset($_POST['tasks_present'])
+                    ? (is_array($_POST['tasks'] ?? null) ? array_map('strval', $_POST['tasks']) : [])
+                    : null;
+                if ($roomId > 0 && $unit > 0) {
+                    $ops->setHousekeeping($roomId, $unit, $status, $assignee, $note, $this->actor(), $tasks);
+                    $_SESSION['msg_success'][] = 'Unit #' . $unit . ' updated to ' . (PmsOperationsService::HK_LABELS[$status] ?? $status) . '.';
+                }
             }
-            header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping');
+
+            header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping' . $returnRoom);
             exit;
         }
 
         $isHk = $this->isHousekeeping();
         $units = $ops->housekeepingUnits($this->hotelIds());
-        // Strip guest PII (name, reference, booking link) from Housekeeping role.
+        // Strip guest PII (name, reference, booking link) and refs in notes from Housekeeping role.
         if ($isHk) {
             foreach ($units as &$unit) {
                 if (is_array($unit['occupiedBy'] ?? null)) {
                     $unit['occupiedBy'] = [
                         'departure' => (int) ($unit['occupiedBy']['departure'] ?? 0),
                     ];
+                }
+                if (!empty($unit['note'])) {
+                    $unit['note'] = trim((string) preg_replace('/\s*\((?:DEMO-|[A-Z0-9]{4}-)[A-Z0-9→\s-]+\)/u', '', (string) $unit['note']));
                 }
             }
             unset($unit);
@@ -206,6 +237,7 @@ final class PmsOperationsScreen extends ModuleController
         $this->viewData = array_merge($this->viewData, [
             'hkUnits' => $units,
             'isHousekeeping' => $isHk,
+            'openRoomId' => (int) ($_GET['room'] ?? 0),
             'csrf_token' => Csrf::generateToken(),
         ]);
         $this->render('housekeeping', 'module', $this->module->name);
