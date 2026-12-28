@@ -5,6 +5,7 @@ namespace DevCarl\Extensions\Multiresorts\Controllers;
 use DevCarl\Common\Services\OptionStore;
 use DevCarl\Common\Utils\AuthUtils;
 use DevCarl\Common\Utils\HtmlUtils;
+use DevCarl\Extensions\Multiresorts\Booking\BookingMailer;
 use DevCarl\Extensions\Multiresorts\Booking\BookingService;
 use DevCarl\Extensions\Multiresorts\Booking\BookingStatus;
 use DevCarl\Extensions\Multiresorts\Booking\Cart;
@@ -340,10 +341,10 @@ final class MobileApiController
             'ok' => true,
             'bookable' => $quote->isBookable(),
             'nights' => $cart->isActivityOnly() ? 0 : Stay::daysBetween($cart->arrival(), $cart->departure()),
-            'roomsAmountCents' => (int) $quote->roomsAmount,
+            'roomsAmountCents' => (int) $quote->roomAmount,
             'extrasAmountCents' => (int) $quote->extrasAmount,
             'activitiesAmountCents' => (int) $quote->activitiesAmount,
-            'discountAmountCents' => (int) $quote->discountAmount,
+            'discountAmountCents' => (int) $quote->discount,
             'couponCode' => $quote->coupon !== null ? (string) $quote->coupon->code : '',
             'couponError' => (string) ($quote->couponError ?? ''),
             'taxes' => array_values(array_map(static fn($t) => [
@@ -359,7 +360,7 @@ final class MobileApiController
                 'quantity' => (int) $s['quantity'],
                 'mandatory' => (bool) $s['service']->mandatory,
                 'amountCents' => (int) $s['amount'],
-            ], $quote->services)),
+            ], $quote->extras)),
             'paymentMethods' => $methods,
         ]);
     }
@@ -419,16 +420,26 @@ final class MobileApiController
             'Flexible rate'
         );
 
-        if (!$result->ok || $result->booking === null) {
+        if (!$result->isPlaced()) {
             $this->json(['ok' => false, 'error' => $this->friendlyError((string) $result->error)], 409);
             return;
         }
 
-        $booking = $result->booking;
+        $booking = (new BookingRepository($this->db))->find((int) $result->id);
+        if ($booking === null) {
+            $this->json(['ok' => false, 'error' => 'Booking was created, please check My Bookings.'], 500);
+            return;
+        }
+
         $paymentUrl = null;
         if (PaymentMethod::isOnline($method) && (string) $booking['status'] === BookingStatus::AWAITING_PAYMENT) {
             try {
-                $bookingLink = $this->absoluteUrl('/booking?ref=' . rawurlencode((string) $booking['reference']) . '&key=' . rawurlencode((string) $booking['access_key']));
+                $mailer = new BookingMailer($this->db);
+                $bookingLink = $mailer->guestLink($booking);
+                if ($bookingLink === '') {
+                    $token = (string) ($booking['token'] ?? $result->key);
+                    $bookingLink = $this->absoluteUrl('/booking?ref=' . rawurlencode((string) $booking['reference']) . '&key=' . rawurlencode($token));
+                }
                 $started = (new PaymentService($this->db))->start($booking, $method, $bookingLink, (string) $hotel->title, 'en');
                 $paymentUrl = $started['url'] ?? null;
             } catch (\Throwable $e) {
