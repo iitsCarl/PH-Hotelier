@@ -58,7 +58,7 @@ html.dark .demo-shell .demo-kpi__icon { background: rgba(245, 158, 45, .16); col
 
             <?php if (!empty($storageError)): ?>
                 <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
-                    <i class="fa-light fa-folder-xmark mt-1"></i>
+                    <i class="fa-light fa-triangle-exclamation mt-1"></i>
                     <div>
                         <strong>Storage folder is not writable:</strong> <?php echo $e($storageError); ?>
                         <div class="small mt-1">Fix permissions on your server: <code class="user-select-all">sudo mkdir -p <?php echo $e($demoDir); ?> &amp;&amp; sudo chmod 775 <?php echo $e($demoDir); ?></code> (owned by your PHP/web user).</div>
@@ -219,7 +219,7 @@ html.dark .demo-shell .demo-kpi__icon { background: rgba(245, 158, 45, .16); col
 
                 <div class="col-lg-6">
                     <div class="card demo-card h-100">
-                        <div class="card-header fw-bold"><i class="fa-light fa-users-gear me-2"></i>Demo Role Accounts</div>
+                        <div class="card-header fw-bold"><i class="fa-light fa-users me-2"></i>Demo Role Accounts</div>
                         <div class="card-body">
                             <form method="post" action="module=demo">
                                 <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
@@ -240,7 +240,7 @@ html.dark .demo-shell .demo-kpi__icon { background: rgba(245, 158, 45, .16); col
                                                 </span>
                                             </span>
                                             <?php if ($exists): ?>
-                                                <span class="badge bg-success-subtle text-success-emphasis border">Active</span>
+                                                <span class="badge bg-success text-white">Active</span>
                                             <?php else: ?>
                                                 <span class="badge bg-light text-muted border">Not created</span>
                                             <?php endif; ?>
@@ -278,7 +278,7 @@ html.dark .demo-shell .demo-kpi__icon { background: rgba(245, 158, 45, .16); col
                 <div class="card demo-card mb-4">
                     <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2 fw-bold">
                         <span><i class="fa-light fa-database me-2"></i>Sample Demo Data (<code>DEMO-*</code>)</span>
-                        <span class="badge <?php echo $demoDataCount > 0 ? 'bg-success-subtle text-success-emphasis' : 'bg-light text-muted'; ?> border">
+                        <span class="badge <?php echo $demoDataCount > 0 ? 'bg-success text-white' : 'bg-light text-muted'; ?> border">
                             <?php echo (int) $demoDataCount; ?> demo booking<?php echo (int) $demoDataCount === 1 ? '' : 's'; ?> in DB
                         </span>
                     </div>

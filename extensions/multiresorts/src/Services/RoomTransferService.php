@@ -419,8 +419,35 @@ final class RoomTransferService
             return null;
         }
         $groupData = $this->store->get(self::GROUP_SCOPE, $groupId, null);
-        if (!is_array($groupData) || count($groupData['booking_ids'] ?? []) < 2) {
+        $segIds = is_array($groupData) ? array_values(array_unique(array_filter(array_map('intval', $groupData['booking_ids'] ?? [])))) : [];
+
+        // Self-heal if any linked booking (e.g. an extension) carries this transfer_group
+        // in pms_ops but is missing from pms_transfer.<group>.booking_ids.
+        $healed = false;
+        if (!in_array($bookingId, $segIds, true)) {
+            $segIds[] = $bookingId;
+            $healed = true;
+        }
+        $allOps = $this->store->all('pms_ops');
+        foreach ($allOps as $key => $val) {
+            if (!str_starts_with((string) $key, 'stay_') || !is_array($val)) {
+                continue;
+            }
+            if ((string) ($val['transfer_group'] ?? '') !== $groupId || !empty($val['archived_at'])) {
+                continue;
+            }
+            $linkedId = (int) substr((string) $key, 5);
+            if ($linkedId > 0 && !in_array($linkedId, $segIds, true)) {
+                $segIds[] = $linkedId;
+                $healed = true;
+            }
+        }
+        if (count($segIds) < 2) {
             return null;
+        }
+        if ($healed && is_array($groupData)) {
+            $groupData['booking_ids'] = $segIds;
+            $this->store->set(self::GROUP_SCOPE, $groupId, $groupData);
         }
 
         $segments = [];
@@ -435,7 +462,7 @@ final class RoomTransferService
         $unitNamesCache = [];
         $planningRepo = new PlanningRepository($this->db);
 
-        foreach (array_unique(array_map('intval', $groupData['booking_ids'])) as $segId) {
+        foreach ($segIds as $segId) {
             $row = $this->bookings->find($segId);
             if ($row === null) {
                 continue;

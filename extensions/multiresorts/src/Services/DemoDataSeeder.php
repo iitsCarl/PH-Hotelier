@@ -496,45 +496,61 @@ final class DemoDataSeeder
             'notes' => '[Transfer] Transferred from DEMO-TR01 on ' . $today . '. Reason: Guest upgraded mid-stay.',
         ]);
         $trOr = $ops->ensureOrNumber($trSeg1);
-        $trOps1 = $ops->getStayOps($trSeg1);
-        $trOps1['transfer_group'] = 'TR-DEMO';
-        $trOps1['or_number'] = $trOr;
-        $trOps1['stage'] = PmsOperationsService::STAGE_CHECKED_OUT;
-        $trOps1['checked_in_at'] = $now - 86400;
-        $trOps1['checked_out_at'] = $now - 3600;
-        $trOps1['checked_out_by'] = 'Reception Demo (room transfer)';
-        $ops->saveStayOps($trSeg1, $trOps1);
+        $existingTrGroup = $store->get('pms_transfer', 'TR-DEMO', null);
+        if (!is_array($existingTrGroup)) {
+            $trOps1 = $ops->getStayOps($trSeg1);
+            $trOps1['transfer_group'] = 'TR-DEMO';
+            $trOps1['or_number'] = $trOr;
+            $trOps1['stage'] = PmsOperationsService::STAGE_CHECKED_OUT;
+            $trOps1['checked_in_at'] = $now - 86400;
+            $trOps1['checked_out_at'] = $now - 3600;
+            $trOps1['checked_out_by'] = 'Reception Demo (room transfer)';
+            $ops->saveStayOps($trSeg1, $trOps1);
 
-        $trOps2 = $ops->getStayOps($trSeg2);
-        $trOps2['transfer_group'] = 'TR-DEMO';
-        $trOps2['or_number'] = $trOr;
-        $trOps2['stage'] = PmsOperationsService::STAGE_CHECKED_IN;
-        $trOps2['checked_in_at'] = $now - 3600;
-        $trOps2['checked_in_by'] = 'Reception Demo (room transfer)';
-        $ops->saveStayOps($trSeg2, $trOps2);
+            $trOps2 = $ops->getStayOps($trSeg2);
+            $trOps2['transfer_group'] = 'TR-DEMO';
+            $trOps2['or_number'] = $trOr;
+            $trOps2['stage'] = PmsOperationsService::STAGE_CHECKED_IN;
+            $trOps2['checked_in_at'] = $now - 3600;
+            $trOps2['checked_in_by'] = 'Reception Demo (room transfer)';
+            $ops->saveStayOps($trSeg2, $trOps2);
 
-        $store->set('pms_transfer', 'TR-DEMO', [
-            'group_id' => 'TR-DEMO',
-            'or_number' => $trOr,
-            'booking_ids' => [$trSeg1, $trSeg2],
-            'history' => [[
-                'from_booking_id' => $trSeg1,
-                'from_reference' => 'DEMO-TR01',
-                'to_booking_id' => $trSeg2,
-                'to_reference' => 'DEMO-TR02',
-                'from_room' => $rA['title'],
-                'to_room' => $rB['title'],
-                'transfer_date' => $today,
-                'reason' => 'Guest upgraded mid-stay',
-                'old_total_cents' => (int) round($rA['rate'] * 3 * 100),
-                'seg1_total_cents' => (int) round($rA['rate'] * 100),
-                'seg2_total_cents' => (int) round($rB['rate'] * 2 * 100),
-                'combined_total_cents' => (int) round(($rA['rate'] + $rB['rate'] * 2) * 100),
-                'delta_cents' => (int) round((($rB['rate'] - $rA['rate']) * 2) * 100),
-                'by' => 'Reception Demo',
-                'at' => $now - 3600,
-            ]],
-        ]);
+            $store->set('pms_transfer', 'TR-DEMO', [
+                'group_id' => 'TR-DEMO',
+                'or_number' => $trOr,
+                'booking_ids' => [$trSeg1, $trSeg2],
+                'history' => [[
+                    'from_booking_id' => $trSeg1,
+                    'from_reference' => 'DEMO-TR01',
+                    'to_booking_id' => $trSeg2,
+                    'to_reference' => 'DEMO-TR02',
+                    'from_room' => $rA['title'],
+                    'to_room' => $rB['title'],
+                    'transfer_date' => $today,
+                    'reason' => 'Guest upgraded mid-stay',
+                    'old_total_cents' => (int) round($rA['rate'] * 3 * 100),
+                    'seg1_total_cents' => (int) round($rA['rate'] * 100),
+                    'seg2_total_cents' => (int) round($rB['rate'] * 2 * 100),
+                    'combined_total_cents' => (int) round(($rA['rate'] + $rB['rate'] * 2) * 100),
+                    'delta_cents' => (int) round((($rB['rate'] - $rA['rate']) * 2) * 100),
+                    'by' => 'Reception Demo',
+                    'at' => $now - 3600,
+                ]],
+            ]);
+        } else {
+            // Preserve any extra linked bookings (e.g. extended stays added during testing).
+            $ids = array_values(array_unique(array_filter(array_map('intval', $existingTrGroup['booking_ids'] ?? []))));
+            foreach ([$trSeg1, $trSeg2] as $tid) {
+                if ($tid > 0 && !in_array($tid, $ids, true)) {
+                    $ids[] = $tid;
+                }
+            }
+            $existingTrGroup['booking_ids'] = $ids;
+            if (empty($existingTrGroup['or_number'])) {
+                $existingTrGroup['or_number'] = $trOr;
+            }
+            $store->set('pms_transfer', 'TR-DEMO', $existingTrGroup);
+        }
 
         // 6. Recent Historical Bookings (Revenue Reports & Charts)
         $history = [

@@ -100,7 +100,7 @@ html.dark .pms-rep .pms-bar-track { background: rgba(255, 255, 255, .1); }
                 </div>
                 <div class="pms-kpi">
                     <div class="pms-kpi__label">Outstanding Balance</div>
-                    <div class="pms-kpi__val text-warning-emphasis"><?php echo $e($money($r['outstanding'])); ?></div>
+                    <div class="pms-kpi__val text-warning"><?php echo $e($money($r['outstanding'])); ?></div>
                     <div class="pms-kpi__sub">Uncollected on active stays</div>
                 </div>
                 <div class="pms-kpi">

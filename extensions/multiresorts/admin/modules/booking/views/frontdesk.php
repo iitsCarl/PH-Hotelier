@@ -18,7 +18,7 @@ $stageBadge = static function (string $stage) use ($e): string {
     return match ($stage) {
         PmsOperationsService::STAGE_CHECKED_IN => '<span class="badge rounded-pill bg-success"><i class="fa-light fa-door-open me-1"></i>In House</span>',
         PmsOperationsService::STAGE_CHECKED_OUT => '<span class="badge rounded-pill bg-secondary"><i class="fa-light fa-door-closed me-1"></i>Checked Out</span>',
-        PmsOperationsService::STAGE_NO_SHOW => '<span class="badge rounded-pill bg-danger"><i class="fa-light fa-user-slash me-1"></i>No Show</span>',
+        PmsOperationsService::STAGE_NO_SHOW => '<span class="badge rounded-pill bg-danger"><i class="fa-light fa-user-minus me-1"></i>No Show</span>',
         default => '<span class="badge rounded-pill bg-warning text-dark"><i class="fa-light fa-clock me-1"></i>Expected</span>',
     };
 };
@@ -42,7 +42,7 @@ $renderRows = static function (array $rows, string $tab) use ($e, $format, $stag
         echo '<tr>'
             . '<td>'
             . '<div class="fw-bold"><a href="module=booking&amp;view=form&amp;id=' . (int) $row['id'] . '" class="text-decoration-none">' . $e($name) . '</a>'
-            . ($hasPre ? ' <span class="badge bg-info-subtle text-info-emphasis border ms-1" title="Pre-check-in submitted"><i class="fa-light fa-id-card"></i> Registered</span>' : '')
+            . ($hasPre ? ' <span class="badge bg-info text-dark ms-1" title="Pre-check-in submitted"><i class="fa-light fa-id-card me-1"></i>Registered</span>' : '')
             . '</div>'
             . '<div class="small text-muted"><span class="pms-mono">' . $e($row['reference']) . '</span> · ' . $e($row['hotel_title'] ?? '') . '</div>'
             . '</td>'
@@ -53,7 +53,7 @@ $renderRows = static function (array $rows, string $tab) use ($e, $format, $stag
             . ($row['status'] === 'awaiting_payment' ? ' <span class="badge bg-info text-dark">Awaiting Pay</span>' : '')
             . '</td>'
             . '<td class="text-end text-nowrap fw-semibold">'
-            . ($balance > 0 ? '<span class="text-warning-emphasis">' . $e($format->amount(number_format($balance, 2, '.', ''))) . '</span>' : '<span class="text-success"><i class="fa-light fa-check"></i> Paid</span>')
+            . ($balance > 0 ? '<span class="text-warning fw-bold">' . $e($format->amount(number_format($balance, 2, '.', ''))) . '</span>' : '<span class="text-success"><i class="fa-light fa-check"></i> Paid</span>')
             . '</td>'
             . '<td class="text-end text-nowrap"><div class="d-inline-flex flex-wrap justify-content-end gap-1">';
 
@@ -82,7 +82,7 @@ $renderRows = static function (array $rows, string $tab) use ($e, $format, $stag
                     . '<input type="hidden" name="booking_id" value="' . (int) $row['id'] . '">'
                     . '<input type="hidden" name="date" value="' . $e($date) . '">'
                     . '<input type="hidden" name="stage" value="' . PmsOperationsService::STAGE_NO_SHOW . '">'
-                    . '<button type="submit" class="btn btn-sm btn-outline-danger" title="Mark No-Show"><i class="fa-light fa-user-slash"></i></button>'
+                    . '<button type="submit" class="btn btn-sm btn-outline-danger" title="Mark No-Show" aria-label="Mark No-Show"><i class="fa-light fa-user-minus"></i></button>'
                     . '</form>';
             }
         }
@@ -146,7 +146,7 @@ html.dark .pms-board .pms-pills .nav-link.active { background: #f59e2d; color: #
             ?>
 
             <div class="pms-qr-bar">
-                <span class="pms-qr-bar__icon"><i class="fa-light fa-qrcode"></i></span>
+                <span class="pms-qr-bar__icon"><i class="fa-light fa-scan"></i></span>
                 <div class="me-2" style="min-width:170px">
                     <div class="fw-bold small mb-0">Scan Digital Check-In Pass</div>
                     <div class="text-muted" style="font-size:.76rem">USB scanner, paste pass, ref, or OR#</div>
@@ -214,7 +214,7 @@ html.dark .pms-board .pms-pills .nav-link.active { background: #f59e2d; color: #
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="fdQrModalLabel"><i class="fa-light fa-qrcode me-2"></i>Scan Guest Digital Pass</h5>
+                <h5 class="modal-title fw-bold" id="fdQrModalLabel"><i class="fa-light fa-scan me-2"></i>Scan Guest Digital Pass</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">

@@ -137,7 +137,7 @@ foreach ($booking['rooms'] ?? [] as $r) {
 $stageBadgeHtml = match ($stayStage) {
     PmsOperationsService::STAGE_CHECKED_IN => '<span class="badge rounded-pill bg-success"><i class="fa-light fa-door-open me-1"></i>Checked In</span>',
     PmsOperationsService::STAGE_CHECKED_OUT => '<span class="badge rounded-pill bg-secondary"><i class="fa-light fa-door-closed me-1"></i>Checked Out</span>',
-    PmsOperationsService::STAGE_NO_SHOW => '<span class="badge rounded-pill bg-danger"><i class="fa-light fa-user-slash me-1"></i>No Show</span>',
+    PmsOperationsService::STAGE_NO_SHOW => '<span class="badge rounded-pill bg-danger"><i class="fa-light fa-user-minus me-1"></i>No Show</span>',
     default => '',
 };
 ?>
@@ -522,8 +522,8 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
             <?php if (!empty($transferGroup) && is_array($transferGroup)): ?>
                 <div class="card mr-bk-card mb-4 border-primary">
                     <div class="mr-bk-card__head">
-                        <h2 class="mr-bk-card__title"><i class="fa-light fa-right-left text-primary" aria-hidden="true"></i> Linked Room Transfer Stay</h2>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Group <?php echo $e($transferGroup['groupId']); ?> · <?php echo $e($transferGroup['orNumber']); ?></span>
+                        <h2 class="mr-bk-card__title"><i class="fa-light fa-arrows-left-right text-primary" aria-hidden="true"></i> Linked Room Transfer Stay</h2>
+                        <span class="badge bg-primary text-white">Group <?php echo $e($transferGroup['groupId']); ?> · <?php echo $e($transferGroup['orNumber']); ?></span>
                     </div>
                     <div class="card-body">
                         <div class="d-flex flex-wrap align-items-stretch gap-2 mb-3">
@@ -555,7 +555,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
             <!-- Quick-Glance KPI Strip for Receptionist / Manager -->
             <div class="mr-bk-kpi-strip">
                 <div class="mr-bk-kpi">
-                    <span class="mr-bk-kpi__icon"><i class="fa-light fa-calendar-range" aria-hidden="true"></i></span>
+                    <span class="mr-bk-kpi__icon"><i class="fa-light fa-calendar-plus" aria-hidden="true"></i></span>
                     <div>
                         <div class="mr-bk-kpi__label"><?php echo $e($text('MR_STAY', 'Stay')); ?></div>
                         <div class="mr-bk-kpi__value"><?php echo $e(sprintf((int) $booking['nights'] > 1 ? $text('MR_NIGHTS', '%d nights') : $text('MR_NIGHT', '%d night'), (int) $booking['nights'])); ?></div>
@@ -582,7 +582,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                     <span class="mr-bk-kpi__icon"><i class="fa-light <?php echo $balanceCents <= 0 ? 'fa-badge-check' : 'fa-wallet'; ?>" aria-hidden="true"></i></span>
                     <div>
                         <div class="mr-bk-kpi__label"><?php echo $e($text('MR_BALANCE', 'Balance Due')); ?></div>
-                        <div class="mr-bk-kpi__value <?php echo $balanceCents <= 0 ? 'text-success' : 'text-warning-emphasis'; ?>"><?php echo $e($cents($bookingBalance)); ?></div>
+                        <div class="mr-bk-kpi__value <?php echo $balanceCents <= 0 ? 'text-success' : 'text-warning'; ?>"><?php echo $e($cents($bookingBalance)); ?></div>
                         <div class="mr-bk-kpi__sub"><?php echo $balanceCents <= 0 ? 'Fully settled' : $paidPct . '% collected'; ?></div>
                     </div>
                 </div>
@@ -693,7 +693,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                                         </tr>
                                         <tr class="mr-bk-balance-row">
                                             <td colspan="3"><strong><?php echo $e($text('MR_BALANCE', 'Balance due')); ?></strong></td>
-                                            <td class="text-end fw-bold text-nowrap <?php echo $balanceCents > 0 ? 'text-warning-emphasis' : 'text-success'; ?>"><?php echo $e($cents($bookingBalance)); ?></td>
+                                            <td class="text-end fw-bold text-nowrap <?php echo $balanceCents > 0 ? 'text-warning' : 'text-success'; ?>"><?php echo $e($cents($bookingBalance)); ?></td>
                                         </tr>
                                     <?php endif; ?>
                                 </tfoot>
@@ -733,7 +733,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                                 </div>
                                 <div class="mr-bk-pay-metric<?php echo $balanceCents > 0 ? ' mr-bk-pay-metric--due' : ' mr-bk-pay-metric--paid'; ?>">
                                     <small><?php echo $e($text('MR_BALANCE', 'Balance')); ?></small>
-                                    <strong class="<?php echo $balanceCents > 0 ? 'text-warning-emphasis' : 'text-success'; ?>"><?php echo $e($cents($bookingBalance)); ?></strong>
+                                    <strong class="<?php echo $balanceCents > 0 ? 'text-warning' : 'text-success'; ?>"><?php echo $e($cents($bookingBalance)); ?></strong>
                                 </div>
                             </div>
 
@@ -1032,7 +1032,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                                         <button type="submit" name="stage" value="<?php echo PmsOperationsService::STAGE_CHECKED_OUT; ?>" class="btn btn-primary" data-gogo-confirm="Check out this guest? Assigned room units will automatically be marked Dirty for Housekeeping."><i class="fa-light fa-door-closed me-1"></i>Check Out Guest</button>
                                     <?php endif; ?>
                                     <?php if ($stayStage === PmsOperationsService::STAGE_EXPECTED): ?>
-                                        <button type="submit" name="stage" value="<?php echo PmsOperationsService::STAGE_NO_SHOW; ?>" class="btn btn-outline-danger btn-sm" data-gogo-confirm="Mark this booking as No-Show?"><i class="fa-light fa-user-slash me-1"></i>Mark No-Show</button>
+                                        <button type="submit" name="stage" value="<?php echo PmsOperationsService::STAGE_NO_SHOW; ?>" class="btn btn-outline-danger btn-sm" data-gogo-confirm="Mark this booking as No-Show?"><i class="fa-light fa-user-minus me-1"></i>Mark No-Show</button>
                                     <?php endif; ?>
                                     <?php if (in_array($stayStage, [PmsOperationsService::STAGE_CHECKED_OUT, PmsOperationsService::STAGE_NO_SHOW], true)): ?>
                                         <button type="submit" name="stage" value="<?php echo PmsOperationsService::STAGE_EXPECTED; ?>" class="btn btn-outline-secondary btn-sm"><i class="fa-light fa-rotate-left me-1"></i>Reset to Expected</button>
@@ -1051,7 +1051,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                                 <?php endif; ?>
                                 <?php if (!empty($transferDates)): ?>
                                     <button type="button" class="btn btn-outline-warning btn-sm w-100 mt-2 text-dark fw-semibold" data-bs-toggle="modal" data-bs-target="#mrTransferModal">
-                                        <i class="fa-light fa-right-left me-1"></i>Transfer Room (Mid-Stay)
+                                        <i class="fa-light fa-arrows-left-right me-1"></i>Transfer Room (Mid-Stay)
                                     </button>
                                 <?php endif; ?>
                                 <a href="module=booking&amp;view=invoice&amp;id=<?php echo (int) $booking['id']; ?>" class="btn btn-outline-primary btn-sm w-100 mt-2"><i class="fa-light fa-print me-1"></i>Print <?php echo !empty($transferGroup) ? 'Combined ' : ''; ?>Official Receipt</a>
@@ -1830,7 +1830,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
             <input type="hidden" name="booking_id" value="<?php echo (int) $booking['id']; ?>">
             <input type="hidden" name="ops_action" value="transfer_room">
             <div class="modal-header">
-                <div class="mr-ops-icon mr-ops-icon--amber"><i class="fa-light fa-right-left"></i></div>
+                <div class="mr-ops-icon mr-ops-icon--amber"><i class="fa-light fa-arrows-left-right"></i></div>
                 <div class="flex-fill">
                     <div class="d-flex align-items-center gap-2">
                         <h5 class="modal-title fw-bold mb-0" id="mrTransferModalLabel">Mid-Stay Room Transfer</h5>
@@ -1943,7 +1943,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-primary fw-semibold px-3" id="mr-tr-submit">
-                        <i class="fa-light fa-right-left me-1"></i>Confirm Room Transfer
+                        <i class="fa-light fa-arrows-left-right me-1"></i>Confirm Room Transfer
                     </button>
                 </div>
             </div>

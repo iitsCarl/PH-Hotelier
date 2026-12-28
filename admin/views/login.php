@@ -105,7 +105,7 @@ $hasDemoCard = ($demoCreds !== []);
                         <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                             <h6 class="fw-bold mb-0"><i class="fa-light fa-flask text-warning me-2"></i>Demo Accounts</h6>
                             <?php if ($demoIntervalLabel !== ''): ?>
-                                <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border">Resets every <?php echo htmlspecialchars($demoIntervalLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
+                                <span class="badge rounded-pill bg-warning text-dark">Resets every <?php echo htmlspecialchars($demoIntervalLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                             <?php endif; ?>
                         </div>
                         <p class="small text-muted mb-3">Click <strong>Fill</strong> to sign in or copy any role below to test the system. System settings are locked for demo users.</p>
@@ -136,7 +136,7 @@ $hasDemoCard = ($demoCreds !== []);
                             $_dg = $demoGuestCreds[0];
                         ?>
                             <div class="mt-3 pt-2 border-top small text-muted">
-                                <i class="fa-light fa-mobile-screen-button me-1"></i>
+                                <i class="fa-light fa-mobile me-1"></i>
                                 <strong>Guest (Website / App):</strong>
                                 <span class="font-monospace user-select-all"><?php echo htmlspecialchars($_dg['email'] !== '' ? $_dg['email'] : $_dg['login'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                 <?php if ($_dg['password'] !== ''): ?>
