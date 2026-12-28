@@ -24,7 +24,7 @@ $meta = [
     PmsOperationsService::HK_CLEAN => ['label' => 'Clean', 'tone' => 'success', 'icon' => 'fa-sparkles'],
     PmsOperationsService::HK_DIRTY => ['label' => 'Dirty', 'tone' => 'warning', 'icon' => 'fa-broom'],
     PmsOperationsService::HK_INSPECTED => ['label' => 'Inspected', 'tone' => 'primary', 'icon' => 'fa-shield-check'],
-    PmsOperationsService::HK_OOO => ['label' => 'Out of Order', 'tone' => 'danger', 'icon' => 'fa-screwdriver-wrench'],
+    PmsOperationsService::HK_OOO => ['label' => 'Out of Order', 'tone' => 'danger', 'icon' => 'fa-wrench'],
 ];
 ?>
 <style>
@@ -52,14 +52,25 @@ html.dark .pms-hk .pms-occ-box { background: var(--gogo-subtle, rgba(255, 255, 2
     <div class="row">
         <main class="col-md-9 ms-sm-auto col-lg-10 px-md-5 pms-hk">
             <?php
+            $isHkView = !empty($isHousekeeping);
             $contentHeaderTitle = 'Housekeeping Board';
             $contentHeaderIcon = 'broom';
-            $contentHeaderSubtitle = '<p class="text-muted small mb-0">Track every physical room unit. Rooms automatically switch to <strong>Dirty</strong> upon guest checkout.</p>';
-            $contentHeaderActions = '<a href="module=booking&amp;view=frontdesk" class="btn btn-outline-secondary"><i class="fa-light fa-bell-concierge me-1"></i>Front Desk</a> '
-                . '<a href="module=booking&amp;view=planning" class="btn btn-outline-secondary"><i class="fa-light fa-calendar-days me-1"></i>Planning</a> '
-                . '<a href="module=booking&amp;view=list" class="btn btn-outline-secondary"><i class="fa-light fa-list me-1"></i>List</a>';
+            $contentHeaderSubtitle = $isHkView
+                ? '<p class="text-muted small mb-0">Track room turnaround and maintenance status. Guest details are hidden to protect privacy.</p>'
+                : '<p class="text-muted small mb-0">Track every physical room unit. Rooms automatically switch to <strong>Dirty</strong> upon guest checkout.</p>';
+            $contentHeaderActions = $isHkView
+                ? ''
+                : '<a href="module=booking&amp;view=frontdesk" class="btn btn-outline-secondary"><i class="fa-light fa-bell-concierge me-1"></i>Front Desk</a> '
+                  . '<a href="module=booking&amp;view=planning" class="btn btn-outline-secondary"><i class="fa-light fa-calendar-days me-1"></i>Planning</a> '
+                  . '<a href="module=booking&amp;view=list" class="btn btn-outline-secondary"><i class="fa-light fa-list me-1"></i>List</a>';
             require SYSBASE . PMS_ADMIN_FOLDER . '/views/partials/content_header.php';
             ?>
+
+            <div class="alert-container">
+                <div class="alert alert-success alert-dismissible fade show" role="alert"></div>
+                <div class="alert alert-warning alert-dismissible fade show" role="alert"></div>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert"></div>
+            </div>
 
             <div class="pms-hk-filters" role="group" aria-label="Filter rooms by status">
                 <button type="button" class="pms-hk-pill active" data-hk-filter="all">All Rooms (<?php echo $counts['all']; ?>)</button>
@@ -93,8 +104,13 @@ html.dark .pms-hk .pms-occ-box { background: var(--gogo-subtle, rgba(255, 255, 2
                                 <?php if (is_array($occ)): ?>
                                     <div class="pms-occ-box">
                                         <i class="fa-light fa-bed me-1 text-primary"></i>
-                                        Occupied by <strong><a href="module=booking&amp;view=form&amp;id=<?php echo (int) $occ['booking_id']; ?>" class="text-decoration-none"><?php echo $e(trim(($occ['firstname'] ?? '') . ' ' . ($occ['lastname'] ?? '')) ?: 'Guest'); ?></a></strong>
-                                        <div class="text-muted mt-1">Check-out <?php echo $e(gmdate('M j, Y', (int) $occ['departure'])); ?> · <?php echo $e($occ['reference']); ?></div>
+                                        <?php if ($isHkView || empty($occ['booking_id'])): ?>
+                                            <strong>Occupied</strong>
+                                            <div class="text-muted mt-1">Check-out <?php echo $e(gmdate('M j, Y', (int) $occ['departure'])); ?></div>
+                                        <?php else: ?>
+                                            Occupied by <strong><a href="module=booking&amp;view=form&amp;id=<?php echo (int) $occ['booking_id']; ?>" class="text-decoration-none"><?php echo $e(trim(($occ['firstname'] ?? '') . ' ' . ($occ['lastname'] ?? '')) ?: 'Guest'); ?></a></strong>
+                                            <div class="text-muted mt-1">Check-out <?php echo $e(gmdate('M j, Y', (int) $occ['departure'])); ?> · <?php echo $e($occ['reference']); ?></div>
+                                        <?php endif; ?>
                                     </div>
                                 <?php else: ?>
                                     <div class="pms-occ-box text-muted"><i class="fa-light fa-door-open me-1"></i> Vacant today</div>

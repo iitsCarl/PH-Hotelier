@@ -48,18 +48,28 @@ final class AdminLinks
                 . HtmlUtils::escape($adminContext->texts['MR_NEW_BOOKING'] ?? 'New booking') . '</span></a> ' . $html;
         }
         if ($module === 'booking' && $adminContext->can('booking', 'view')) {
-            $html = '<a href="module=booking&amp;view=frontdesk" class="btn btn-outline-primary">'
-                . '<i class="fa-light fa-fw fa-bell-concierge"></i><span class="d-none d-sm-inline-block"> '
-                . HtmlUtils::escape($adminContext->texts['MR_FRONT_DESK'] ?? 'Front Desk') . '</span></a> '
-                . '<a href="module=booking&amp;view=housekeeping" class="btn btn-outline-primary">'
-                . '<i class="fa-light fa-fw fa-broom"></i><span class="d-none d-sm-inline-block"> '
-                . HtmlUtils::escape($adminContext->texts['MR_HOUSEKEEPING'] ?? 'Housekeeping') . '</span></a> '
-                . '<a href="module=booking&amp;view=reports" class="btn btn-outline-primary">'
-                . '<i class="fa-light fa-fw fa-chart-line"></i><span class="d-none d-sm-inline-block"> '
-                . HtmlUtils::escape($adminContext->texts['MR_REPORTS'] ?? 'Reports') . '</span></a> '
-                . '<a href="module=booking&amp;view=planning" class="btn btn-outline-primary">'
-                . '<i class="fa-light fa-fw fa-calendar-days"></i><span class="d-none d-sm-inline-block"> '
-                . HtmlUtils::escape($adminContext->texts['MR_PLANNING'] ?? 'Planning') . '</span></a> ' . $html;
+            $_alRole = (string) ($_SESSION['user']['type'] ?? '');
+            if ($_alRole === 'housekeeping') {
+                $html = '<a href="module=booking&amp;view=housekeeping" class="btn btn-outline-primary">'
+                    . '<i class="fa-light fa-fw fa-broom"></i><span class="d-none d-sm-inline-block"> '
+                    . HtmlUtils::escape($adminContext->texts['MR_HOUSEKEEPING'] ?? 'Housekeeping') . '</span></a> ';
+            } else {
+                $reportsBtn = in_array($_alRole, ['administrator', 'manager', 'hotel'], true)
+                    ? '<a href="module=booking&amp;view=reports" class="btn btn-outline-primary">'
+                      . '<i class="fa-light fa-fw fa-chart-line"></i><span class="d-none d-sm-inline-block"> '
+                      . HtmlUtils::escape($adminContext->texts['MR_REPORTS'] ?? 'Reports') . '</span></a> '
+                    : '';
+                $html = '<a href="module=booking&amp;view=frontdesk" class="btn btn-outline-primary">'
+                    . '<i class="fa-light fa-fw fa-bell-concierge"></i><span class="d-none d-sm-inline-block"> '
+                    . HtmlUtils::escape($adminContext->texts['MR_FRONT_DESK'] ?? 'Front Desk') . '</span></a> '
+                    . '<a href="module=booking&amp;view=housekeeping" class="btn btn-outline-primary">'
+                    . '<i class="fa-light fa-fw fa-broom"></i><span class="d-none d-sm-inline-block"> '
+                    . HtmlUtils::escape($adminContext->texts['MR_HOUSEKEEPING'] ?? 'Housekeeping') . '</span></a> '
+                    . $reportsBtn
+                    . '<a href="module=booking&amp;view=planning" class="btn btn-outline-primary">'
+                    . '<i class="fa-light fa-fw fa-calendar-days"></i><span class="d-none d-sm-inline-block"> '
+                    . HtmlUtils::escape($adminContext->texts['MR_PLANNING'] ?? 'Planning') . '</span></a> ' . $html;
+            }
         }
         if ($module === 'hotel' && $adminContext->can('hotel', 'edit')) {
             $html = '<a href="module=hotel&amp;view=calendars" class="btn btn-outline-primary">'

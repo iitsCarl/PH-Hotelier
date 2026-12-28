@@ -124,10 +124,11 @@ foreach ($adminContext->menu as $_gogoMenuSection) {
         if ($_gogoIsActive) {
             $_gogoCurrentGroup['active'] = true;
         }
+        $_gogoIsHkBooking = (($_SESSION['user']['type'] ?? '') === 'housekeeping' && (string) $_gogoEntry->name === 'booking');
         $_gogoCurrentGroup['items'][] = [
-            'href' => 'module=' . rawurlencode($_gogoEntry->name) . '&amp;view=list',
-            'icon' => (string) $_gogoEntry->icon,
-            'label' => (string) $_gogoEntry->title,
+            'href' => $_gogoIsHkBooking ? 'module=booking&amp;view=housekeeping' : ('module=' . rawurlencode($_gogoEntry->name) . '&amp;view=list'),
+            'icon' => $_gogoIsHkBooking ? 'broom' : (string) $_gogoEntry->icon,
+            'label' => $_gogoIsHkBooking ? 'Housekeeping' : (string) $_gogoEntry->title,
             'active' => $_gogoIsActive,
             'class' => (string) ($_gogoEntry->classname ?? ''),
         ];

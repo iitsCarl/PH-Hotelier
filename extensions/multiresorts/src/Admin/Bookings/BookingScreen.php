@@ -42,6 +42,11 @@ class BookingScreen extends ModuleController
 
     public function form($action = '', $display = '')
     {
+        if (($_SESSION['user']['type'] ?? '') === 'housekeeping') {
+            $_SESSION['msg_notice'][] = 'Housekeeping accounts can only access the Housekeeping Board to protect guest privacy.';
+            header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping');
+            exit;
+        }
         $id = (int) ($_GET['id'] ?? 0);
         $repository = new BookingRepository($this->pms_db);
         $booking = $id > 0 && $this->adminContext->ownsItem($this->pms_db, 'pm_booking', $id) ? $repository->find($id) : null;

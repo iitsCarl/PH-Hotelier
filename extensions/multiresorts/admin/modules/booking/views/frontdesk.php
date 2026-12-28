@@ -140,10 +140,16 @@ html.dark .pms-board .pms-pills .nav-link.active { background: #f59e2d; color: #
                 . '</form> '
                 . ($canEdit ? '<a href="module=booking&amp;view=edit" class="btn btn-primary"><i class="fa-light fa-plus me-1"></i>Walk-In Booking</a> ' : '')
                 . '<a href="module=booking&amp;view=housekeeping" class="btn btn-outline-secondary"><i class="fa-light fa-broom me-1"></i>Housekeeping</a> '
-                . '<a href="module=booking&amp;view=reports" class="btn btn-outline-secondary"><i class="fa-light fa-chart-line me-1"></i>Reports</a> '
+                . (!empty($canViewReports) ? '<a href="module=booking&amp;view=reports" class="btn btn-outline-secondary"><i class="fa-light fa-chart-line me-1"></i>Reports</a> ' : '')
                 . '<a href="module=booking&amp;view=list" class="btn btn-outline-secondary"><i class="fa-light fa-list me-1"></i>List</a>';
             require SYSBASE . PMS_ADMIN_FOLDER . '/views/partials/content_header.php';
             ?>
+
+            <div class="alert-container">
+                <div class="alert alert-success alert-dismissible fade show" role="alert"></div>
+                <div class="alert alert-warning alert-dismissible fade show" role="alert"></div>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert"></div>
+            </div>
 
             <div class="pms-qr-bar">
                 <span class="pms-qr-bar__icon"><i class="fa-light fa-scan"></i></span>

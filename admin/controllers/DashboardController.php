@@ -22,6 +22,10 @@ class DashboardController extends Controller
      */
     public function index()
     {
+        if (($_SESSION['user']['type'] ?? '') === 'housekeeping') {
+            header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping');
+            exit;
+        }
         // Administrators are told when the synchronisation is not normal, with a link to the diagnostic.
         $this->viewData['syncAlert'] = null;
         if ($this->extensions !== null && $this->pms_db !== false && ($_SESSION['user']['type'] ?? '') === 'administrator') {

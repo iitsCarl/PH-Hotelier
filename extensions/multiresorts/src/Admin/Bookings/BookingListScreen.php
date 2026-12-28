@@ -25,6 +25,10 @@ class BookingListScreen extends ModuleController
 {
     public function list($action = '', $display = '')
     {
+        if (($_SESSION['user']['type'] ?? '') === 'housekeeping') {
+            header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping');
+            exit;
+        }
         $canEdit = $this->adminContext->can('booking', 'edit');
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
             $this->handlePost($canEdit);

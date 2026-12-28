@@ -38,8 +38,30 @@ final class PmsOperationsScreen extends ModuleController
         return array_keys($hotels);
     }
 
+    public const REPORT_ROLES = ['administrator', 'manager', 'hotel'];
+
+    private function role(): string
+    {
+        return (string) ($_SESSION['user']['type'] ?? '');
+    }
+
+    private function isHousekeeping(): bool
+    {
+        return $this->role() === 'housekeeping';
+    }
+
+    private function redirectHousekeeping(): void
+    {
+        $_SESSION['msg_notice'][] = 'Housekeeping accounts can only access the Housekeeping Board to protect guest privacy.';
+        header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping');
+        exit;
+    }
+
     public function frontdesk($action = '', $display = ''): void
     {
+        if ($this->isHousekeeping()) {
+            $this->redirectHousekeeping();
+        }
         $ops = new PmsOperationsService($this->pms_db);
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST' && Csrf::verifyToken('post')) {
             $redirectDate = Stay::isDate((string) ($_POST['date'] ?? '')) ? '&date=' . rawurlencode((string) $_POST['date']) : '';
@@ -91,6 +113,7 @@ final class PmsOperationsScreen extends ModuleController
             'fdFormat' => new RatesFormat(),
             'csrf_token' => Csrf::generateToken(),
             'canEdit' => $this->adminContext->can('booking', 'edit'),
+            'canViewReports' => in_array($this->role(), self::REPORT_ROLES, true),
         ]);
         $this->render('frontdesk', 'module', $this->module->name);
     }
@@ -166,8 +189,23 @@ final class PmsOperationsScreen extends ModuleController
             exit;
         }
 
+        $isHk = $this->isHousekeeping();
+        $units = $ops->housekeepingUnits($this->hotelIds());
+        // Strip guest PII (name, reference, booking link) from Housekeeping role.
+        if ($isHk) {
+            foreach ($units as &$unit) {
+                if (is_array($unit['occupiedBy'] ?? null)) {
+                    $unit['occupiedBy'] = [
+                        'departure' => (int) ($unit['occupiedBy']['departure'] ?? 0),
+                    ];
+                }
+            }
+            unset($unit);
+        }
+
         $this->viewData = array_merge($this->viewData, [
-            'hkUnits' => $ops->housekeepingUnits($this->hotelIds()),
+            'hkUnits' => $units,
+            'isHousekeeping' => $isHk,
             'csrf_token' => Csrf::generateToken(),
         ]);
         $this->render('housekeeping', 'module', $this->module->name);
@@ -175,6 +213,14 @@ final class PmsOperationsScreen extends ModuleController
 
     public function reports($action = '', $display = ''): void
     {
+        if ($this->isHousekeeping()) {
+            $this->redirectHousekeeping();
+        }
+        if (!in_array($this->role(), self::REPORT_ROLES, true)) {
+            $_SESSION['msg_notice'][] = 'Revenue reports are restricted to managers and administrators.';
+            header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=frontdesk');
+            exit;
+        }
         $ops = new PmsOperationsService($this->pms_db);
         $from = trim((string) ($_GET['from'] ?? Stay::addDays(Stay::today(), -29)));
         $to = trim((string) ($_GET['to'] ?? Stay::today()));
@@ -218,6 +264,9 @@ final class PmsOperationsScreen extends ModuleController
 
     public function invoice($action = '', $display = ''): void
     {
+        if ($this->isHousekeeping()) {
+            $this->redirectHousekeeping();
+        }
         $id = (int) ($_GET['id'] ?? 0);
         $booking = $id > 0 && $this->adminContext->ownsItem($this->pms_db, 'pm_booking', $id)
             ? (new BookingRepository($this->pms_db))->find($id)

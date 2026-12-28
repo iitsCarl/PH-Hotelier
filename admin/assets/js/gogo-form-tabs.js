@@ -48,7 +48,12 @@
             var gallery = galleries[0];
             // Only extract if it isn't already the sole element of a card (like hotel_activity's Media card).
             var parentCard = gallery.closest('.card');
-            var hasOtherFields = parentCard && parentCard.querySelectorAll('input:not([type="file"]):not([name="multiple_file[]"]):not([name$="_label"]), textarea, select:not([name="multiple_actions_file"])').length > 0;
+            var parentTitle = parentCard ? cardTitle(parentCard, -1).toLowerCase() : '';
+            var alreadyMediaCard = parentTitle.indexOf('media') !== -1
+                || parentTitle.indexOf('photo') !== -1
+                || parentTitle.indexOf('image') !== -1
+                || parentTitle.indexOf('gallery') !== -1;
+            var hasOtherFields = !alreadyMediaCard && parentCard && parentCard.querySelectorAll('input:not([type="file"]):not([type="hidden"]):not([name="multiple_file[]"]):not([name$="_label"]), textarea, select:not([name="multiple_actions_file"])').length > 0;
             if (hasOtherFields) {
                 var mediaCard = document.createElement('div');
                 mediaCard.className = 'card admin-panel-card gogo-form-card mb-3';

@@ -29,6 +29,10 @@ final class PlanningScreen extends ModuleController
 
     public function show($action = '', $display = '')
     {
+        if (($_SESSION['user']['type'] ?? '') === 'housekeeping') {
+            header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping');
+            exit;
+        }
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST' && (string) ($_POST['action'] ?? '') === 'move') {
             header('Content-Type: application/json; charset=utf-8');
             if (!Csrf::verifyToken('post')) {

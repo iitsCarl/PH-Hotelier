@@ -281,13 +281,20 @@ $sourceLabels = [
             $contentHeaderTitle = 'Bookings';
             $contentHeaderIcon = 'calendar-check';
             $contentHeaderSubtitle = '<p class="text-muted small mb-0">Track reservations, check-ins, payment balances, and room transfers in one view.</p>';
+            $_bkRole = (string) ($_SESSION['user']['type'] ?? '');
             $contentHeaderActions = '<a href="module=booking&amp;view=frontdesk" class="btn btn-outline-primary"><i class="fa-light fa-fw fa-bell-concierge"></i> <span class="d-none d-sm-inline-block">Front Desk</span></a> '
                 . '<a href="module=booking&amp;view=housekeeping" class="btn btn-outline-primary"><i class="fa-light fa-fw fa-broom"></i> <span class="d-none d-sm-inline-block">Housekeeping</span></a> '
-                . '<a href="module=booking&amp;view=reports" class="btn btn-outline-primary"><i class="fa-light fa-fw fa-chart-line"></i> <span class="d-none d-sm-inline-block">Reports</span></a> '
+                . (in_array($_bkRole, ['administrator', 'manager', 'hotel'], true) ? '<a href="module=booking&amp;view=reports" class="btn btn-outline-primary"><i class="fa-light fa-fw fa-chart-line"></i> <span class="d-none d-sm-inline-block">Reports</span></a> ' : '')
                 . '<a href="module=booking&amp;view=planning" class="btn btn-outline-primary"><i class="fa-light fa-fw fa-calendar-days"></i> <span class="d-none d-sm-inline-block">Planning</span></a> '
                 . ($bkCanEdit ? '<a href="module=booking&amp;view=edit" class="btn btn-primary"><i class="fa-light fa-fw fa-plus"></i> <span class="d-none d-sm-inline-block">New booking</span></a>' : '');
             require SYSBASE . PMS_ADMIN_FOLDER . '/views/partials/content_header.php';
             ?>
+
+            <div class="alert-container">
+                <div class="alert alert-success alert-dismissible fade show" role="alert"></div>
+                <div class="alert alert-warning alert-dismissible fade show" role="alert"></div>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert"></div>
+            </div>
 
             <!-- Quick-Glance KPI Strip -->
             <div class="bk-kpi-grid">

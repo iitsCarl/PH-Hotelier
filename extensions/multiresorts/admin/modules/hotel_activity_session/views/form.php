@@ -249,6 +249,19 @@ $fieldErrorClass = static function (string $name, int $langId = 0) use ($model, 
                                                     <span><?php echo $adminContext->texts['ARCHIVED']; ?></span>
                                                 </label>
                                             </div>
+                                        <?php elseif (VALIDATION):
+                                            $statusMap = [
+                                                1 => [$adminContext->texts['PUBLISHED'] ?? 'Published', 'bg-success text-white'],
+                                                2 => [$adminContext->texts['NOT_PUBLISHED'] ?? 'Not published', 'bg-secondary text-white'],
+                                                3 => [$adminContext->texts['ARCHIVED'] ?? 'Archived', 'bg-dark text-white'],
+                                            ];
+                                            [$stLabel, $stClass] = $statusMap[(int) $model->checked] ?? [$adminContext->texts['AWAITING'] ?? 'Awaiting', 'bg-warning text-dark'];
+                                        ?>
+                                            <label class="mr-svc-label"><?php echo $adminContext->texts['RELEASE']; ?></label>
+                                            <div class="d-flex align-items-center gap-2 mb-1">
+                                                <span class="badge rounded-pill <?php echo $stClass; ?>"><?php echo HtmlUtils::escape($stLabel); ?></span>
+                                            </div>
+                                            <p class="small text-muted mb-0">Read-only — only managers or administrators can change publishing status.</p>
                                         <?php endif; ?>
 
                                         <?php if ($is_users_field):
