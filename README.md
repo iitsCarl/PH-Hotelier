@@ -24,7 +24,7 @@ A modern, Philippine-ready hotel & resort booking system with a public booking w
 - **Guest Booking Website** — Live availability search, room quick-view modal, extras, activities, promo codes, guest account area, and online cancellation.
 - **Single ↔ Multi-Resort Switch** — Toggle between a single hotel/resort and a multi-property marketplace under **Settings → General**.
 - **Front Desk & Stay Lifecycle** — Today's Check-ins, Check-outs, In-House, Pending, Cash Today shift card, and 1-click Check-In / Check-Out / No-Show.
-- **Mid-Stay Room Transfer** — Transfer a guest to a different room type/unit mid-stay with live rate repricing, custom rate override, linked stays sharing one Official Receipt (`OR-YYYY-NNNNN`), combined VAT/SC-PWD folio, Planning Grid split bars, and automatic `Dirty` turnover on the vacated unit.
+- **Mid-Stay Room Transfer & 1-Click Extend Stay** — Transfer guests to a different room mid-stay or extend check-out with live rate repricing, automatic conflict detection (in-place extension if the unit is free, or linked extension stay sharing one `OR-YYYY-NNNNN` receipt if booked by the next guest), custom rate override, and automatic `Dirty` turnover on vacated rooms.
 - **Housekeeping Board** — Track every room unit (`Clean`, `Dirty`, `Inspected`, `Out of Order`); rooms auto-mark `Dirty` on checkout.
 - **Official Receipts & PH SC/PWD** — Printable BIR-style folio (`OR-YYYY-NNNNN`), incidental room charges, 12% VAT breakdown, RA 9994 / RA 10754 20% discount + VAT exemption, and SVG verification code.
 - **Reports & CSV Export** — Occupancy %, ADR, RevPAR, Collections by method, Booking Sources, Cancellation Rate, and 1-click CSV download.

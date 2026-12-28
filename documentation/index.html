@@ -284,6 +284,7 @@
       <a href="#roles">Roles &amp; Permissions</a>
       <a href="#frontdesk">Front Desk &amp; Lifecycle</a>
       <a href="#room-transfer">Mid-Stay Room Transfer</a>
+      <a href="#extend-stay">1-Click Stay Extension</a>
       <a href="#housekeeping">Housekeeping Board</a>
       <a href="#folio">Folio, Receipts &amp; SC/PWD</a>
       <a href="#reports">Reports &amp; CSV Export</a>
@@ -410,6 +411,17 @@ php bin/hotelier extension:list</code></pre>
         <li><strong>Combined Official Receipt &amp; SC/PWD:</strong> Opening <strong>Receipt / Folio</strong> on either segment prints the combined itemized stay with 12% VAT / RA 9994 &amp; RA 10754 SC/PWD math across the full stay.</li>
         <li><strong>Housekeeping &amp; Front Desk Sync:</strong> Optionally marks vacated room unit(s) as <code>Dirty</code> automatically (checked by default) and moves active <code>checked_in</code> status onto Segment 2.</li>
         <li><strong>Mobile API Ready:</strong> Both <code>GET booking/pass</code> and <code>GET booking/folio</code> include a <code>transfer</code> summary object for linked stays.</li>
+      </ul>
+    </section>
+
+    <section id="extend-stay">
+      <h2>1-Click Stay Extension</h2>
+      <p>Extend an in-house or upcoming booking past its check-out date directly from the Booking Detail sidebar via <strong>Extend Stay</strong>.</p>
+      <ul>
+        <li><strong>Smart Availability Check (<code>extend_quote</code>):</strong> Immediately checks whether the guest&rsquo;s current physical room unit is still free for the added night(s).</li>
+        <li><strong>In-Place Extension:</strong> When the unit is free, updates the existing booking&rsquo;s check-out date, recalculates rates &amp; taxes, preserves existing payments, keeps <code>checked_in</code> status, and logs an extension audit entry in <code>pms_ops</code>.</li>
+        <li><strong>Conflict-Free Linked Extension:</strong> If the next guest has already booked that room unit (or staff checks <em>Switch to a different room</em>), PH Hotelier automatically creates a linked extension stay (<code>oldDeparture &rarr; newDeparture</code>) sharing the same transfer group and Official Receipt (<code>OR-YYYY-NNNNN</code>).</li>
+        <li><strong>Late Check-Out (Hours Only):</strong> For extra hours instead of a full night, post an incidental charge under category <code>Late Check-out</code>.</li>
       </ul>
     </section>
 

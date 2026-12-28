@@ -653,6 +653,351 @@ final class RoomTransferService
         return $map[$key] ?? $key;
     }
 
+    /**
+     * Checks whether a booking is eligible for stay extension.
+     */
+    public function canExtend(array $booking): bool
+    {
+        if (
+            ($booking['status'] ?? '') === BookingStatus::CANCELLED
+            || ($booking['id_calendar'] ?? null) !== null
+            || empty($booking['rooms'])
+        ) {
+            return false;
+        }
+        $arrival = gmdate('Y-m-d', (int) ($booking['arrival'] ?? 0));
+        $departure = gmdate('Y-m-d', (int) ($booking['departure'] ?? 0));
+        return Stay::isDate($arrival) && Stay::isDate($departure)
+            && Stay::daysBetween($arrival, $departure) < Stay::MAX_NIGHTS;
+    }
+
+    /**
+     * Live quote for extending a booking to a later check-out date:
+     * checks if the current room unit(s) remain free for the extra night(s),
+     * computes the in-place extended total, and returns available alternative
+     * rooms/units in case the current unit is already booked (or staff wants
+     * to switch rooms for the extension nights).
+     *
+     * @return array<string,mixed>
+     */
+    public function quoteExtension(
+        array $booking,
+        string $newDeparture,
+        bool $switchRoom = false,
+        int $newRoomId = 0,
+        int $newPlanId = 0,
+        ?float $overrideAmount = null
+    ): array {
+        if (!$this->canExtend($booking)) {
+            throw new \InvalidArgumentException('This booking cannot be extended.');
+        }
+        $arrival = gmdate('Y-m-d', (int) $booking['arrival']);
+        $oldDeparture = gmdate('Y-m-d', (int) $booking['departure']);
+        if (!Stay::isDate($newDeparture) || $newDeparture <= $oldDeparture) {
+            throw new \InvalidArgumentException('New check-out date must be after ' . $oldDeparture . '.');
+        }
+        $totalNights = Stay::daysBetween($arrival, $newDeparture);
+        if ($totalNights > Stay::MAX_NIGHTS) {
+            throw new \InvalidArgumentException('Maximum stay length is ' . Stay::MAX_NIGHTS . ' nights.');
+        }
+        $addedNights = Stay::daysBetween($oldDeparture, $newDeparture);
+        $bookingId = (int) $booking['id'];
+        $hotelId = (int) $booking['id_hotel'];
+        $oldTotalCents = (int) round(((float) ($booking['total'] ?? 0)) * 100);
+
+        $editService = new BookingEditService($this->db, $this->lang);
+        $standardTitle = $editService->standardTitle((int) ($booking['lang'] ?: $this->lang));
+        $hotelData = $editService->hotel($hotelId);
+
+        // Check if current physical unit(s) are free over [oldDeparture, newDeparture).
+        $extStartTs = self::utcTimestamp($oldDeparture);
+        $extEndTs = self::utcTimestamp($newDeparture);
+        $roomIds = array_keys($hotelData['rooms']);
+        $occupied = $this->bookings->occupiedUnits($roomIds, $extStartTs, $extEndTs, $bookingId);
+
+        $sameUnitFree = true;
+        foreach ($booking['rooms'] ?? [] as $rm) {
+            $rId = (int) ($rm['id_room'] ?? 0);
+            $unit = isset($rm['unit']) ? (int) $rm['unit'] : 0;
+            if ($unit > 0 && in_array($unit, $occupied[$rId] ?? [], true)) {
+                $sameUnitFree = false;
+                break;
+            }
+        }
+
+        // Compute in-place extended total (when extending same booking).
+        $inPlaceDraft = $this->draftFromBooking($booking, $arrival, $newDeparture, null);
+        if ($overrideAmount !== null && $overrideAmount > 0 && !empty($inPlaceDraft['rooms'])) {
+            $oldRoomAmt = (float) ($booking['rooms'][0]['amount'] ?? 0);
+            $inPlaceDraft['rooms'][0]['amount'] = (int) round(($oldRoomAmt + $overrideAmount) * 100);
+        }
+        $inPlaceEval = $editService->evaluate($hotelId, $inPlaceDraft, $bookingId, $standardTitle);
+        $inPlaceTotalCents = (int) ($inPlaceEval['priced']['total'] ?? $oldTotalCents);
+        $inPlaceDeltaCents = $inPlaceTotalCents - $oldTotalCents;
+
+        // Build available rooms/units for the extension window [oldDeparture, newDeparture).
+        $primaryRoom = $booking['rooms'][0] ?? [];
+        $adults = max(1, (int) ($primaryRoom['adults'] ?? ($booking['adults'] ?? 1)));
+        $agesRaw = trim((string) ($primaryRoom['children_ages'] ?? ''));
+        $ages = $agesRaw === '' ? [] : array_values(array_filter(array_map('intval', explode(',', $agesRaw)), static fn($a) => $a >= 0 && $a <= Stay::MAX_CHILD_AGE));
+
+        $search = new SearchService($this->db, $this->lang);
+        $context = $search->context($hotelId, $oldDeparture, $newDeparture);
+        $stay = Stay::create($oldDeparture, $newDeparture, $adults, $ages, $oldDeparture);
+
+        $roomsOut = [];
+        foreach ($hotelData['rooms'] as $rId => $room) {
+            $unitMap = $room['units'] ?? RoomUnits::names((int) $room['stock'], (string) ($room['unit_names'] ?? ''));
+            $takenUnits = $occupied[$rId] ?? [];
+            $freeUnits = [];
+            foreach ($unitMap as $unitNum => $unitName) {
+                if (!in_array((int) $unitNum, $takenUnits, true)) {
+                    $freeUnits[] = ['unit' => (int) $unitNum, 'name' => (string) $unitName];
+                }
+            }
+            $quote = $search->quoteRoom($context, $stay, (int) $rId, $standardTitle);
+            $plans = [];
+            foreach ($quote !== null ? $quote->offers : [] as $offer) {
+                $plans[] = [
+                    'id' => (int) $offer->plan->id,
+                    'title' => (string) $offer->plan->title,
+                    'totalCents' => (int) $offer->total,
+                ];
+            }
+            if ($plans === []) {
+                $plans[] = ['id' => 0, 'title' => $standardTitle, 'totalCents' => 0];
+            }
+            $roomsOut[] = [
+                'id' => (int) $rId,
+                'title' => (string) $room['title'],
+                'freeCount' => count($freeUnits),
+                'freeUnits' => $freeUnits,
+                'plans' => $plans,
+            ];
+        }
+
+        // If switching rooms (either forced by conflict or chosen by staff), compute linked Segment 2 quote.
+        $effectiveSwitch = $switchRoom || !$sameUnitFree;
+        $newTotalCents = $inPlaceTotalCents;
+        $deltaCents = $inPlaceDeltaCents;
+        if ($effectiveSwitch && $newRoomId > 0 && isset($hotelData['rooms'][$newRoomId])) {
+            $seg2Draft = $this->buildSegment2Draft(
+                $booking,
+                $oldDeparture,
+                $newDeparture,
+                $newRoomId,
+                null,
+                $newPlanId,
+                $overrideAmount,
+                'Stay extension'
+            );
+            $seg2Eval = $editService->evaluate($hotelId, $seg2Draft, 0, $standardTitle);
+            $extCents = (int) ($seg2Eval['priced']['total'] ?? 0);
+            $newTotalCents = $oldTotalCents + $extCents;
+            $deltaCents = $extCents;
+        }
+
+        return [
+            'arrival' => $arrival,
+            'oldDeparture' => $oldDeparture,
+            'newDeparture' => $newDeparture,
+            'addedNights' => $addedNights,
+            'totalNights' => $totalNights,
+            'sameUnitFree' => $sameUnitFree,
+            'switchMode' => $effectiveSwitch,
+            'oldTotalCents' => $oldTotalCents,
+            'newTotalCents' => $newTotalCents,
+            'deltaCents' => $deltaCents,
+            'rooms' => $roomsOut,
+        ];
+    }
+
+    /**
+     * Extends a booking to a later check-out date:
+     *  - In-place mode: updates the existing booking's departure date & reprices.
+     *  - Linked-room mode: creates a linked extension booking [oldDeparture -> newDeparture]
+     *    under the same transfer_group and Official Receipt (OR-YYYY-NNNNN).
+     *
+     * @return array<string,mixed>
+     */
+    public function executeExtension(
+        array $booking,
+        string $newDeparture,
+        bool $switchRoom,
+        int $newRoomId,
+        ?int $newUnit,
+        int $newPlanId,
+        ?float $overrideAmount,
+        string $reason,
+        string $actor
+    ): array {
+        if (!$this->canExtend($booking)) {
+            throw new \RuntimeException('This booking cannot be extended.');
+        }
+        $bookingId = (int) $booking['id'];
+        $hotelId = (int) $booking['id_hotel'];
+        $arrival = gmdate('Y-m-d', (int) $booking['arrival']);
+        $oldDeparture = gmdate('Y-m-d', (int) $booking['departure']);
+        if (!Stay::isDate($newDeparture) || $newDeparture <= $oldDeparture) {
+            throw new \RuntimeException('New check-out date must be after ' . $oldDeparture . '.');
+        }
+        $addedNights = Stay::daysBetween($oldDeparture, $newDeparture);
+        $totalNights = Stay::daysBetween($arrival, $newDeparture);
+        if ($totalNights > Stay::MAX_NIGHTS) {
+            throw new \RuntimeException('Maximum stay length is ' . Stay::MAX_NIGHTS . ' nights.');
+        }
+
+        $oldTotalCents = (int) round(((float) ($booking['total'] ?? 0)) * 100);
+        $editService = new BookingEditService($this->db, $this->lang);
+        $standardTitle = $editService->standardTitle((int) ($booking['lang'] ?: $this->lang));
+        $hotelData = $editService->hotel($hotelId);
+
+        // Mode A: In-place extension on the same room unit(s).
+        if (!$switchRoom) {
+            $noteSuffix = "\n[Extension] Extended check-out from " . $oldDeparture . ' to ' . $newDeparture
+                . ' (+' . $addedNights . ' nt) by ' . $actor . ($reason !== '' ? '. Note: ' . trim($reason) : '');
+            $draft = $this->draftFromBooking($booking, $arrival, $newDeparture, $noteSuffix);
+            if ($overrideAmount !== null && $overrideAmount > 0 && !empty($draft['rooms'])) {
+                $oldRoomAmt = (float) ($booking['rooms'][0]['amount'] ?? 0);
+                $draft['rooms'][0]['amount'] = (int) round(($oldRoomAmt + $overrideAmount) * 100);
+            }
+            $eval = $editService->evaluate($hotelId, $draft, $bookingId, $standardTitle);
+            if (!empty($eval['errors'])) {
+                $firstErr = reset($eval['errors']);
+                throw new \RuntimeException('Cannot extend in place: ' . $this->friendlyError((string) $firstErr) . ' Enable "Switch room for extra night(s)" instead.');
+            }
+            $editService->save($hotelId, $draft, $eval, $booking, $standardTitle);
+            $newTotalCents = (int) ($eval['priced']['total'] ?? $oldTotalCents);
+            $orNumber = $this->ops->ensureOrNumber($bookingId);
+
+            // Log extension audit entry inside pms_ops.
+            $ops = $this->ops->getStayOps($bookingId);
+            $ops['extensions'][] = [
+                'old_departure' => $oldDeparture,
+                'new_departure' => $newDeparture,
+                'added_nights' => $addedNights,
+                'old_total_cents' => $oldTotalCents,
+                'new_total_cents' => $newTotalCents,
+                'delta_cents' => $newTotalCents - $oldTotalCents,
+                'reason' => mb_substr(trim($reason), 0, 250),
+                'by' => $actor,
+                'at' => time(),
+            ];
+            $this->ops->saveStayOps($bookingId, $ops);
+
+            return [
+                'mode' => 'in_place',
+                'bookingId' => $bookingId,
+                'reference' => (string) $booking['reference'],
+                'oldDeparture' => $oldDeparture,
+                'newDeparture' => $newDeparture,
+                'addedNights' => $addedNights,
+                'oldTotalCents' => $oldTotalCents,
+                'newTotalCents' => $newTotalCents,
+                'deltaCents' => $newTotalCents - $oldTotalCents,
+                'orNumber' => $orNumber,
+            ];
+        }
+
+        // Mode B: Linked room extension starting on original check-out date.
+        if (!isset($hotelData['rooms'][$newRoomId])) {
+            throw new \RuntimeException('Selected room type does not belong to this property.');
+        }
+        $seg2Draft = $this->buildSegment2Draft(
+            $booking,
+            $oldDeparture,
+            $newDeparture,
+            $newRoomId,
+            $newUnit,
+            $newPlanId,
+            $overrideAmount,
+            'Stay extension (+' . $addedNights . ' nt)' . ($reason !== '' ? ' — ' . trim($reason) : '')
+        );
+        $seg2Eval = $editService->evaluate($hotelId, $seg2Draft, 0, $standardTitle);
+        if (!empty($seg2Eval['errors'])) {
+            $firstErr = reset($seg2Eval['errors']);
+            throw new \RuntimeException('Cannot create extension stay: ' . $this->friendlyError((string) $firstErr));
+        }
+
+        $created = $editService->save($hotelId, $seg2Draft, $seg2Eval, null, $standardTitle);
+        $newBookingId = (int) $created['id'];
+        $newReference = (string) $created['reference'];
+        $seg2TotalCents = (int) ($seg2Eval['priced']['total'] ?? 0);
+        $combinedCents = $oldTotalCents + $seg2TotalCents;
+
+        $orNumber = $this->ops->ensureOrNumber($bookingId);
+        $ops1 = $this->ops->getStayOps($bookingId);
+        $groupId = !empty($ops1['transfer_group']) ? (string) $ops1['transfer_group'] : ('TR-' . $bookingId);
+        $ops1['transfer_group'] = $groupId;
+        $ops1['or_number'] = $orNumber;
+        $this->ops->saveStayOps($bookingId, $ops1);
+
+        $ops2 = $this->ops->getStayOps($newBookingId);
+        $ops2['transfer_group'] = $groupId;
+        $ops2['or_number'] = $orNumber;
+        if (!empty($ops1['precheckin'])) {
+            $ops2['precheckin'] = $ops1['precheckin'];
+        }
+        $this->ops->saveStayOps($newBookingId, $ops2);
+
+        $groupData = $this->store->get(self::GROUP_SCOPE, $groupId, null);
+        if (!is_array($groupData)) {
+            $groupData = [
+                'group_id' => $groupId,
+                'or_number' => $orNumber,
+                'booking_ids' => [$bookingId],
+                'history' => [],
+            ];
+        }
+        if (!in_array($bookingId, $groupData['booking_ids'], true)) {
+            $groupData['booking_ids'][] = $bookingId;
+        }
+        if (!in_array($newBookingId, $groupData['booking_ids'], true)) {
+            $groupData['booking_ids'][] = $newBookingId;
+        }
+        $groupData['or_number'] = $orNumber;
+
+        $newRoomTitle = (string) ($hotelData['rooms'][$newRoomId]['title'] ?? 'Room');
+        $assignedUnit = $seg2Eval['units'][0] ?? null;
+        $newUnitLabel = $assignedUnit !== null
+            ? (string) ($hotelData['rooms'][$newRoomId]['units'][$assignedUnit] ?? ('#' . $assignedUnit))
+            : 'To place';
+
+        $groupData['history'][] = [
+            'from_booking_id' => $bookingId,
+            'from_reference' => (string) $booking['reference'],
+            'to_booking_id' => $newBookingId,
+            'to_reference' => $newReference,
+            'from_room' => trim((string) ($booking['rooms'][0]['room_title'] ?? 'Room')),
+            'to_room' => $newRoomTitle . ($newUnitLabel !== '' ? ' · ' . $newUnitLabel : ''),
+            'transfer_date' => $oldDeparture,
+            'reason' => mb_substr(trim('Stay extension (+' . $addedNights . ' nt)' . ($reason !== '' ? ': ' . $reason : '')), 0, 250),
+            'old_total_cents' => $oldTotalCents,
+            'seg1_total_cents' => $oldTotalCents,
+            'seg2_total_cents' => $seg2TotalCents,
+            'combined_total_cents' => $combinedCents,
+            'delta_cents' => $seg2TotalCents,
+            'by' => $actor,
+            'at' => time(),
+        ];
+        $this->store->set(self::GROUP_SCOPE, $groupId, $groupData);
+
+        return [
+            'mode' => 'linked',
+            'bookingId' => $newBookingId,
+            'reference' => $newReference,
+            'oldDeparture' => $oldDeparture,
+            'newDeparture' => $newDeparture,
+            'addedNights' => $addedNights,
+            'newRoomTitle' => $newRoomTitle,
+            'newUnitLabel' => $newUnitLabel,
+            'oldTotalCents' => $oldTotalCents,
+            'newTotalCents' => $combinedCents,
+            'deltaCents' => $seg2TotalCents,
+            'orNumber' => $orNumber,
+        ];
+    }
+
     private static function utcTimestamp(string $date): int
     {
         return gmmktime(0, 0, 0, (int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4));

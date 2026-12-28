@@ -106,6 +106,8 @@ class BookingScreen extends ModuleController
         $transferGroup = $transferService->groupSummary($id);
         $transferDates = $transferService->validDates($booking);
         $transferDefaultDate = $transferService->defaultTransferDate($booking);
+        $canExtendStay = $transferService->canExtend($booking);
+        $extendDefaultDate = \DevCarl\Extensions\Multiresorts\Pricing\Stay::addDays(gmdate('Y-m-d', (int) $booking['departure']), 1);
         $this->viewData = array_merge($this->viewData, [
             'booking' => $booking,
             'bookingOrigin' => $origin,
@@ -123,6 +125,8 @@ class BookingScreen extends ModuleController
             'transferGroup' => $transferGroup,
             'transferDates' => $transferDates,
             'transferDefaultDate' => $transferDefaultDate,
+            'canExtendStay' => $canExtendStay,
+            'extendDefaultDate' => $extendDefaultDate,
             'csrf_token' => Csrf::generateToken()
         ]);
         $this->render('detail', 'module', $this->module->name);

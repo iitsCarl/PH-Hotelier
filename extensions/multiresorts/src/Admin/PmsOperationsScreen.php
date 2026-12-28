@@ -199,6 +199,43 @@ final class PmsOperationsScreen extends ModuleController
         exit;
     }
 
+    public function extendQuote($action = '', $display = ''): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        $id = (int) ($_GET['id'] ?? 0);
+        if (!$this->adminContext->can('booking', 'edit') || $id <= 0 || !$this->adminContext->ownsItem($this->pms_db, 'pm_booking', $id)) {
+            http_response_code(403);
+            echo json_encode(['ok' => false, 'error' => 'Permission denied.']);
+            return;
+        }
+        $booking = (new BookingRepository($this->pms_db))->find($id);
+        if ($booking === null) {
+            http_response_code(404);
+            echo json_encode(['ok' => false, 'error' => 'Booking not found.']);
+            return;
+        }
+        $newDep = trim((string) ($_GET['departure'] ?? ''));
+        $switchRoom = !empty($_GET['switch']);
+        $roomId = (int) ($_GET['room'] ?? 0);
+        $planId = (int) ($_GET['plan'] ?? 0);
+        $overrideRaw = trim((string) ($_GET['override'] ?? ''));
+        $override = $overrideRaw !== '' && is_numeric($overrideRaw) && (float) $overrideRaw > 0 ? (float) $overrideRaw : null;
+        try {
+            $quote = (new RoomTransferService($this->pms_db, RatesAccess::language()))->quoteExtension($booking, $newDep, $switchRoom, $roomId, $planId, $override);
+            $fmt = new RatesFormat();
+            $quote['formatted'] = [
+                'oldTotal' => $fmt->cents((int) $quote['oldTotalCents']),
+                'newTotal' => $fmt->cents((int) $quote['newTotalCents']),
+                'delta' => ($quote['deltaCents'] >= 0 ? '+' : '−') . $fmt->cents(abs((int) $quote['deltaCents'])),
+            ];
+            echo json_encode(['ok' => true] + $quote);
+        } catch (\Throwable $e) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'error' => $e->getMessage()]);
+        }
+        exit;
+    }
+
     public function folioAction($action = '', $display = ''): void
     {
         $id = (int) ($_POST['booking_id'] ?? $_GET['id'] ?? 0);
@@ -275,6 +312,40 @@ final class PmsOperationsScreen extends ModuleController
                     . '. Combined total: ' . $fmt->cents((int) $res['combinedTotalCents']) . ' (shared ' . $res['orNumber'] . ').'
                     . (!empty($res['markedDirty']) ? ' Vacated room marked Dirty for Housekeeping.' : '');
                 header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=form&id=' . (int) $res['toBookingId']);
+                exit;
+            } catch (\Throwable $e) {
+                $_SESSION['msg_error'][] = $e->getMessage();
+            }
+        } elseif ($opsAction === 'extend_stay') {
+            $newDep = trim((string) ($_POST['new_departure'] ?? ''));
+            $switchRoom = !empty($_POST['switch_room']);
+            $newRoomId = (int) ($_POST['ext_room_id'] ?? 0);
+            $newUnitRaw = (int) ($_POST['ext_unit'] ?? 0);
+            $newUnit = $newUnitRaw > 0 ? $newUnitRaw : null;
+            $newPlanId = (int) ($_POST['ext_rate_plan_id'] ?? 0);
+            $overrideRaw = trim((string) ($_POST['ext_override_amount'] ?? ''));
+            $override = $overrideRaw !== '' && is_numeric($overrideRaw) && (float) $overrideRaw > 0 ? (float) $overrideRaw : null;
+            $reason = (string) ($_POST['ext_reason'] ?? '');
+            try {
+                $res = (new RoomTransferService($this->pms_db, RatesAccess::language()))->executeExtension(
+                    $booking,
+                    $newDep,
+                    $switchRoom,
+                    $newRoomId,
+                    $newUnit,
+                    $newPlanId,
+                    $override,
+                    $reason,
+                    $this->actor()
+                );
+                $fmt = new RatesFormat();
+                if ($res['mode'] === 'in_place') {
+                    $_SESSION['msg_success'][] = 'Stay extended to ' . $res['newDeparture'] . ' (+' . $res['addedNights'] . ' nt). New total: ' . $fmt->cents((int) $res['newTotalCents']) . ' (+' . $fmt->cents(max(0, (int) $res['deltaCents'])) . ').';
+                    header($back);
+                    exit;
+                }
+                $_SESSION['msg_success'][] = 'Stay extended in ' . $res['newRoomTitle'] . ' (' . $res['newUnitLabel'] . ') as linked booking ' . $res['reference'] . '. Combined total: ' . $fmt->cents((int) $res['newTotalCents']) . ' (shared ' . $res['orNumber'] . ').';
+                header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=form&id=' . (int) $res['bookingId']);
                 exit;
             } catch (\Throwable $e) {
                 $_SESSION['msg_error'][] = $e->getMessage();

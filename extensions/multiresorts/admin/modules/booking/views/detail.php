@@ -1024,6 +1024,11 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                                 <?php if (!empty($opsData['checked_out_at'])): ?>
                                     <div class="small text-muted">Checked out: <?php echo $e(date('M j, Y · g:i A', (int) $opsData['checked_out_at'])); ?> <?php echo !empty($opsData['checked_out_by']) ? '(' . $e($opsData['checked_out_by']) . ')' : ''; ?></div>
                                 <?php endif; ?>
+                                <?php if (!empty($canExtendStay)): ?>
+                                    <button type="button" class="btn btn-outline-success btn-sm w-100 mt-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#mrExtendModal">
+                                        <i class="fa-light fa-calendar-plus me-1"></i>Extend Stay
+                                    </button>
+                                <?php endif; ?>
                                 <?php if (!empty($transferDates)): ?>
                                     <button type="button" class="btn btn-outline-warning btn-sm w-100 mt-2 text-dark fw-semibold" data-bs-toggle="modal" data-bs-target="#mrTransferModal">
                                         <i class="fa-light fa-right-left me-1"></i>Transfer Room (Mid-Stay)
@@ -1221,6 +1226,214 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
         </main>
     </div>
 </div>
+
+<?php if ($canEdit && !$imported && $status !== BookingStatus::CANCELLED && !empty($canExtendStay)): ?>
+<div class="modal fade" id="mrExtendModal" tabindex="-1" aria-labelledby="mrExtendModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <form method="post" action="module=booking&amp;view=folio" class="modal-content" id="mrExtendForm">
+            <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+            <input type="hidden" name="booking_id" value="<?php echo (int) $booking['id']; ?>">
+            <input type="hidden" name="ops_action" value="extend_stay">
+            <div class="modal-header">
+                <h5 class="modal-title" id="mrExtendModalLabel"><i class="fa-light fa-calendar-plus text-success me-2"></i>Extend Stay</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-3">
+                    Extend booking <strong><?php echo $e($booking['reference']); ?></strong> past its current check-out (<strong><?php echo $e($format->dayDate($departure)); ?></strong>). If the current unit is already reserved by another guest, PH Hotelier automatically offers a linked room extension sharing the same Official Receipt (<code>OR-YYYY-NNNNN</code>).
+                </p>
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold" for="mr-ext-date">New Check-out Date</label>
+                        <input type="date" name="new_departure" id="mr-ext-date" class="form-control" min="<?php echo $e($extendDefaultDate ?? ''); ?>" value="<?php echo $e($extendDefaultDate ?? ''); ?>" required>
+                        <div class="form-text">Current check-out: <?php echo $e($format->dayDate($departure)); ?></div>
+                    </div>
+                    <div class="col-md-7 d-flex align-items-center">
+                        <div id="mr-ext-status" class="alert alert-light border small mb-0 w-100 py-2">Checking room availability…</div>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="switch_room" value="1" id="mr-ext-switch">
+                            <label class="form-check-label small fw-semibold" for="mr-ext-switch">Switch to a different room for the extra night(s) (creates linked booking with shared OR#)</label>
+                        </div>
+                    </div>
+                    <div class="col-12 d-none" id="mr-ext-room-wrap">
+                        <div class="row g-3 p-2 rounded-3 bg-light border">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold" for="mr-ext-room">Extension Room Type</label>
+                                <select name="ext_room_id" id="mr-ext-room" class="form-select form-select-sm"></select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold" for="mr-ext-unit">Room Unit</label>
+                                <select name="ext_unit" id="mr-ext-unit" class="form-select form-select-sm">
+                                    <option value="0">Auto-assign first free unit</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold" for="mr-ext-plan">Rate Plan</label>
+                                <select name="ext_rate_plan_id" id="mr-ext-plan" class="form-select form-select-sm">
+                                    <option value="0">Standard rate</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold" for="mr-ext-override">Custom Extra Rate Override (Optional)</label>
+                        <input type="number" step="0.01" min="0.01" name="ext_override_amount" id="mr-ext-override" class="form-control" placeholder="Auto-quoted extra nights">
+                        <div class="form-text">Total added amount for the extra night(s) only</div>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label small fw-semibold" for="mr-ext-reason">Reason / Notes (Optional)</label>
+                        <input type="text" name="ext_reason" id="mr-ext-reason" class="form-control" maxlength="250" placeholder="e.g. Guest extended flight, late return…">
+                    </div>
+                </div>
+
+                <div class="mt-3 p-3 rounded-3 bg-light border" id="mr-ext-preview">
+                    <div class="small text-muted">Choose a new check-out date to preview the extension charges.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-success" id="mr-ext-submit"><i class="fa-light fa-calendar-plus me-1"></i>Confirm Stay Extension</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+(function () {
+    var modal = document.getElementById('mrExtendModal');
+    if (!modal) return;
+    var bookingId = <?php echo (int) $booking['id']; ?>;
+    var dateEl = document.getElementById('mr-ext-date');
+    var statusEl = document.getElementById('mr-ext-status');
+    var switchEl = document.getElementById('mr-ext-switch');
+    var roomWrap = document.getElementById('mr-ext-room-wrap');
+    var roomEl = document.getElementById('mr-ext-room');
+    var unitEl = document.getElementById('mr-ext-unit');
+    var planEl = document.getElementById('mr-ext-plan');
+    var overrideEl = document.getElementById('mr-ext-override');
+    var previewEl = document.getElementById('mr-ext-preview');
+    var submitEl = document.getElementById('mr-ext-submit');
+    var roomsCache = [];
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+        });
+    }
+
+    function populateUnitsAndPlans() {
+        var rId = parseInt(roomEl.value || '0', 10);
+        var rm = roomsCache.find(function (r) { return r.id === rId; });
+        var prevUnit = unitEl.value;
+        var prevPlan = planEl.value;
+        unitEl.innerHTML = '<option value="0">Auto-assign first free unit</option>';
+        planEl.innerHTML = '';
+        if (!rm) return;
+        rm.freeUnits.forEach(function (u) {
+            var opt = document.createElement('option');
+            opt.value = u.unit;
+            opt.textContent = u.name + ' (Free)';
+            if (String(u.unit) === prevUnit) opt.selected = true;
+            unitEl.appendChild(opt);
+        });
+        if (rm.freeUnits.length === 0) {
+            unitEl.innerHTML = '<option value="0">No free units — place manually</option>';
+        }
+        rm.plans.forEach(function (p) {
+            var opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.title;
+            if (String(p.id) === prevPlan) opt.selected = true;
+            planEl.appendChild(opt);
+        });
+    }
+
+    function syncRoomWrap() {
+        roomWrap.classList.toggle('d-none', !switchEl.checked);
+    }
+
+    function loadQuote(repopulate) {
+        var params = new URLSearchParams({
+            module: 'booking',
+            view: 'extend_quote',
+            id: bookingId,
+            departure: dateEl.value,
+            switch: switchEl.checked ? '1' : '0',
+            room: roomEl.value || '0',
+            plan: planEl.value || '0',
+            override: overrideEl.value || ''
+        });
+        previewEl.innerHTML = '<div class="small text-muted">Calculating extension quote…</div>';
+        fetch(window.location.pathname + '?' + params.toString(), { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data || !data.ok) {
+                    statusEl.className = 'alert alert-danger small mb-0 w-100 py-2';
+                    statusEl.textContent = (data && data.error) || 'Invalid extension date.';
+                    previewEl.innerHTML = '<div class="small text-danger">' + esc((data && data.error) || 'Could not compute quote.') + '</div>';
+                    submitEl.disabled = true;
+                    return;
+                }
+                submitEl.disabled = false;
+                if (data.sameUnitFree) {
+                    statusEl.className = 'alert alert-success small mb-0 w-100 py-2';
+                    statusEl.innerHTML = '<strong>Current room unit is FREE</strong> for +' + data.addedNights + ' night(s).';
+                    switchEl.disabled = false;
+                } else {
+                    statusEl.className = 'alert alert-warning small mb-0 w-100 py-2';
+                    statusEl.innerHTML = '<strong>Current room is booked by the next guest</strong> — switching to a linked extension room below.';
+                    switchEl.checked = true;
+                    switchEl.disabled = true;
+                }
+                syncRoomWrap();
+                if (repopulate || roomsCache.length === 0) {
+                    var prevRoom = roomEl.value;
+                    roomsCache = data.rooms || [];
+                    roomEl.innerHTML = '';
+                    roomsCache.forEach(function (rm) {
+                        var opt = document.createElement('option');
+                        opt.value = rm.id;
+                        opt.textContent = rm.title + ' (' + rm.freeCount + ' free)';
+                        if (String(rm.id) === prevRoom) opt.selected = true;
+                        roomEl.appendChild(opt);
+                    });
+                    populateUnitsAndPlans();
+                    if (switchEl.checked && prevRoom !== roomEl.value && roomEl.value) {
+                        loadQuote(false);
+                        return;
+                    }
+                }
+                var f = data.formatted || {};
+                previewEl.innerHTML =
+                    '<div class="row g-2 small">'
+                    + '<div class="col-sm-3"><div class="text-muted">Previous Total</div><div class="fw-bold">' + esc(f.oldTotal || '—') + '</div></div>'
+                    + '<div class="col-sm-3"><div class="text-muted">Added Nights</div><div class="fw-bold text-primary">+' + data.addedNights + ' nt (' + data.totalNights + ' total)</div></div>'
+                    + '<div class="col-sm-3"><div class="text-muted">Extra Charge</div><div class="fw-bold text-success">' + esc(f.delta || '—') + '</div></div>'
+                    + '<div class="col-sm-3"><div class="text-muted">' + (data.switchMode ? 'Combined Total' : 'New Total') + '</div><div class="fw-bold">' + esc(f.newTotal || '—') + '</div></div>'
+                    + '</div>';
+            })
+            .catch(function () {
+                previewEl.innerHTML = '<div class="small text-danger">Failed to load extension quote.</div>';
+            });
+    }
+
+    document.getElementById('mrExtendForm').addEventListener('submit', function () {
+        switchEl.disabled = false; // Ensure disabled checkbox submits when forced by conflict.
+    });
+    modal.addEventListener('shown.bs.modal', function () { loadQuote(true); });
+    dateEl.addEventListener('change', function () { loadQuote(true); });
+    switchEl.addEventListener('change', function () { syncRoomWrap(); loadQuote(true); });
+    roomEl.addEventListener('change', function () { populateUnitsAndPlans(); loadQuote(false); });
+    planEl.addEventListener('change', function () { loadQuote(false); });
+    var timer = null;
+    overrideEl.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { loadQuote(false); }, 350);
+    });
+})();
+</script>
+<?php endif; ?>
 
 <?php if ($canEdit && !$imported && $status !== BookingStatus::CANCELLED && !empty($transferDates)): ?>
 <div class="modal fade" id="mrTransferModal" tabindex="-1" aria-labelledby="mrTransferModalLabel" aria-hidden="true">
