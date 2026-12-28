@@ -88,7 +88,9 @@ class Router
     {
         $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
         $isXhrPath = is_string($path) && preg_match('~/xhr/[a-z0-9_]+/*$~i', $path);
-        if (UrlUtils::isXhr() || $isXhrPath)
+        // Only /xhr/<action> routes are handled by handleXhr(); regular admin
+        // pages fetched with fetch() (Sec-Fetch-Mode: cors) must still go to handleHttp().
+        if ($isXhrPath)
             $this->handleXhr();
         else
             $this->handleHttp();

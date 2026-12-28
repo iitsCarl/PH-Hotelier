@@ -701,8 +701,12 @@
         fetch(actionUrl.href, {
             method: 'POST',
             body: formData,
+            mode: 'same-origin',
             credentials: 'same-origin',
-            redirect: 'follow'
+            redirect: 'follow',
+            headers: {
+                'Accept': 'text/html'
+            }
         }).then(function (response) {
             var contentType = String(response.headers.get('Content-Type') || '').toLowerCase();
             if (contentType && contentType.indexOf('text/html') === -1) {
