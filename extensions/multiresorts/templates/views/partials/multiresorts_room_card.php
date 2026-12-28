@@ -120,6 +120,8 @@ $maxUnits = $roomQuote !== null ? min($roomQuote->availableUnits, \DevCarl\Exten
             $message = sprintf(ViewHelper::text('MR_MIN_STAY_NIGHTS', 'Minimum stay of %d nights on these dates'), $roomQuote->minStay);
         } elseif ($reason === RoomQuote::MAX_STAY && $roomQuote->maxStay !== null) {
             $message = sprintf(ViewHelper::text('MR_MAX_STAY_NIGHTS', 'Maximum stay of %d nights on these dates'), $roomQuote->maxStay);
+        } elseif (in_array($reason, [RoomQuote::FULL, RoomQuote::CLOSED], true) && !empty($roomBlockLabels[(int) $room->id])) {
+            $message = (string) $roomBlockLabels[(int) $room->id];
         } ?>
         <p class="mr-room-card__reason"><i class="fa-light fa-calendar-xmark" aria-hidden="true"></i> <?php echo HtmlUtils::escape($message !== '' ? $message : ViewHelper::text('MR_UNAVAILABLE_DATES', 'Not available on these dates')); ?></p>
     <?php elseif ($roomRow !== null): ?>

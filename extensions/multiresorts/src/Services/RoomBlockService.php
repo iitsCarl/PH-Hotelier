@@ -30,31 +30,37 @@ final class RoomBlockService
             'label' => 'Emergency Cleaning',
             'tone' => 'amber',
             'hk_status' => PmsOperationsService::HK_DIRTY,
+            'guest_label' => 'Temporarily unavailable — preparing room',
         ],
         'maintenance' => [
             'label' => 'Maintenance / Repair',
             'tone' => 'danger',
             'hk_status' => PmsOperationsService::HK_OOO,
+            'guest_label' => 'Temporarily unavailable — scheduled maintenance',
         ],
         'sanitization' => [
             'label' => 'Deep Sanitization',
             'tone' => 'amber',
             'hk_status' => PmsOperationsService::HK_DIRTY,
+            'guest_label' => 'Temporarily unavailable — enhanced cleaning',
         ],
         'renovation' => [
             'label' => 'Renovation',
             'tone' => 'danger',
             'hk_status' => PmsOperationsService::HK_OOO,
+            'guest_label' => 'Unavailable — room upgrades in progress',
         ],
         'vip_hold' => [
             'label' => 'VIP / Event Hold',
             'tone' => 'navy',
             'hk_status' => null,
+            'guest_label' => null,
         ],
         'other' => [
             'label' => 'Other Hold',
             'tone' => 'slate',
             'hk_status' => null,
+            'guest_label' => 'Unavailable on these dates',
         ],
     ];
 
@@ -427,5 +433,47 @@ final class RoomBlockService
     private static function timestamp(string $date): int
     {
         return gmmktime(0, 0, 0, (int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4));
+    }
+
+    /**
+     * Return a calm, guest-safe public message when a room type is unavailable
+     * because of a hotel room block (never exposing internal notes, "emergency",
+     * "dirty", or VIP holds). Returns null when genuinely booked or no block applies.
+     */
+    public static function guestLabelForRange(PDO $db, int $roomId, string $arrival, string $departure): ?string
+    {
+        if ($roomId <= 0 || !Stay::isDate($arrival) || !Stay::isDate($departure) || $departure <= $arrival) {
+            return null;
+        }
+        $lastNight = Stay::addDays($departure, -1);
+        $stmt = $db->prepare(
+            'SELECT id FROM pm_room_closing
+             WHERE id_room = :room AND checked = 1 AND start_date <= :last_ts AND end_date >= :first_ts
+             ORDER BY quantity DESC, id DESC LIMIT 5'
+        );
+        if ($stmt === false || !$stmt->execute([
+            ':room' => $roomId,
+            ':first_ts' => self::timestamp($arrival),
+            ':last_ts' => self::timestamp($lastNight),
+        ])) {
+            return null;
+        }
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        if ($rows === []) {
+            return null;
+        }
+        $store = new OptionStore($db);
+        foreach ($rows as $row) {
+            $meta = $store->get(self::SCOPE, 'closing_' . (int) $row['id'], null);
+            $reason = is_array($meta) ? (string) ($meta['reason'] ?? 'maintenance') : 'maintenance';
+            if (!isset(self::REASONS[$reason])) {
+                $reason = 'other';
+            }
+            $guestLabel = self::REASONS[$reason]['guest_label'] ?? null;
+            if (is_string($guestLabel) && $guestLabel !== '') {
+                return $guestLabel;
+            }
+        }
+        return null;
     }
 }

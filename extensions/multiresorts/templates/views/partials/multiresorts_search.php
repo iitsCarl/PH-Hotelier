@@ -36,8 +36,10 @@ $t = static function (string $key, string $fallback): string {
 };
 $searchCalendar = $searchCalendar ?? null;
 $searchCalendarData = $searchCalendar !== null
-    ? ' data-full-nights="' . HtmlUtils::escape((string) json_encode($searchCalendar['full'])) . '" data-closed-nights="' . HtmlUtils::escape((string) json_encode($searchCalendar['closed'])) . '"'
-        . ' data-full="' . $t('MR_CALENDAR_FULL', 'Full') . '" data-closed="' . $t('MR_CALENDAR_CLOSED', 'Not for sale') . '" data-legend="' . $t('MR_CALENDAR_LEGEND', 'The marked nights cannot be booked; you can still leave on that day.') . '"'
+    ? ' data-full-nights="' . HtmlUtils::escape((string) json_encode($searchCalendar['full'] ?? [])) . '"'
+        . ' data-closed-nights="' . HtmlUtils::escape((string) json_encode($searchCalendar['closed'] ?? [])) . '"'
+        . ' data-discount-nights="' . HtmlUtils::escape((string) json_encode($searchCalendar['discounts'] ?? new \stdClass())) . '"'
+        . ' data-full="' . $t('MR_CALENDAR_FULL', 'Full') . '" data-closed="' . $t('MR_CALENDAR_CLOSED', 'Not for sale') . '" data-discount="Holiday / Promo Discount" data-legend="' . $t('MR_CALENDAR_LEGEND', 'The marked nights cannot be booked; you can still leave on that day.') . '"'
     : '';
 ?>
 <form class="mr-search<?php echo isset($searchClass) && $searchClass !== '' ? ' ' . HtmlUtils::escape($searchClass) : ''; ?>" method="get" action="<?php echo HtmlUtils::url($searchAction); ?>" data-mr-search novalidate>

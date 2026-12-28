@@ -5,6 +5,7 @@ namespace DevCarl\Extensions\Multiresorts\Admin\Rates;
 use PDO;
 use DevCarl\Common\Utils\DbUtils;
 use DevCarl\Extensions\Multiresorts\Pricing\Stay;
+use DevCarl\Extensions\Multiresorts\Services\SeasonalCalendarService;
 
 /**
  * Reads and writes of the rates screen: rate periods, restrictions, closings
@@ -177,13 +178,21 @@ final class RatesStore
                     }
                 }
                 if ($roomRate !== null) {
-                    $this->insert('pm_rate', array_merge($roomRate, [
+                    $newRateId = $this->insert('pm_rate', array_merge($roomRate, [
                         'id_hotel' => $hotelId,
                         'id_room' => $roomId,
                         'start_date' => self::timestamp($start),
                         'end_date' => self::timestamp($end),
                         'checked' => 1
                     ]));
+                    if ($seasonalPct !== null && $newRateId > 0) {
+                        SeasonalCalendarService::saveMeta(
+                            $this->db,
+                            (int) $newRateId,
+                            $seasonalPct,
+                            (string) ($input['seasonal']['label'] ?? '')
+                        );
+                    }
                     $counts['rates']++;
                 }
                 if ($closed !== null) {

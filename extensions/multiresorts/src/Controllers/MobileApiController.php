@@ -24,7 +24,9 @@ use DevCarl\Extensions\Multiresorts\Repositories\PaymentRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\PricingRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\ReviewRepository;
 use DevCarl\Extensions\Multiresorts\Services\PmsOperationsService;
+use DevCarl\Extensions\Multiresorts\Services\RoomBlockService;
 use DevCarl\Extensions\Multiresorts\Services\RoomTransferService;
+use DevCarl\Extensions\Multiresorts\Services\SeasonalCalendarService;
 use DevCarl\Extensions\Multiresorts\Settings;
 use DevCarl\Extensions\Multiresorts\ViewHelper;
 
@@ -103,6 +105,7 @@ final class MobileApiController
             'hotels' => array_values(array_map(fn($h) => $this->serializeHotel($h, $summaries[(int) $h->id] ?? null, false), $hotels)),
             'rooms' => array_values(array_map(fn($r) => $this->serializeRoom($r), $rooms)),
             'activities' => array_values(array_map(fn($a) => $this->serializeActivity($a), $activities)),
+            'discountDays' => $hotels !== [] ? SeasonalCalendarService::discountDays($this->db, (int) $hotels[0]->id, Stay::today(), Stay::addDays(Stay::today(), 180)) : new \stdClass(),
             'countries' => ViewHelper::countries(),
         ]);
     }
@@ -259,12 +262,17 @@ final class MobileApiController
             }
             usort($offers, static fn($a, $b) => $a['totalCents'] <=> $b['totalCents']);
 
+            $unavailableLabel = null;
+            if (!$quote->isAvailable()) {
+                $unavailableLabel = RoomBlockService::guestLabelForRange($this->db, (int) $roomObj->id, $arrival, $departure);
+            }
             $results[] = [
                 'room' => $this->serializeRoom($roomObj),
                 'available' => $quote->isAvailable(),
                 'availableUnits' => (int) $quote->availableUnits,
                 'hostsAll' => $quote->isAvailable() && $adults <= max(1, (int) $roomObj->maxAdults) && ($adults + count($ages)) <= max(1, (int) $roomObj->maxPeople),
                 'reasons' => $quote->reasons,
+                'unavailableLabel' => $unavailableLabel,
                 'minStay' => $quote->minStay,
                 'maxStay' => $quote->maxStay,
                 'offers' => $offers,

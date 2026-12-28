@@ -125,21 +125,40 @@
                 marked[night] = [kind[1], block.getAttribute(kind[2]) || ''];
             });
         });
-        var hasMarks = Object.keys(marked).length > 0;
+        // Discounted seasonal/holiday nights highlighted in red to encourage booking.
+        var discounts = {};
+        try {
+            discounts = JSON.parse(block.getAttribute('data-discount-nights') || '{}') || {};
+        } catch (error) {
+            discounts = {};
+        }
+        var hasDiscounts = Object.keys(discounts).length > 0;
+        var hasMarks = Object.keys(marked).length > 0 || hasDiscounts;
 
         var picker = window.flatpickr(display, {
             mode: 'range',
             onDayCreate: function (selected, value, instance, day) {
-                var mark = hasMarks && day.dateObj ? marked[toYmd(day.dateObj)] : null;
+                if (!day.dateObj) return;
+                var ymd = toYmd(day.dateObj);
+                var mark = marked[ymd] || null;
                 if (mark) {
                     day.classList.add('mr-night', mark[0]);
                     day.title = mark[1];
+                } else if (discounts[ymd]) {
+                    day.classList.add('mr-night', 'is-discount');
+                    day.title = discounts[ymd].label || (discounts[ymd].percent + '% Holiday Discount');
                 }
             },
             onReady: function (selected, value, instance) {
                 if (hasMarks && block.getAttribute('data-legend')) {
                     var legend = document.createElement('p');
                     legend.className = 'mr-calendar-legend';
+                    if (hasDiscounts) {
+                        var disc = document.createElement('span');
+                        disc.className = 'mr-calendar-legend__discount';
+                        disc.textContent = block.getAttribute('data-discount') || 'Holiday / Promo Discount';
+                        legend.appendChild(disc);
+                    }
                     var full = document.createElement('span');
                     full.className = 'mr-calendar-legend__full';
                     full.textContent = block.getAttribute('data-full') || '';

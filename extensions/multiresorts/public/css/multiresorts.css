@@ -2812,6 +2812,30 @@ form[aria-busy="true"] [type="submit"] {
     background: var(--mr-border);
 }
 
+/* Festive red highlight for discounted seasonal / holiday nights */
+.flatpickr-day.mr-night.is-discount {
+    color: #dc2626 !important;
+    font-weight: 800;
+    background: rgba(239, 68, 68, .1);
+    border-radius: 999px;
+}
+
+.flatpickr-day.mr-night.is-discount:hover {
+    background: rgba(239, 68, 68, .2);
+}
+
+.flatpickr-day.mr-night.is-discount::after {
+    background: #dc2626;
+}
+
+.flatpickr-day.mr-night.is-discount.selected,
+.flatpickr-day.mr-night.is-discount.startRange,
+.flatpickr-day.mr-night.is-discount.endRange {
+    color: #fff !important;
+    background: #dc2626 !important;
+    border-color: #dc2626 !important;
+}
+
 .flatpickr-day.mr-night.selected,
 .flatpickr-day.mr-night.startRange,
 .flatpickr-day.mr-night.endRange,
@@ -2842,6 +2866,15 @@ form[aria-busy="true"] [type="submit"] {
     border-radius: 50%;
     background: var(--mr-danger);
     vertical-align: middle;
+}
+
+.mr-calendar-legend .mr-calendar-legend__discount::before {
+    background: #dc2626;
+}
+
+.mr-calendar-legend .mr-calendar-legend__discount {
+    color: #dc2626;
+    font-weight: 700;
 }
 
 .mr-calendar-legend .mr-calendar-legend__closed::before {

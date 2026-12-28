@@ -21,6 +21,8 @@ use DevCarl\Extensions\Multiresorts\Pricing\Stay;
 use DevCarl\Extensions\Multiresorts\Repositories\ActivityRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\CatalogRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\ReviewRepository;
+use DevCarl\Extensions\Multiresorts\Services\RoomBlockService;
+use DevCarl\Extensions\Multiresorts\Services\SeasonalCalendarService;
 use DevCarl\Extensions\Multiresorts\Settings;
 use DevCarl\Extensions\Multiresorts\ViewHelper;
 
@@ -131,6 +133,18 @@ final class HotelsController extends PageController
         if ($search->isValid()) {
             $context = $service->context((int) $myItem->id, $search);
             $rooms = $service->rooms($context, $search, $today, $title);
+            $roomBlockLabels = [];
+            foreach ($rooms as $rEntry) {
+                $rQuote = $rEntry['quote'] ?? null;
+                $rId = (int) ($rEntry['room']->id ?? 0);
+                if ($rId > 0 && $rQuote !== null && !$rQuote->isAvailable()) {
+                    $bLbl = RoomBlockService::guestLabelForRange($this->pms_db, $rId, $search->arrival, $search->departure);
+                    if ($bLbl !== null) {
+                        $roomBlockLabels[$rId] = $bLbl;
+                    }
+                }
+            }
+            $this->viewData['roomBlockLabels'] = $roomBlockLabels;
             $units = $this->cartUnits((int) $myItem->id, $search) ?? $service->suggest($rooms, $search);
             $priced = $service->price($context, $search, $units, $today, $title);
             $selection = [
@@ -202,8 +216,10 @@ final class HotelsController extends PageController
         $this->viewData['activities'] = $activities->pagePath() !== '' ? $activities->listActivities((int) $myItem->id) : [];
         $this->viewData['today'] = $today;
         $this->viewData['reviews'] = $myItem->reviews ? $this->reviews($myItem) : null;
-        // Nights that cannot be booked, marked in the calendar of the dates.
-        $this->viewData['calendarNights'] = AvailabilityCalendar::unavailable($service->calendar((int) $myItem->id, $today, Stay::addDays($today, self::CALENDAR_DAYS)));
+        // Nights that cannot be booked + discounted holiday/promo nights marked red on the calendar.
+        $calNights = AvailabilityCalendar::unavailable($service->calendar((int) $myItem->id, $today, Stay::addDays($today, self::CALENDAR_DAYS)));
+        $calNights['discounts'] = SeasonalCalendarService::discountDays($this->pms_db, (int) $myItem->id, $today, Stay::addDays($today, self::CALENDAR_DAYS));
+        $this->viewData['calendarNights'] = $calNights;
         $this->render($myPage->getArticleTemplate());
     }
 
