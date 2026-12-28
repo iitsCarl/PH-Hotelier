@@ -50,6 +50,22 @@ html.dark .demo-shell .demo-kpi__icon { background: rgba(245, 158, 45, .16); col
             require SYSBASE . PMS_ADMIN_FOLDER . '/views/partials/content_header.php';
             ?>
 
+            <div class="alert-container">
+                <div class="alert alert-success alert-dismissible fade show" role="alert"></div>
+                <div class="alert alert-warning alert-dismissible fade show" role="alert"></div>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert"></div>
+            </div>
+
+            <?php if (!empty($storageError)): ?>
+                <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+                    <i class="fa-light fa-folder-xmark mt-1"></i>
+                    <div>
+                        <strong>Storage folder is not writable:</strong> <?php echo $e($storageError); ?>
+                        <div class="small mt-1">Fix permissions on your server: <code class="user-select-all">sudo mkdir -p <?php echo $e($demoDir); ?> &amp;&amp; sudo chmod 775 <?php echo $e($demoDir); ?></code> (owned by your PHP/web user).</div>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <?php if (!empty($liveXenditWarning)): ?>
                 <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
                     <i class="fa-light fa-triangle-exclamation mt-1"></i>

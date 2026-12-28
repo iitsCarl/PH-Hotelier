@@ -45,12 +45,25 @@ class DemoController extends Controller
             }
         }
 
+        $demoDir = rtrim(DemoMode::dir(), '/');
+        DemoMode::ensureStorageDir();
+        $storageError = '';
+        if (!is_dir($demoDir)) {
+            $storageError = 'Could not create directory ' . $demoDir . '.';
+        } elseif (!is_writable($demoDir)) {
+            $storageError = 'Directory ' . $demoDir . ' exists but PHP cannot write to it.';
+        } elseif (is_file(DemoMode::settingsPath()) && !is_writable(DemoMode::settingsPath())) {
+            $storageError = 'File ' . DemoMode::settingsPath() . ' exists but PHP cannot write to it.';
+        }
+
         $seederClass = '\\DevCarl\\Extensions\\Multiresorts\\Services\\DemoDataSeeder';
         $hasSeeder = class_exists($seederClass) && $this->pms_db instanceof \PDO;
         $demoDataCount = $hasSeeder ? (int) $seederClass::count($this->pms_db) : 0;
 
         $this->viewData = array_merge($this->viewData, [
             'demoSettings' => $settings,
+            'demoDir' => $demoDir,
+            'storageError' => $storageError,
             'hasSnapshot' => DemoMode::hasSnapshot(),
             'secondsUntilReset' => DemoMode::secondsUntilReset(),
             'availableRoles' => $availableRoles,
@@ -85,7 +98,10 @@ class DemoController extends Controller
             if ($enable) {
                 $now = time();
                 $settings['next_reset_at'] = $now + ($interval * 60);
-                DemoMode::saveSettings($settings);
+                if (!DemoMode::saveSettings($settings)) {
+                    $_SESSION['msg_error'][] = 'Could not save config/demo/settings.json. Check folder permissions on ' . DemoMode::dir();
+                    return;
+                }
 
                 if ($takeFresh || !DemoMode::hasSnapshot()) {
                     $snap = DemoMode::takeSnapshot($this->pms_db);
@@ -108,7 +124,10 @@ class DemoController extends Controller
                 }
             } else {
                 $settings['next_reset_at'] = 0;
-                DemoMode::saveSettings($settings);
+                if (!DemoMode::saveSettings($settings)) {
+                    $_SESSION['msg_error'][] = 'Could not save config/demo/settings.json. Check folder permissions on ' . DemoMode::dir();
+                    return;
+                }
                 $_SESSION['msg_success'][] = 'Demo Mode disabled. The last baseline snapshot is kept on disk if you still want to restore it.';
             }
             return;
@@ -171,10 +190,15 @@ class DemoController extends Controller
             }
             $creds = DemoMode::provisionDemoUsers($this->pms_db, $roles, $sharedPass);
             if ($creds === []) {
-                $_SESSION['msg_error'][] = 'Unable to create demo accounts. Please check the database log.';
+                $_SESSION['msg_error'][] = 'Unable to create demo accounts in pm_user. Please check the PHP error log.';
                 return;
             }
             $_SESSION['demo_new_credentials'] = $creds;
+
+            if (!is_file(DemoMode::settingsPath()) || !is_writable(DemoMode::dir())) {
+                $_SESSION['msg_error'][] = 'Demo accounts were saved to the database, but config/demo/settings.json could not be written. Check permissions on ' . DemoMode::dir() . ' so login hints & auto-reset work.';
+                return;
+            }
 
             // Keep demo accounts inside the baseline snapshot so they survive auto-resets.
             if (DemoMode::hasSnapshot() && !empty($_POST['refresh_snapshot_for_users'])) {

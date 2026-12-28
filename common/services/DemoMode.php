@@ -579,7 +579,7 @@ final class DemoMode
             if ($userId > 0) {
                 $upd = $db->prepare('UPDATE pm_user SET firstname = :fn, lastname = :ln, email = :email, pass = :pass, type = :type, edit_date = :edit_date, checked = 1 WHERE id = :id');
                 if ($upd !== false) {
-                    $upd->execute([
+                    if (!$upd->execute([
                         ':fn' => $preset['firstname'],
                         ':ln' => $preset['lastname'],
                         ':email' => $preset['email'],
@@ -587,7 +587,12 @@ final class DemoMode
                         ':type' => $role,
                         ':edit_date' => $now,
                         ':id' => $userId,
-                    ]);
+                    ])) {
+                        error_log('DemoMode update demo user failed (' . $role . '): ' . json_encode($upd->errorInfo()));
+                        $userId = 0;
+                    }
+                } else {
+                    $userId = 0;
                 }
             } else {
                 $ins = $db->prepare('INSERT INTO pm_user (firstname, lastname, email, login, pass, type, add_date, edit_date, checked) VALUES (:fn, :ln, :email, :login, :pass, :type, :add_date, :edit_date, 1)');
@@ -602,6 +607,8 @@ final class DemoMode
                     ':edit_date' => $now,
                 ])) {
                     $userId = (int) $db->lastInsertId();
+                } else {
+                    error_log('DemoMode insert demo user failed (' . $role . '): ' . json_encode($ins !== false ? $ins->errorInfo() : $db->errorInfo()));
                 }
             }
 
