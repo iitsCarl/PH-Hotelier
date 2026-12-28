@@ -231,4 +231,5 @@
     } else {
         scan();
     }
+    document.addEventListener('admin:content-updated', scan);
 })();

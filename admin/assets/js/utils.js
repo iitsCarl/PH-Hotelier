@@ -119,9 +119,15 @@ $(document).ready(function(){
         }
     });
 
-    $('form').on('submit', function(event){
+    $(document).on('submit', 'form', function(event){
         const submitter = event.originalEvent && event.originalEvent.submitter;
+        if (event.isDefaultPrevented && event.isDefaultPrevented()) {
+            return;
+        }
         if (submitter && submitter.hasAttribute('data-no-overlay')) {
+            return;
+        }
+        if (typeof window.gogoCanNoLoadSave === 'function' && window.gogoCanNoLoadSave(this, submitter)) {
             return;
         }
         if (window.adminPreloader && typeof window.adminPreloader.show === 'function') {
@@ -134,23 +140,31 @@ $(document).ready(function(){
     /**
      * Switch controls management
      */
-    $('.form-switch .form-check-input').each(function () {
-        const hiddenCheckbox = $('<input>')
-            .attr('type', 'checkbox')
-            .attr('name', $(this).attr('name'))
-            .val('0')
-            .hide();
-
-        $(this).before(hiddenCheckbox);
-
-        $(this).on('change', function () {
-            if ($(this).is(':checked')) {
-                hiddenCheckbox.prop('checked', false);
-            } else {
-                hiddenCheckbox.prop('checked', true);
+    const initFormSwitches = function () {
+        $('.form-switch .form-check-input').each(function () {
+            if (this.dataset.gogoSwitchInit === '1') {
+                return;
             }
-        }).trigger('change');
-    });
+            this.dataset.gogoSwitchInit = '1';
+            const hiddenCheckbox = $('<input>')
+                .attr('type', 'checkbox')
+                .attr('name', $(this).attr('name'))
+                .val('0')
+                .hide();
+
+            $(this).before(hiddenCheckbox);
+
+            $(this).on('change', function () {
+                if ($(this).is(':checked')) {
+                    hiddenCheckbox.prop('checked', false);
+                } else {
+                    hiddenCheckbox.prop('checked', true);
+                }
+            }).trigger('change');
+        });
+    };
+    initFormSwitches();
+    document.addEventListener('admin:content-updated', initFormSwitches);
 
     /* =================================================================
      * MAGNIFIC POPUP

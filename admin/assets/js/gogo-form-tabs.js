@@ -162,4 +162,5 @@
     } else {
         init();
     }
+    document.addEventListener('admin:content-updated', init);
 })();

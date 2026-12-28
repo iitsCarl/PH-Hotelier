@@ -196,10 +196,12 @@ foreach($assets_js as $js) { ?>
     'prev' => (string) ($adminContext->texts['PREVIOUS'] ?? ''),
     'next' => (string) ($adminContext->texts['NEXT'] ?? '')
 ], $jsonFlags); ?></script>
+<script type="application/json" id="admin-messages-data"><?php echo json_encode($adminMessages, $jsonFlags); ?></script>
 <script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/utils.js'); ?>"></script>
 <script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-calendars.js?v=' . (int) @filemtime(SYSBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-calendars.js')); ?>"></script>
 <script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-time-picker.js?v=' . (int) @filemtime(SYSBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-time-picker.js')); ?>"></script>
 <script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-confirm.js?v=' . (int) @filemtime(SYSBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-confirm.js')); ?>"></script>
+<script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/no-load-save.js?v=' . (int) @filemtime(SYSBASE . PMS_ADMIN_FOLDER . '/assets/js/no-load-save.js')); ?>"></script>
 <script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-form-tabs.js?v=' . (int) @filemtime(SYSBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-form-tabs.js')); ?>"></script>
 <script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-dual-select.js?v=' . (int) @filemtime(SYSBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-dual-select.js')); ?>"></script>
 <script defer src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-select.js?v=' . (int) @filemtime(SYSBASE . PMS_ADMIN_FOLDER . '/assets/js/gogo-select.js')); ?>"></script>
