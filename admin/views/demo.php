@@ -258,6 +258,45 @@ html.dark .demo-shell .demo-kpi__icon { background: rgba(245, 158, 45, .16); col
                 </div>
             </div>
 
+            <?php if (!empty($hasDemoSeeder)): ?>
+                <div class="card demo-card mb-4">
+                    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2 fw-bold">
+                        <span><i class="fa-light fa-database me-2"></i>Sample Demo Data (<code>DEMO-*</code>)</span>
+                        <span class="badge <?php echo $demoDataCount > 0 ? 'bg-success-subtle text-success-emphasis' : 'bg-light text-muted'; ?> border">
+                            <?php echo (int) $demoDataCount; ?> demo booking<?php echo (int) $demoDataCount === 1 ? '' : 's'; ?> in DB
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-muted mb-3">
+                            Adds realistic sample reservations (idempotent — safe to re-run, never touches real bookings):
+                            today's arrivals (<code>DEMO-ARR1</code> with Pre-Check-In + OR# &amp; <code>DEMO-ARR2</code>),
+                            in-house stays (<code>DEMO-INH1</code> with mini-bar/restaurant folio &amp; SC/PWD discount, <code>DEMO-INH2</code> cash today),
+                            today's check-out (<code>DEMO-DEP1</code>), awaiting/pending holds (<code>DEMO-AWT1</code>, <code>DEMO-PND1</code>),
+                            linked room transfer (<code>DEMO-TR01 → DEMO-TR02</code>),
+                            6 historical bookings for Revenue Reports, and mixed Housekeeping unit statuses (Inspected, Dirty, Out of Order).
+                        </p>
+                        <div class="d-flex flex-wrap align-items-end gap-2">
+                            <form method="post" action="module=demo" class="d-flex flex-wrap align-items-center gap-3 flex-grow-1">
+                                <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                <input type="hidden" name="demo_action" value="seed_data">
+                                <button type="submit" class="btn btn-primary"><i class="fa-light fa-wand-magic-sparkles me-1"></i>Add / Refresh Sample Demo Data</button>
+                                <label class="form-check-label small d-inline-flex align-items-center gap-2">
+                                    <input class="form-check-input mt-0" type="checkbox" name="refresh_snapshot_for_data" value="1" checked>
+                                    Update baseline snapshot after seeding (keeps sample data after auto-reset)
+                                </label>
+                            </form>
+                            <?php if ($demoDataCount > 0): ?>
+                                <form method="post" action="module=demo" data-gogo-confirm="Delete all DEMO-* bookings and TR-DEMO room transfer group? Real bookings will NOT be touched.">
+                                    <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                    <input type="hidden" name="demo_action" value="remove_data">
+                                    <button type="submit" class="btn btn-outline-danger"><i class="fa-light fa-trash me-1"></i>Remove DEMO-* Data</button>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <div class="card demo-card mb-4">
                 <div class="card-header fw-bold"><i class="fa-light fa-terminal me-2"></i>Optional Cron Job (Recommended for Exact Timing)</div>
                 <div class="card-body">

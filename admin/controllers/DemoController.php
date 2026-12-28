@@ -45,12 +45,18 @@ class DemoController extends Controller
             }
         }
 
+        $seederClass = '\\DevCarl\\Extensions\\Multiresorts\\Services\\DemoDataSeeder';
+        $hasSeeder = class_exists($seederClass) && $this->pms_db instanceof \PDO;
+        $demoDataCount = $hasSeeder ? (int) $seederClass::count($this->pms_db) : 0;
+
         $this->viewData = array_merge($this->viewData, [
             'demoSettings' => $settings,
             'hasSnapshot' => DemoMode::hasSnapshot(),
             'secondsUntilReset' => DemoMode::secondsUntilReset(),
             'availableRoles' => $availableRoles,
             'newCredentials' => is_array($newCredentials) ? $newCredentials : [],
+            'hasDemoSeeder' => $hasSeeder,
+            'demoDataCount' => $demoDataCount,
             'liveXenditWarning' => $this->pms_db instanceof \PDO ? DemoMode::hasLiveXendit($this->pms_db) : false,
             'cronCommand' => '*/5 * * * * ' . PHP_BINARY . ' ' . SYSBASE . 'bin/demo-reset.php >/dev/null 2>&1',
             'csrf_token' => Csrf::generateToken(),
@@ -202,6 +208,48 @@ class DemoController extends Controller
             $_SESSION['msg_success'][] = $removed > 0
                 ? sprintf('Removed %d demo account(s).', $removed)
                 : 'No demo accounts found to remove.';
+            return;
+        }
+
+        if ($demoAction === 'seed_data') {
+            $seederClass = '\\DevCarl\\Extensions\\Multiresorts\\Services\\DemoDataSeeder';
+            if (!$this->pms_db instanceof \PDO || !class_exists($seederClass)) {
+                $_SESSION['msg_error'][] = 'Demo data seeder is unavailable.';
+                return;
+            }
+            $res = $seederClass::seed($this->pms_db);
+            if (!$res['ok']) {
+                $_SESSION['msg_error'][] = (string) ($res['error'] ?? 'Failed to seed demo data.');
+                return;
+            }
+            $snapMsg = '';
+            if (DemoMode::hasSnapshot() && !empty($_POST['refresh_snapshot_for_data'])) {
+                $snap = DemoMode::takeSnapshot($this->pms_db);
+                if ($snap['ok']) {
+                    $snapMsg = ' Baseline snapshot updated so the sample data stays after auto-reset.';
+                }
+            }
+            $_SESSION['msg_success'][] = sprintf(
+                'Demo data ready on %s: %d new DEMO-* booking(s) created (%d total), plus housekeeping states.%s',
+                $res['hotel'],
+                $res['created'],
+                $res['total'],
+                $snapMsg
+            );
+            return;
+        }
+
+        if ($demoAction === 'remove_data') {
+            $seederClass = '\\DevCarl\\Extensions\\Multiresorts\\Services\\DemoDataSeeder';
+            if (!$this->pms_db instanceof \PDO || !class_exists($seederClass)) {
+                $_SESSION['msg_error'][] = 'Demo data seeder is unavailable.';
+                return;
+            }
+            $res = $seederClass::remove($this->pms_db);
+            if (DemoMode::hasSnapshot() && DemoMode::isEnabled()) {
+                DemoMode::takeSnapshot($this->pms_db);
+            }
+            $_SESSION['msg_success'][] = sprintf('Removed %d DEMO-* booking(s) and TR-DEMO group.', $res['removed']);
         }
     }
 
