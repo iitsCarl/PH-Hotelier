@@ -29,6 +29,54 @@ final class PlanningScreen extends ModuleController
 
     public function show($action = '', $display = '')
     {
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST' && (string) ($_POST['action'] ?? '') === 'move') {
+            header('Content-Type: application/json; charset=utf-8');
+            if (!Csrf::verifyToken('post')) {
+                http_response_code(403);
+                echo json_encode(['error' => ['message' => 'Invalid CSRF token. Please refresh the page.']]);
+                exit;
+            }
+            if (!$this->adminContext->can('booking', 'edit')) {
+                http_response_code(403);
+                echo json_encode(['error' => ['message' => 'Access denied.']]);
+                exit;
+            }
+            $repo = new PlanningRepository($this->pms_db);
+            $line = $repo->line((int) ($_POST['line'] ?? 0));
+            $allowedHotels = (new RatesAccess($this->pms_db, RatesAccess::language()))->hotels();
+            if ($line === null || !isset($allowedHotels[(int) $line['id_hotel']])) {
+                http_response_code(403);
+                echo json_encode(['error' => ['message' => 'Access denied.']]);
+                exit;
+            }
+            if ($line['id_calendar'] !== null) {
+                http_response_code(409);
+                echo json_encode(['error' => ['message' => 'A stay imported from a platform stays on its calendar room.']]);
+                exit;
+            }
+            $unit = (int) ($_POST['unit'] ?? 0);
+            $rooms = $repo->rooms((int) $line['id_hotel'], RatesAccess::language());
+            $stock = $rooms[(int) $line['id_room']]['stock'] ?? 0;
+            if ($unit < 1 || $unit > $stock) {
+                http_response_code(422);
+                echo json_encode(['error' => ['message' => 'A booking can only move to another unit of the same room type.']]);
+                exit;
+            }
+            if ($repo->unitTaken((int) $line['id_room'], $unit, (int) $line['arrival'], (int) $line['departure'], (int) $line['line'])) {
+                http_response_code(409);
+                echo json_encode(['error' => ['message' => 'This room unit is already booked over these dates.']]);
+                exit;
+            }
+            try {
+                $repo->moveLine((int) $line['line'], $unit);
+                echo json_encode(['success' => true, 'message' => (string) ($this->adminContext->texts['MR_ROOM_MOVED'] ?? 'The booking has been moved.')]);
+            } catch (\Throwable $e) {
+                http_response_code(500);
+                echo json_encode(['error' => ['message' => 'The changes could not be saved.']]);
+            }
+            exit;
+        }
+
         $lang = RatesAccess::language();
         $hotels = (new RatesAccess($this->pms_db, $lang))->hotels();
         $hotelId = (int) ($_GET['hotel'] ?? 0);

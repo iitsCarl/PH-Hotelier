@@ -445,15 +445,20 @@
         bar.style.gridRowStart = rowOf(background);
         bar.setAttribute('data-row', rowOf(background));
         bar.dataset.unit = background.dataset.unit;
-        fetch(root.getAttribute('data-xhr'), {
+        var body = new URLSearchParams({
+            csrf_token: root.getAttribute('data-csrf') || '',
+            action: 'move',
+            line: String(parseInt(bar.dataset.line, 10)),
+            unit: String(parseInt(background.dataset.unit, 10))
+        });
+        fetch('module=booking&view=planning', {
             method: 'POST',
+            mode: 'same-origin',
             credentials: 'same-origin',
             headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-Token': root.getAttribute('data-csrf') || '',
-                'X-Requested-With': 'XMLHttpRequest'
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
             },
-            body: JSON.stringify({ action: 'move', line: parseInt(bar.dataset.line, 10), unit: parseInt(background.dataset.unit, 10) })
+            body: body.toString()
         }).then(function (response) {
             return response.json().catch(function () {
                 return null;
@@ -461,7 +466,16 @@
                 if (!response.ok || !data || !data.success) {
                     throw new Error((data && data.error && data.error.message) || root.getAttribute('data-text-error'));
                 }
+                bar.classList.remove('is-conflict');
+                bar.setAttribute('data-tip-conflict', '');
+                var conflictIcon = bar.querySelector('.mr-pl-bar__conflict');
+                if (conflictIcon) {
+                    conflictIcon.remove();
+                }
                 say(data.message);
+                window.setTimeout(function () {
+                    window.location.reload();
+                }, 400);
             });
         }).catch(function (error) {
             bar.style.gridRowStart = previousRow;
