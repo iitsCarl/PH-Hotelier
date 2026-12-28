@@ -511,18 +511,20 @@ final class MobileApiController
         $hotel = (new CatalogRepository($this->db, $this->lang))->findHotelById((int) $booking['id_hotel']);
         $allowed = GuestCancellation::allowedBy($hotel !== null ? $hotel->onlineCancellation : null, true);
         $eval = GuestCancellation::evaluate($booking, $allowed, Stay::today());
-        if (!$eval['allowed']) {
+        if (empty($eval['possible'])) {
             $this->json(['ok' => false, 'error' => 'This booking can no longer be cancelled online. Please contact the hotel.'], 409);
             return;
         }
 
-        if ($repo->changeStatus((int) $booking['id'], (string) $booking['status'], BookingStatus::CANCELLED)) {
-            $repo->markCancelledBy((int) $booking['id'], 'guest');
-            try {
-                (new PaymentService($this->db))->refundForCancellation($booking);
-            } catch (\Throwable $e) {
-                error_log('Mobile API refund check: ' . $e->getMessage());
-            }
+        if (!$repo->changeStatus((int) $booking['id'], (string) $booking['status'], BookingStatus::CANCELLED)) {
+            $this->json(['ok' => false, 'error' => 'This booking cannot be cancelled in its current state.'], 409);
+            return;
+        }
+        $repo->markCancelledBy((int) $booking['id'], 'guest');
+        try {
+            (new PaymentService($this->db))->refundForCancellation($booking);
+        } catch (\Throwable $e) {
+            error_log('Mobile API refund check: ' . $e->getMessage());
         }
         $updated = $repo->find((int) $booking['id']) ?? $booking;
         $this->json(['ok' => true, 'booking' => $this->serializeBooking($updated, $hotel)]);
@@ -1195,7 +1197,7 @@ final class MobileApiController
             'balance' => $balance,
             'dueNow' => (float) ($b['due_now'] ?? 0),
             'paymentMethod' => (string) ($b['payment_method'] ?? ''),
-            'canCancel' => (bool) ($eval['allowed'] ?? false),
+            'canCancel' => (bool) ($eval['possible'] ?? false),
             'bookedAt' => isset($b['add_date']) ? ViewHelper::instant((int) $b['add_date']) : '',
             'guest' => [
                 'firstname' => (string) ($b['firstname'] ?? ''),
