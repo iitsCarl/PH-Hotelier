@@ -101,7 +101,7 @@ html.dark .demo-shell .demo-kpi__icon { background: rgba(245, 158, 45, .16); col
             <?php if (!empty($newCredentials)): ?>
                 <div class="alert alert-success border-success shadow-sm mb-4" role="alert">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <h6 class="fw-bold mb-0"><i class="fa-light fa-key me-2"></i>Demo Credentials Created (shown once — copy now)</h6>
+                        <h6 class="fw-bold mb-0"><i class="fa-light fa-key me-2"></i>Demo Credentials Created</h6>
                         <button type="button" class="btn btn-sm btn-outline-success" id="demo-copy-creds"><i class="fa-light fa-copy me-1"></i>Copy All</button>
                     </div>
                     <div class="table-responsive">
@@ -160,6 +160,14 @@ html.dark .demo-shell .demo-kpi__icon { background: rgba(245, 158, 45, .16); col
                                     <label class="form-check-label" for="demo-emails">
                                         <strong>Block outgoing emails while Demo Mode is active</strong>
                                         <div class="form-text">Prevents test reservations from sending real emails to guests or staff.</div>
+                                    </label>
+                                </div>
+
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="demo-login-hint" name="show_login_hint" value="1" <?php echo !empty($s['show_login_hint']) ? 'checked' : ''; ?>>
+                                    <label class="form-check-label" for="demo-login-hint">
+                                        <strong>Show demo credentials on the admin login page</strong>
+                                        <div class="form-text">Displays a copy-and-paste / one-click fill card for your demo accounts while Demo Mode is active.</div>
                                     </label>
                                 </div>
 
@@ -227,7 +235,7 @@ html.dark .demo-shell .demo-kpi__icon { background: rgba(245, 158, 45, .16); col
                                 <div class="mb-3">
                                     <label class="form-label fw-semibold" for="demo-shared-pass">Optional Shared Password</label>
                                     <input type="text" class="form-control demo-mono" id="demo-shared-pass" name="shared_password" placeholder="Leave blank to generate random passwords">
-                                    <div class="form-text">Minimum 8 characters if set. Passwords are stored hashed only and shown once after creation.</div>
+                                    <div class="form-text">Minimum 8 characters if set. Stored hashed in the database and saved in protected <code>config/demo/settings.json</code> so the login page can display them while Demo Mode is active.</div>
                                 </div>
 
                                 <div class="form-check mb-3">

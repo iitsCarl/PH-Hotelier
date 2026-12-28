@@ -72,7 +72,7 @@ final class DemoMode
             'reset_interval_minutes' => self::DEFAULT_INTERVAL_MINUTES,
             'block_emails' => true,
             'guard_system_settings' => true,
-            'show_login_hint' => false,
+            'show_login_hint' => true,
             'snapshot_at' => 0,
             'snapshot_size_bytes' => 0,
             'snapshot_table_count' => 0,
@@ -185,6 +185,33 @@ final class DemoMode
     {
         $s = self::settings();
         return $s['enabled'] === true && $s['guard_system_settings'] === true;
+    }
+
+    /**
+     * Return demo account credentials to display on the login page when
+     * Demo Mode is enabled and "Show demo credentials on login page" is on.
+     *
+     * @return array<int,array{role:string,login:string,email:string,password:string}>
+     */
+    public static function loginCredentials(): array
+    {
+        $s = self::settings();
+        if (!$s['enabled'] || empty($s['show_login_hint']) || $s['demo_users'] === []) {
+            return [];
+        }
+        $out = [];
+        foreach ($s['demo_users'] as $meta) {
+            if (!is_array($meta) || empty($meta['role']) || empty($meta['login'])) {
+                continue;
+            }
+            $out[] = [
+                'role' => (string) $meta['role'],
+                'login' => (string) $meta['login'],
+                'email' => (string) ($meta['email'] ?? ''),
+                'password' => (string) ($meta['demo_password'] ?? ''),
+            ];
+        }
+        return $out;
     }
 
     public static function hasSnapshot(): bool
@@ -585,6 +612,7 @@ final class DemoMode
                     'role' => $role,
                     'login' => $preset['login'],
                     'email' => $preset['email'],
+                    'demo_password' => $plainPass,
                 ];
                 $credentials[] = [
                     'id' => $userId,

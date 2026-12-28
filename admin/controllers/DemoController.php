@@ -74,6 +74,7 @@ class DemoController extends Controller
             $settings['reset_interval_minutes'] = $interval;
             $settings['block_emails'] = !empty($_POST['block_emails']);
             $settings['guard_system_settings'] = !empty($_POST['guard_system_settings']);
+            $settings['show_login_hint'] = !empty($_POST['show_login_hint']);
 
             if ($enable) {
                 $now = time();
@@ -174,7 +175,7 @@ class DemoController extends Controller
                 $snap = DemoMode::takeSnapshot($this->pms_db);
                 if ($snap['ok']) {
                     $_SESSION['msg_success'][] = sprintf(
-                        'Created/reset %d demo account(s) and updated baseline snapshot (%d tables, %d rows). Copy the passwords below now — they are only shown once.',
+                        'Created/reset %d demo account(s) and updated baseline snapshot (%d tables, %d rows).',
                         count($creds),
                         $snap['tables'],
                         $snap['rows']
@@ -183,7 +184,7 @@ class DemoController extends Controller
                 }
             }
             $_SESSION['msg_success'][] = sprintf(
-                'Created/reset %d demo account(s). Copy the passwords below now — they are only shown once.',
+                'Created/reset %d demo account(s).',
                 count($creds)
             );
             return;
