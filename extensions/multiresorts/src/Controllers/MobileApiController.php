@@ -527,8 +527,8 @@ final class MobileApiController
             $this->json(['ok' => false, 'error' => 'Email and password are required.'], 422);
             return;
         }
-        $stmt = $this->db->prepare('SELECT id, firstname, lastname, email, login, pass, type, checked FROM pm_user WHERE (LOWER(email) = LOWER(:id) OR LOWER(login) = LOWER(:id)) LIMIT 1');
-        $stmt->execute([':id' => $identifier]);
+        $stmt = $this->db->prepare('SELECT id, firstname, lastname, email, login, pass, type, checked FROM pm_user WHERE (LOWER(email) = LOWER(:email) OR LOWER(login) = LOWER(:login)) LIMIT 1');
+        $stmt->execute([':email' => $identifier, ':login' => $identifier]);
         $user = $stmt->fetch(\PDO::FETCH_ASSOC);
         if (!$user || (int) $user['checked'] !== 1 || !AuthUtils::verifyPassword($password, (string) $user['pass'])) {
             $this->json(['ok' => false, 'error' => 'Invalid email or password.'], 401);
@@ -566,7 +566,7 @@ final class MobileApiController
         }
 
         $now = time();
-        $ins = $this->db->prepare('INSERT INTO pm_user (firstname, lastname, email, login, pass, type, add_date, edit_date, checked) VALUES (:fn, :ln, :email, :login, :pass, :type, :now, :now, 1)');
+        $ins = $this->db->prepare('INSERT INTO pm_user (firstname, lastname, email, login, pass, type, add_date, edit_date, checked) VALUES (:fn, :ln, :email, :login, :pass, :type, :add_date, :edit_date, 1)');
         $ins->execute([
             ':fn' => mb_substr($firstname, 0, 100),
             ':ln' => mb_substr($lastname, 0, 100),
@@ -574,7 +574,8 @@ final class MobileApiController
             ':login' => $email,
             ':pass' => password_hash($password, PASSWORD_DEFAULT),
             ':type' => 'registered',
-            ':now' => $now,
+            ':add_date' => $now,
+            ':edit_date' => $now,
         ]);
         $userId = (int) $this->db->lastInsertId();
         $accountRepo = new AccountRepository($this->db);
@@ -675,7 +676,7 @@ final class MobileApiController
         $this->preflight();
         $token = $this->bearerToken();
         if ($token !== '') {
-            (new OptionStore($this->db))->delete(self::TOKEN_SCOPE, 'tok_' . hash('sha256', $token));
+            (new OptionStore($this->db))->delete(self::TOKEN_SCOPE, $this->tokenKey($token));
         }
         $this->json(['ok' => true]);
     }
@@ -1257,10 +1258,16 @@ final class MobileApiController
         return $methods;
     }
 
+    private function tokenKey(string $token): string
+    {
+        // OptionStore::NAME_PATTERN allows at most 64 characters.
+        return 'tok_' . substr(hash('sha256', $token), 0, 56);
+    }
+
     private function issueToken(int $userId): string
     {
         $token = bin2hex(random_bytes(32));
-        (new OptionStore($this->db))->set(self::TOKEN_SCOPE, 'tok_' . hash('sha256', $token), [
+        (new OptionStore($this->db))->set(self::TOKEN_SCOPE, $this->tokenKey($token), [
             'user_id' => $userId,
             'expires_at' => time() + self::TOKEN_TTL,
         ]);
@@ -1273,7 +1280,7 @@ final class MobileApiController
         if ($token === '') {
             return null;
         }
-        $record = (new OptionStore($this->db))->get(self::TOKEN_SCOPE, 'tok_' . hash('sha256', $token), null);
+        $record = (new OptionStore($this->db))->get(self::TOKEN_SCOPE, $this->tokenKey($token), null);
         if (!is_array($record) || (int) ($record['expires_at'] ?? 0) < time()) {
             return null;
         }
