@@ -1,31 +1,111 @@
-/* Panda Multi Resorts - booking form of the administration. */
+/* PH Hotelier - Redesigned New / Edit Booking Form (Light & Dark Mode) */
 
 .mr-booking-edit {
-    --mr-line: #e7e7ee;
-    --mr-muted: #8a8d99;
-    --mr-danger: #c0392b;
-    --mr-success: #1e9e62;
+    --mr-line: var(--bs-border-color, rgba(148, 163, 184, .22));
+    --mr-muted: var(--bs-secondary-color, #94a3b8);
+    --mr-surface: var(--bs-tertiary-bg, rgba(148, 163, 184, .06));
+    --mr-card-bg: var(--bs-body-bg);
+    --mr-danger: #ef4444;
+    --mr-success: #10b981;
+    --mr-amber: #f59e2d;
+    --mr-navy: #16243d;
+    --mr-navy-2: #1f3354;
 }
 
+/* Section Cards */
+.mr-edit-card {
+    border-radius: 1rem;
+    border: 1px solid var(--mr-line);
+    overflow: visible;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, .05);
+}
+
+.mr-edit-card > .card-body {
+    padding: 1.25rem 1.4rem;
+}
+
+.mr-edit-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .65rem;
+    padding-bottom: .85rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--mr-line);
+}
+
+.mr-edit-card__title {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin: 0;
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+}
+
+.mr-edit-step {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--mr-navy);
+    color: var(--mr-amber);
+    font-size: .76rem;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-shadow: 0 0 0 2px rgba(245, 158, 45, .22);
+}
+
+.mr-edit-card__sub {
+    font-size: .78rem;
+    color: var(--mr-muted);
+}
+
+/* Labels & Currency Accent */
+.mr-booking-edit .form-label {
+    font-size: .76rem;
+    font-weight: 600;
+    margin-bottom: .3rem;
+    color: var(--bs-body-color);
+}
+
+.mr-booking-edit .input-group-text {
+    color: var(--mr-amber);
+    font-weight: 700;
+    background: var(--mr-surface);
+    border-color: var(--mr-line);
+}
+
+/* Dynamic Item Mini-Cards (Rooms, Services, Activities) */
 .mr-edit-line {
     align-items: start;
-    border-top: 1px solid var(--mr-line);
+    border: 1px solid var(--mr-line);
+    border-radius: .8rem;
+    background: var(--mr-surface);
     display: grid;
-    gap: .5rem .75rem;
-    padding: .75rem 0;
+    gap: .65rem .85rem;
+    padding: .95rem 1rem;
+    margin-bottom: .75rem;
+    transition: border-color .15s ease;
 }
 
-.mr-edit-line:first-child {
-    border-top: 0;
-    padding-top: 0;
+.mr-edit-line:hover {
+    border-color: rgba(245, 158, 45, .45);
 }
 
-/* A room on two rows: room, number and offer, then guests and price. */
+.mr-edit-line:last-child {
+    margin-bottom: 0;
+}
+
+/* Room card layout */
 .mr-edit-line--room {
     grid-template-areas:
         "type type unit plan remove"
         "adults ages ages amount .";
-    grid-template-columns: 5.5rem minmax(6rem, 1fr) minmax(7rem, 1fr) minmax(9rem, 1.3fr) auto;
+    grid-template-columns: 5.5rem minmax(6.5rem, 1fr) minmax(8rem, 1.05fr) minmax(9.5rem, 1.3fr) auto;
 }
 
 .mr-edit-line--room > .mr-edit-field:nth-of-type(1) { grid-area: type; }
@@ -37,7 +117,7 @@
 .mr-edit-line--room > .mr-edit-remove { grid-area: remove; }
 
 .mr-edit-line--service {
-    grid-template-columns: minmax(10rem, 2fr) 4.5rem minmax(8rem, 1fr) auto;
+    grid-template-columns: minmax(10rem, 2.2fr) 5.5rem minmax(8.5rem, 1fr) auto;
 }
 
 .mr-edit-line--activity {
@@ -45,7 +125,6 @@
     grid-template-columns: minmax(10rem, 2fr) minmax(8rem, 1fr) auto;
 }
 
-/* An activity added on two rows: activity and session, then participants and price. */
 .mr-edit-line--activity[data-mr-activity-line] {
     align-items: start;
     grid-template-areas:
@@ -63,18 +142,33 @@
 
 .mr-edit-field .form-label {
     color: var(--mr-muted);
-    font-size: .75rem;
-    margin-bottom: .2rem;
+    font-size: .72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    margin-bottom: .25rem;
 }
 
 .mr-edit-remove {
-    margin-top: 1.35rem;
+    margin-top: 1.4rem;
+    width: 32px;
+    height: 32px;
+    border-radius: .5rem;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(239, 68, 68, .25);
+    background: rgba(239, 68, 68, .08);
+}
+
+.mr-edit-remove:hover {
+    background: rgba(239, 68, 68, .2);
+    border-color: rgba(239, 68, 68, .45);
 }
 
 .mr-edit-hint {
     color: var(--mr-muted);
-    font-size: .72rem;
-    margin-top: .2rem;
+    font-size: .73rem;
+    margin-top: .25rem;
     min-height: 1rem;
 }
 
@@ -83,17 +177,182 @@
 }
 
 .mr-edit-hint .btn-link {
-    font-size: .72rem;
+    font-size: .73rem;
 }
 
-/* An amount left empty shows the price at the rates, in grey italics. */
 .mr-booking-edit [data-mr-amount]::placeholder {
-    color: #9a9dab;
+    color: var(--mr-muted);
     font-style: italic;
-    opacity: 1;
+    opacity: .8;
 }
 
-@media (max-width: 575.98px) {
+/* Optional collapsible section for Address / Company */
+.mr-edit-optional {
+    border: 1px dashed var(--mr-line);
+    border-radius: .75rem;
+    padding: .75rem 1rem;
+    background: var(--mr-surface);
+}
+
+.mr-edit-optional > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--mr-muted);
+}
+
+.mr-edit-optional > summary::-webkit-details-marker {
+    display: none;
+}
+
+.mr-edit-optional[open] > summary {
+    color: var(--bs-body-color);
+    margin-bottom: .85rem;
+}
+
+/* Toggle box inside Summary Card */
+.mr-edit-notify-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .7rem .85rem;
+    border-radius: .7rem;
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .12);
+    color: #e2e8f0;
+}
+
+/* Sticky PH Hotelier Navy & Amber Summary Card */
+.mr-edit-aside {
+    position: sticky;
+    top: 1.25rem;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid rgba(245, 158, 45, .35);
+    background: linear-gradient(155deg, var(--mr-navy) 0%, var(--mr-navy-2) 100%);
+    color: #f8fafc;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, .25);
+}
+
+.mr-edit-aside .card-body {
+    padding: 1.35rem;
+}
+
+.mr-edit-aside__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: .8rem;
+    margin-bottom: .85rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .14);
+}
+
+.mr-edit-aside__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.mr-edit-aside__badge {
+    font-size: .68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    padding: .18rem .5rem;
+    border-radius: 999px;
+    background: rgba(245, 158, 45, .2);
+    color: var(--mr-amber);
+}
+
+.mr-edit-sum__row {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: .28rem 0;
+    font-size: .9rem;
+    color: #cbd5e1;
+}
+
+.mr-edit-sum__row > span:last-child {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+    color: #fff;
+    font-weight: 600;
+}
+
+.mr-edit-sum__row.is-total {
+    border-top: 1px solid rgba(255, 255, 255, .18);
+    font-size: 1.28rem;
+    font-weight: 800;
+    margin-top: .5rem;
+    padding-top: .7rem;
+    color: #fff;
+}
+
+.mr-edit-sum__row.is-total > span:last-child {
+    color: var(--mr-amber);
+}
+
+.mr-edit-sum__row.is-muted {
+    color: #94a3b8;
+    font-size: .79rem;
+}
+
+.mr-edit-sum__row.is-muted > span:last-child {
+    color: #cbd5e1;
+    font-weight: 500;
+}
+
+.mr-edit-sum__row.is-discount > span:last-child {
+    color: #34d399;
+}
+
+.mr-edit-sum__row.is-balance {
+    font-weight: 700;
+    color: #fbbf24;
+}
+
+.mr-edit-sum__row.is-balance > span:last-child {
+    color: #fbbf24;
+}
+
+.mr-edit-sum__row.is-overpaid {
+    color: #f87171;
+    font-weight: 700;
+}
+
+.mr-edit-aside .btn-submit-booking {
+    background: var(--mr-amber);
+    border-color: var(--mr-amber);
+    color: var(--mr-navy);
+    font-weight: 800;
+    padding: .68rem 1rem;
+    border-radius: .65rem;
+    transition: transform .12s ease, filter .12s ease;
+}
+
+.mr-edit-aside .btn-submit-booking:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    color: var(--mr-navy);
+}
+
+.mr-edit.is-busy [data-mr-summary] {
+    opacity: .55;
+    transition: opacity .15s ease;
+}
+
+@media (max-width: 767.98px) {
     .mr-edit-line--room {
         grid-template-areas:
             "type type"
@@ -127,57 +386,6 @@
         justify-self: end;
         margin-top: 0;
     }
-}
-
-/* Amounts */
-
-.mr-edit-aside {
-    position: sticky;
-    top: 1rem;
-}
-
-.mr-edit-sum__row {
-    display: flex;
-    gap: 1rem;
-    justify-content: space-between;
-    padding: .2rem 0;
-}
-
-.mr-edit-sum__row > span:last-child {
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-    white-space: nowrap;
-}
-
-.mr-edit-sum__row.is-total {
-    border-top: 1px solid var(--mr-line);
-    font-size: 1.15rem;
-    font-weight: 600;
-    margin-top: .35rem;
-    padding-top: .5rem;
-}
-
-.mr-edit-sum__row.is-muted {
-    color: var(--mr-muted);
-    font-size: .82rem;
-}
-
-.mr-edit-sum__row.is-discount > span:last-child {
-    color: var(--mr-success);
-}
-
-.mr-edit-sum__row.is-balance {
-    font-weight: 600;
-}
-
-.mr-edit-sum__row.is-overpaid {
-    color: var(--mr-danger);
-    font-weight: 600;
-}
-
-.mr-edit.is-busy [data-mr-summary] {
-    opacity: .55;
-    transition: opacity .15s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

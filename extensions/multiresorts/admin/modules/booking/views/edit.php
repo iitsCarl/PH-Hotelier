@@ -223,11 +223,23 @@ $contentHeaderActions = $isNew
                     <input type="hidden" name="booking" value="<?php echo (int) $editBooking['id']; ?>">
                 <?php endif; ?>
 
-                <div class="row g-4">
+                <?php
+                $step = 1;
+                $hasExtraGuestInfo = trim((string) ($draft['guest']['company'] ?? '')) !== ''
+                    || trim((string) ($draft['guest']['address'] ?? '')) !== ''
+                    || trim((string) ($draft['guest']['postcode'] ?? '')) !== ''
+                    || trim((string) ($draft['guest']['city'] ?? '')) !== ''
+                    || trim((string) ($draft['guest']['country'] ?? '')) !== '';
+                ?>
+                <div class="row g-4 align-items-start">
                     <div class="col-xl-8">
-                        <section class="card mb-4">
+                        <!-- Step 1: Stay Details -->
+                        <section class="card mr-edit-card mb-4">
                             <div class="card-body">
-                                <h2 class="h5 mb-3"><i class="fa-light fa-fw fa-calendar" aria-hidden="true"></i> <?php echo $e($text('MR_STAY', 'Stay')); ?></h2>
+                                <div class="mr-edit-card__head">
+                                    <h2 class="mr-edit-card__title"><span class="mr-edit-step"><?php echo $step++; ?></span> <?php echo $e($text('MR_STAY', 'Stay Details')); ?></h2>
+                                    <span class="mr-edit-card__sub">Dates, booking channel &amp; initial status</span>
+                                </div>
                                 <div class="row g-3">
                                     <?php if ($isNew && count($editHotels) > 1): ?>
                                         <div class="col-md-12">
@@ -239,17 +251,17 @@ $contentHeaderActions = $isNew
                                             </select>
                                         </div>
                                     <?php endif; ?>
-                                    <div class="col-sm-6 col-md-4">
+                                    <div class="col-sm-6 <?php echo $isNew ? 'col-md-3' : 'col-md-4'; ?>">
                                         <label class="form-label" for="mr-edit-arrival"><?php echo $e($text('MR_ARRIVAL', 'Check-in')); ?></label>
                                         <input type="date" id="mr-edit-arrival" name="arrival" class="form-control<?php echo $invalid('arrival'); ?>" value="<?php echo $e($draft['arrival']); ?>" required>
                                         <?php echo $feedback('arrival'); ?>
                                     </div>
-                                    <div class="col-sm-6 col-md-4">
+                                    <div class="col-sm-6 <?php echo $isNew ? 'col-md-3' : 'col-md-4'; ?>">
                                         <label class="form-label" for="mr-edit-departure"><?php echo $e($text('MR_DEPARTURE', 'Check-out')); ?></label>
                                         <input type="date" id="mr-edit-departure" name="departure" class="form-control<?php echo $invalid('departure'); ?>" value="<?php echo $e($draft['departure']); ?>" required>
                                         <?php echo $feedback('departure'); ?>
                                     </div>
-                                    <div class="col-sm-6 col-md-4">
+                                    <div class="col-sm-6 <?php echo $isNew ? 'col-md-3' : 'col-md-4'; ?>">
                                         <label class="form-label" for="mr-edit-source"><?php echo $e($text('MR_SOURCE', 'Booked by')); ?></label>
                                         <select id="mr-edit-source" name="source" class="form-select">
                                             <?php foreach ($sources as $source => $sourceLabel): ?>
@@ -258,7 +270,7 @@ $contentHeaderActions = $isNew
                                         </select>
                                     </div>
                                     <?php if ($isNew): ?>
-                                        <div class="col-sm-6 col-md-4">
+                                        <div class="col-sm-6 col-md-3">
                                             <label class="form-label" for="mr-edit-status"><?php echo $e($text('MR_STATUS', 'Status')); ?></label>
                                             <select id="mr-edit-status" name="status" class="form-select">
                                                 <?php foreach ($statusLabels as $status => $statusLabel): ?>
@@ -268,16 +280,23 @@ $contentHeaderActions = $isNew
                                         </div>
                                     <?php endif; ?>
                                 </div>
-                                <p class="mr-edit-dates-changed small text-warning-emphasis mt-3 mb-0" data-mr-dates-changed hidden>
-                                    <i class="fa-light fa-circle-info" aria-hidden="true"></i> <?php echo $e($text('MR_DATES_CHANGED', 'The dates have changed: the prices typed in are kept.')); ?>
-                                    <button type="button" class="btn btn-link btn-sm p-0 align-baseline" data-mr-reprice><?php echo $e($text('MR_REPRICE_ALL', 'Take every price at the rates')); ?></button>
+                                <p class="mr-edit-dates-changed small text-warning mt-3 mb-0" data-mr-dates-changed hidden>
+                                    <i class="fa-light fa-circle-info me-1" aria-hidden="true"></i><?php echo $e($text('MR_DATES_CHANGED', 'The dates have changed: the prices typed in are kept.')); ?>
+                                    <button type="button" class="btn btn-link btn-sm p-0 align-baseline text-warning" data-mr-reprice><?php echo $e($text('MR_REPRICE_ALL', 'Take every price at the rates')); ?></button>
                                 </p>
                             </div>
                         </section>
 
-                        <section class="card mb-4">
+                        <!-- Step 2: Rooms & Occupancy -->
+                        <section class="card mr-edit-card mb-4">
                             <div class="card-body">
-                                <h2 class="h5 mb-3"><i class="fa-light fa-fw fa-bed" aria-hidden="true"></i> <?php echo $e($text('MR_ROOMS', 'Rooms')); ?></h2>
+                                <div class="mr-edit-card__head">
+                                    <h2 class="mr-edit-card__title"><span class="mr-edit-step"><?php echo $step++; ?></span> <?php echo $e($text('MR_ROOMS', 'Rooms & Occupancy')); ?></h2>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-mr-reprice><i class="fa-light fa-arrows-rotate me-1" aria-hidden="true"></i><?php echo $e($text('MR_REPRICE_ALL', 'Reprice at current rates')); ?></button>
+                                        <button type="button" class="btn btn-sm btn-primary" data-mr-add="rooms"><i class="fa-light fa-plus me-1" aria-hidden="true"></i><?php echo $e($text('MR_ADD_ROOM', 'Add a room')); ?></button>
+                                    </div>
+                                </div>
                                 <?php if ($error('rooms') !== ''): ?>
                                     <div class="alert alert-danger py-2"><?php echo $e($error('rooms')); ?></div>
                                 <?php endif; ?>
@@ -287,31 +306,35 @@ $contentHeaderActions = $isNew
                                     } ?>
                                 </div>
                                 <template data-mr-template="rooms"><?php echo $roomLine('__i__', $emptyRoom, null); ?></template>
-                                <div class="d-flex flex-wrap gap-2 mt-2">
-                                    <button type="button" class="btn btn-sm btn-outline-primary" data-mr-add="rooms"><i class="fa-light fa-plus" aria-hidden="true"></i> <?php echo $e($text('MR_ADD_ROOM', 'Add a room')); ?></button>
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-mr-reprice><i class="fa-light fa-arrows-rotate" aria-hidden="true"></i> <?php echo $e($text('MR_REPRICE_ALL', 'Take every price at the rates')); ?></button>
-                                </div>
-                                <p class="small text-muted mt-2 mb-0"><?php echo $e($text('MR_EDIT_PRICE_NOTICE', 'Leave a price empty to follow the rates; type it to keep the price agreed with the guest. Taxes and total follow.')); ?></p>
+                                <p class="small text-muted mt-2 mb-0"><i class="fa-light fa-circle-info me-1"></i><?php echo $e($text('MR_EDIT_PRICE_NOTICE', 'Leave a price empty to follow the rates; type it to keep the price agreed with the guest. Taxes and total follow.')); ?></p>
                             </div>
                         </section>
 
-                        <section class="card mb-4">
+                        <!-- Step 3: Extra Services -->
+                        <section class="card mr-edit-card mb-4">
                             <div class="card-body">
-                                <h2 class="h5 mb-3"><i class="fa-light fa-fw fa-bell-concierge" aria-hidden="true"></i> <?php echo $e($text('MR_SERVICES', 'Services')); ?></h2>
+                                <div class="mr-edit-card__head">
+                                    <h2 class="mr-edit-card__title"><span class="mr-edit-step"><?php echo $step++; ?></span> <?php echo $e($text('MR_SERVICES', 'Extra Services')); ?></h2>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-mr-add="services"><i class="fa-light fa-plus me-1" aria-hidden="true"></i><?php echo $e($text('MR_ADD_SERVICE', 'Add a service')); ?></button>
+                                </div>
                                 <div data-mr-lines="services">
                                     <?php foreach ($draft['services'] as $index => $line) {
                                         echo $serviceLine($index, $line, $priced['services'][$index] ?? null);
                                     } ?>
                                 </div>
                                 <template data-mr-template="services"><?php echo $serviceLine('__i__', $emptyService, null); ?></template>
-                                <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-mr-add="services"><i class="fa-light fa-plus" aria-hidden="true"></i> <?php echo $e($text('MR_ADD_SERVICE', 'Add a service')); ?></button>
                             </div>
                         </section>
 
                         <?php if ($draft['activities'] !== [] || $hotel['activities'] !== []): ?>
-                            <section class="card mb-4">
+                            <section class="card mr-edit-card mb-4">
                                 <div class="card-body">
-                                    <h2 class="h5 mb-3"><i class="fa-light fa-fw fa-ticket" aria-hidden="true"></i> <?php echo $e($text('MR_ACTIVITIES', 'Activities')); ?></h2>
+                                    <div class="mr-edit-card__head">
+                                        <h2 class="mr-edit-card__title"><span class="mr-edit-step"><?php echo $step++; ?></span> <?php echo $e($text('MR_ACTIVITIES', 'Activities')); ?></h2>
+                                        <?php if ($hotel['activities'] !== []): ?>
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-mr-add="activities"><i class="fa-light fa-plus me-1" aria-hidden="true"></i><?php echo $e($text('MR_ADD_ACTIVITY', 'Add an activity')); ?></button>
+                                        <?php endif; ?>
+                                    </div>
                                     <div data-mr-lines="activities">
                                         <?php foreach ($draft['activities'] as $index => $line):
                                             if ($line['index'] === null) {
@@ -334,16 +357,19 @@ $contentHeaderActions = $isNew
                                     </div>
                                     <?php if ($hotel['activities'] !== []): ?>
                                         <template data-mr-template="activities"><?php echo $activityLine('__i__', $emptyActivity, null, []); ?></template>
-                                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" data-mr-add="activities"><i class="fa-light fa-plus" aria-hidden="true"></i> <?php echo $e($text('MR_ADD_ACTIVITY', 'Add an activity')); ?></button>
                                         <p class="small text-muted mt-2 mb-0"><?php echo $e($text('MR_EDIT_ACTIVITY_NOTICE', 'The sessions of the stay, with their places left. Leave the amount empty to follow the prices of the activity.')); ?></p>
                                     <?php endif; ?>
                                 </div>
                             </section>
                         <?php endif; ?>
 
-                        <section class="card mb-4">
+                        <!-- Discount & Payment -->
+                        <section class="card mr-edit-card mb-4">
                             <div class="card-body">
-                                <h2 class="h5 mb-3"><i class="fa-light fa-fw fa-coins" aria-hidden="true"></i> <?php echo $e($text('MR_DISCOUNT_PAYMENT', 'Discount and payment')); ?></h2>
+                                <div class="mr-edit-card__head">
+                                    <h2 class="mr-edit-card__title"><span class="mr-edit-step"><?php echo $step++; ?></span> <?php echo $e($text('MR_DISCOUNT_PAYMENT', 'Discount & Payment')); ?></h2>
+                                    <span class="mr-edit-card__sub">Optional discount, method &amp; deposit</span>
+                                </div>
                                 <div class="row g-3">
                                     <div class="col-sm-6 col-md-4">
                                         <label class="form-label" for="mr-edit-discount"><?php echo $e($text('MR_DISCOUNT_LABEL', 'Discount')); ?></label>
@@ -370,20 +396,19 @@ $contentHeaderActions = $isNew
                             </div>
                         </section>
 
-                        <section class="card mb-4">
+                        <!-- Guest Information -->
+                        <section class="card mr-edit-card mb-4">
                             <div class="card-body">
-                                <h2 class="h5 mb-3"><i class="fa-light fa-fw fa-user" aria-hidden="true"></i> <?php echo $e($text('MR_GUEST', 'Guest')); ?></h2>
+                                <div class="mr-edit-card__head">
+                                    <h2 class="mr-edit-card__title"><span class="mr-edit-step"><?php echo $step++; ?></span> <?php echo $e($text('MR_GUEST', 'Guest Information')); ?></h2>
+                                    <span class="mr-edit-card__sub">Name &amp; contact details</span>
+                                </div>
                                 <div class="row g-3">
                                     <?php foreach ([
                                         'firstname' => ['MR_FIRSTNAME', 'First name', 'col-md-6', 'given-name', 'text'],
                                         'lastname' => ['MR_LASTNAME', 'Last name', 'col-md-6', 'family-name', 'text'],
                                         'email' => ['MR_EMAIL', 'E-mail', 'col-md-6', 'email', 'email'],
                                         'phone' => ['MR_PHONE', 'Phone', 'col-md-6', 'tel', 'tel'],
-                                        'company' => ['MR_COMPANY', 'Company', 'col-md-6', 'organization', 'text'],
-                                        'address' => ['MR_ADDRESS', 'Address', 'col-md-6', 'street-address', 'text'],
-                                        'postcode' => ['MR_POSTCODE', 'Postcode', 'col-sm-4 col-md-3', 'postal-code', 'text'],
-                                        'city' => ['MR_CITY', 'City', 'col-sm-8 col-md-5', 'address-level2', 'text'],
-                                        'country' => ['MR_COUNTRY', 'Country', 'col-md-4', 'country-name', 'text']
                                     ] as $field => [$key, $fallback, $column, $autocomplete, $type]): ?>
                                         <div class="<?php echo $column; ?>">
                                             <label class="form-label" for="mr-edit-<?php echo $field; ?>"><?php echo $e($text($key, $fallback)); ?></label>
@@ -391,6 +416,31 @@ $contentHeaderActions = $isNew
                                             <?php echo $feedback($field); ?>
                                         </div>
                                     <?php endforeach; ?>
+
+                                    <div class="col-12">
+                                        <details class="mr-edit-optional"<?php echo $hasExtraGuestInfo ? ' open' : ''; ?>>
+                                            <summary>
+                                                <span><i class="fa-light fa-location-dot me-2"></i>Company &amp; Billing Address <span class="fw-normal opacity-75">(Optional)</span></span>
+                                                <i class="fa-light fa-chevron-down small"></i>
+                                            </summary>
+                                            <div class="row g-3">
+                                                <?php foreach ([
+                                                    'company' => ['MR_COMPANY', 'Company', 'col-md-6', 'organization', 'text'],
+                                                    'address' => ['MR_ADDRESS', 'Address', 'col-md-6', 'street-address', 'text'],
+                                                    'postcode' => ['MR_POSTCODE', 'Postcode', 'col-sm-4 col-md-3', 'postal-code', 'text'],
+                                                    'city' => ['MR_CITY', 'City', 'col-sm-8 col-md-5', 'address-level2', 'text'],
+                                                    'country' => ['MR_COUNTRY', 'Country', 'col-md-4', 'country-name', 'text']
+                                                ] as $field => [$key, $fallback, $column, $autocomplete, $type]): ?>
+                                                    <div class="<?php echo $column; ?>">
+                                                        <label class="form-label" for="mr-edit-<?php echo $field; ?>"><?php echo $e($text($key, $fallback)); ?></label>
+                                                        <input type="<?php echo $type; ?>" id="mr-edit-<?php echo $field; ?>" name="<?php echo $field; ?>" class="form-control<?php echo $invalid($field); ?>" value="<?php echo $e($draft['guest'][$field] ?? ''); ?>" maxlength="<?php echo BookingEditor::GUEST_FIELDS[$field]; ?>" autocomplete="off">
+                                                        <?php echo $feedback($field); ?>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </details>
+                                    </div>
+
                                     <?php if (count($editLanguages) > 1): ?>
                                         <div class="col-md-6">
                                             <label class="form-label" for="mr-edit-lang"><?php echo $e($text('MR_GUEST_LANGUAGE', 'Language of the e-mails')); ?></label>
@@ -403,11 +453,11 @@ $contentHeaderActions = $isNew
                                     <?php endif; ?>
                                     <div class="col-md-6">
                                         <label class="form-label" for="mr-edit-comments"><?php echo $e($text('MR_GUEST_REQUESTS', 'Requests of the guest')); ?></label>
-                                        <textarea id="mr-edit-comments" name="comments" class="form-control" rows="3"><?php echo $e($draft['comments']); ?></textarea>
+                                        <textarea id="mr-edit-comments" name="comments" class="form-control" rows="2" placeholder="Special requests, ETA, extra bed…"><?php echo $e($draft['comments']); ?></textarea>
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label" for="mr-edit-notes"><?php echo $e($text('MR_NOTES', 'Notes of the hotel')); ?></label>
-                                        <textarea id="mr-edit-notes" name="notes" class="form-control" rows="3"><?php echo $e($draft['notes']); ?></textarea>
+                                        <textarea id="mr-edit-notes" name="notes" class="form-control" rows="2" placeholder="Internal staff note…"><?php echo $e($draft['notes']); ?></textarea>
                                         <div class="form-text"><?php echo $e($text('MR_NOTES_NOTICE', 'Never shown to the guest.')); ?></div>
                                     </div>
                                 </div>
@@ -415,10 +465,14 @@ $contentHeaderActions = $isNew
                         </section>
                     </div>
 
+                    <!-- Sticky Navy & Amber Summary Card -->
                     <div class="col-xl-4">
                         <aside class="mr-edit-aside card">
                             <div class="card-body">
-                                <h2 class="h5 mb-3"><?php echo $e($text('MR_AMOUNTS', 'Amounts')); ?></h2>
+                                <div class="mr-edit-aside__head">
+                                    <h2 class="mr-edit-aside__title"><i class="fa-light fa-receipt text-warning"></i> <?php echo $e($text('MR_AMOUNTS', 'Booking Summary')); ?></h2>
+                                    <span class="mr-edit-aside__badge"><?php echo $isNew ? 'New' : 'Editing'; ?></span>
+                                </div>
                                 <div class="mr-edit-sum" data-mr-summary aria-live="polite"><?php echo $renderSummary($editEvaluation, $editBooking, $format, $text); ?></div>
                                 <div class="alert alert-warning small mt-3 mb-0" data-mr-warnings<?php echo $editEvaluation['warnings'] === [] ? ' hidden' : ''; ?>>
                                     <ul class="mb-2 ps-3" data-mr-warning-list>
@@ -431,11 +485,13 @@ $contentHeaderActions = $isNew
                                         <label class="form-check-label" for="mr-edit-overbooking"><?php echo $e($text('MR_CONFIRM_OVERBOOKING', 'Book anyway (overbooking)')); ?></label>
                                     </div>
                                 </div>
-                                <div class="form-check mt-3">
-                                    <input class="form-check-input" type="checkbox" name="notify" value="1" id="mr-edit-notify" data-mr-notify<?php echo filter_var($draft['guest']['email'] ?? '', FILTER_VALIDATE_EMAIL) ? '' : ' disabled'; ?>>
-                                    <label class="form-check-label" for="mr-edit-notify"><?php echo $e($isNew ? $text('MR_NOTIFY_NEW', 'Send the booking to the guest by e-mail') : $text('MR_NOTIFY_UPDATED', 'Send the updated booking to the guest by e-mail')); ?></label>
+                                <div class="mr-edit-notify-toggle mt-3">
+                                    <label class="small mb-0" for="mr-edit-notify"><?php echo $e($isNew ? $text('MR_NOTIFY_NEW', 'Send booking e-mail to guest') : $text('MR_NOTIFY_UPDATED', 'Send update e-mail to guest')); ?></label>
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" role="switch" name="notify" value="1" id="mr-edit-notify" data-mr-notify<?php echo filter_var($draft['guest']['email'] ?? '', FILTER_VALIDATE_EMAIL) ? '' : ' disabled'; ?>>
+                                    </div>
                                 </div>
-                                <button type="submit" class="btn btn-primary w-100 mt-3"><i class="fa-light fa-floppy-disk" aria-hidden="true"></i> <?php echo $e($isNew ? $text('MR_CREATE_BOOKING', 'Create the booking') : $text('MR_SAVE', 'Save')); ?></button>
+                                <button type="submit" class="btn btn-submit-booking w-100 mt-3"><i class="fa-light fa-floppy-disk me-1" aria-hidden="true"></i> <?php echo $e($isNew ? $text('MR_CREATE_BOOKING', 'Create Booking') : $text('MR_SAVE', 'Save Changes')); ?></button>
                             </div>
                         </aside>
                     </div>
