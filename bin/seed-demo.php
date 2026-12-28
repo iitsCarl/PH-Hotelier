@@ -39,6 +39,7 @@ if (is_file($root . '/vendor/autoload.php')) {
 }
 
 use DevCarl\Common\Core\Database;
+use DevCarl\Common\Core\Extensions\ExtensionManager;
 use DevCarl\Common\Services\OptionStore;
 use DevCarl\Extensions\Multiresorts\Booking\RoomUnits;
 use DevCarl\Extensions\Multiresorts\Pricing\Stay;
@@ -50,6 +51,9 @@ if (!$db->isConnected) {
     fwrite(STDERR, "Unable to connect to the database.\n");
     exit(1);
 }
+
+$manager = new ExtensionManager($db);
+$manager->boot();
 
 $store = new OptionStore($db);
 $ops = new PmsOperationsService($db);
