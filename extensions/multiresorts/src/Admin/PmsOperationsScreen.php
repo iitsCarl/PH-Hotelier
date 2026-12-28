@@ -240,7 +240,22 @@ final class PmsOperationsScreen extends ModuleController
 
     public function folioAction($action = '', $display = ''): void
     {
-        $id = (int) ($_POST['booking_id'] ?? $_GET['id'] ?? 0);
+        $id = (int) ($_POST['booking_id'] ?? $_POST['id'] ?? $_GET['id'] ?? 0);
+        $opsAction = (string) ($_POST['ops_action'] ?? '');
+        if ($opsAction === 'extend_quote' || $opsAction === 'transfer_quote') {
+            if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST' || !Csrf::verifyToken('post')) {
+                header('Content-Type: application/json; charset=utf-8');
+                http_response_code(403);
+                echo json_encode(['ok' => false, 'error' => 'Invalid CSRF token. Please refresh the page.']);
+                exit;
+            }
+            if ($opsAction === 'extend_quote') {
+                $this->extendQuote($action, $display);
+            } else {
+                $this->transferQuote($action, $display);
+            }
+            exit;
+        }
         $back = 'Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=form&id=' . $id;
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST' || !Csrf::verifyToken('post') || $id <= 0) {
             header($back);

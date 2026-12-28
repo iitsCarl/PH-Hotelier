@@ -1305,7 +1305,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
     if (!modal) return;
     var bookingId = <?php echo (int) $booking['id']; ?>;
     var csrfToken = <?php echo json_encode((string) $csrf_token); ?>;
-    var extendXhrUrl = <?php echo json_encode(DOCBASE . PMS_ADMIN_FOLDER . '/xhr/mr_extend_quote'); ?>;
+    var extendQuoteUrl = 'module=booking&view=folio';
     var dateEl = document.getElementById('mr-ext-date');
     var statusEl = document.getElementById('mr-ext-status');
     var switchEl = document.getElementById('mr-ext-switch');
@@ -1364,6 +1364,8 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
     function loadQuote(repopulate) {
         var params = new URLSearchParams({
             csrf_token: csrfToken,
+            ops_action: 'extend_quote',
+            booking_id: bookingId,
             id: bookingId,
             departure: dateEl.value,
             switch: switchEl.checked ? '1' : '0',
@@ -1372,12 +1374,11 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
             override: overrideEl.value || ''
         });
         previewEl.innerHTML = '<div class="small text-muted">Calculating extension quote…</div>';
-        fetch(extendXhrUrl, {
+        fetch(extendQuoteUrl, {
             method: 'POST',
             credentials: 'same-origin',
             headers: {
-                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-                'X-Requested-With': 'XMLHttpRequest'
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
             },
             body: params.toString()
         })
@@ -1527,7 +1528,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
     if (!modal) return;
     var bookingId = <?php echo (int) $booking['id']; ?>;
     var csrfToken = <?php echo json_encode((string) $csrf_token); ?>;
-    var transferXhrUrl = <?php echo json_encode(DOCBASE . PMS_ADMIN_FOLDER . '/xhr/mr_transfer_quote'); ?>;
+    var transferQuoteUrl = 'module=booking&view=folio';
     var dateEl = document.getElementById('mr-tr-date');
     var roomEl = document.getElementById('mr-tr-room');
     var unitEl = document.getElementById('mr-tr-unit');
@@ -1579,6 +1580,8 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
     function loadQuote(repopulate) {
         var params = new URLSearchParams({
             csrf_token: csrfToken,
+            ops_action: 'transfer_quote',
+            booking_id: bookingId,
             id: bookingId,
             date: dateEl.value,
             room: roomEl.value || '0',
@@ -1586,12 +1589,11 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
             override: overrideEl.value || ''
         });
         previewEl.innerHTML = '<div class="small text-muted">Calculating live transfer quote…</div>';
-        fetch(transferXhrUrl, {
+        fetch(transferQuoteUrl, {
             method: 'POST',
             credentials: 'same-origin',
             headers: {
-                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-                'X-Requested-With': 'XMLHttpRequest'
+                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
             },
             body: params.toString()
         })
