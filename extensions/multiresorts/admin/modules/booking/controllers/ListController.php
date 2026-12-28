@@ -2,11 +2,12 @@
 
 namespace DevCarl\Admin\Modules\Booking\Controllers;
 
-use DevCarl\Extensions\Multiresorts\Admin\PropertyList;
+use DevCarl\Extensions\Multiresorts\Admin\Bookings\BookingListScreen;
 
 /**
- * The list of DevCarl CMS; in Panda Resort, without the filter and the column of the property.
+ * Custom Bookings command-center list view with quick status tabs,
+ * compact filters, payment balance badges, and transfer/stage indicators.
  */
-class ListController extends PropertyList
+class ListController extends BookingListScreen
 {
 }
