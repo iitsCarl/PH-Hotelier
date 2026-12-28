@@ -107,17 +107,28 @@ $(document).ready(function(){
      * Overlay toggling
      */
     const resetOverlay = function () {
-        $('#overlay').stop(true, true).removeClass('loading').hide();
+        if (window.adminPreloader && typeof window.adminPreloader.hide === 'function') {
+            window.adminPreloader.hide();
+        } else {
+            $('#overlay').stop(true, true).removeClass('loading').addClass('is-hidden');
+        }
     };
-    resetOverlay();
-    window.addEventListener('pageshow', resetOverlay);
+    window.addEventListener('pageshow', function (ev) {
+        if (ev.persisted) {
+            resetOverlay();
+        }
+    });
 
     $('form').on('submit', function(event){
         const submitter = event.originalEvent && event.originalEvent.submitter;
         if (submitter && submitter.hasAttribute('data-no-overlay')) {
             return;
         }
-        $('#overlay').addClass('loading');
+        if (window.adminPreloader && typeof window.adminPreloader.show === 'function') {
+            window.adminPreloader.show();
+        } else {
+            $('#overlay').removeClass('is-hidden').addClass('loading');
+        }
     });
 
     /**

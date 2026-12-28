@@ -203,7 +203,7 @@ $_gogoInitialDrawerId = ($_gogoActiveGroupId !== '' && $_gogoActiveGroupId !== '
 ?>
 
 <body class="d-flex flex-column gogo-shell">
-<div id="overlay"><div class="loader"></div></div>
+<?php require __DIR__ . '/preloader.php'; ?>
 <div class="gogo-sidebar-backdrop" data-gogo-mobile-close aria-hidden="true"></div>
 <main class="flex-fill">
 <header class="navbar gogo-navbar sticky-top flex-md-nowrap p-0 shadow">

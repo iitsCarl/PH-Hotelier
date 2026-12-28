@@ -1,5 +1,5 @@
 <body class="bg-gray justify-content-center vh-100">
-    <div id="overlay"><div class="loader"></div></div>
+    <?php require __DIR__ . '/partials/preloader.php'; ?>
     <button type="button" class="gogo-theme-toggle gogo-login-theme-toggle" data-gogo-theme-toggle aria-pressed="false" aria-label="Switch to dark mode" title="Switch to dark mode" data-label-dark="Switch to dark mode" data-label-light="Switch to light mode">
         <i class="fa-light fa-fw fa-moon gogo-icon-moon" aria-hidden="true"></i>
         <i class="fa-light fa-fw fa-sun gogo-icon-sun" aria-hidden="true"></i>

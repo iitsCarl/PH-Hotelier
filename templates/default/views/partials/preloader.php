@@ -5,7 +5,7 @@ use DevCarl\Common\Utils\UrlUtils;
 
 debug_backtrace() || die('Direct access not permitted');
 
-$lottieLibUrl = UrlUtils::withTemplateAssetVersion(DOCBASE . 'assets/vendor/lottie/lottie_light.min.js');
+$lottieLibUrl = UrlUtils::withTemplateAssetVersion(DOCBASE . 'assets/vendor/lottie/lottie_svg.min.js');
 $lottieDataUrl = UrlUtils::withTemplateAssetVersion(DOCBASE . 'assets/lottie/preloader.json');
 $lottieFile = SYSBASE . 'public/assets/lottie/preloader.json';
 if (!is_file($lottieFile)) {
@@ -23,8 +23,8 @@ $lottieInlineJson = is_file($lottieFile) ? trim((string) file_get_contents($lott
     align-items: center;
     justify-content: center;
     gap: .75rem;
-    background: var(--bs-body-bg, #ffffff);
-    transition: opacity .32s ease, visibility .32s ease;
+    background: #ffffff;
+    transition: opacity .35s ease, visibility .35s ease;
 }
 #site-preloader.is-hidden {
     opacity: 0;
@@ -32,8 +32,16 @@ $lottieInlineJson = is_file($lottieFile) ? trim((string) file_get_contents($lott
     pointer-events: none;
 }
 #site-preloader-anim {
-    width: 110px;
-    height: 110px;
+    width: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#site-preloader-anim svg {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
 }
 @media (prefers-reduced-motion: reduce) {
     #site-preloader { transition: none; }
@@ -49,26 +57,34 @@ $lottieInlineJson = is_file($lottieFile) ? trim((string) file_get_contents($lott
     var container = document.getElementById('site-preloader-anim');
     if (!overlay) return;
 
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var startedAt = Date.now();
+    var minShowMs = 500;
     var anim = null;
 
-    if (!reduced && container && window.lottie && typeof window.lottie.loadAnimation === 'function') {
+    if (container && window.lottie && typeof window.lottie.loadAnimation === 'function') {
         var opts = {
             container: container,
             renderer: 'svg',
             loop: true,
-            autoplay: true
+            autoplay: true,
+            rendererSettings: {
+                preserveAspectRatio: 'xMidYMid meet'
+            }
         };
         <?php if ($lottieInlineJson !== '' && json_decode($lottieInlineJson) !== null) { ?>
         opts.animationData = <?php echo $lottieInlineJson; ?>;
         <?php } else { ?>
         opts.path = <?php echo json_encode($lottieDataUrl); ?>;
         <?php } ?>
-        try { anim = window.lottie.loadAnimation(opts); } catch (e) {}
+        try {
+            anim = window.lottie.loadAnimation(opts);
+        } catch (err) {
+            if (window.console && console.warn) console.warn('Preloader Lottie error:', err);
+        }
     }
 
     var hidden = false;
-    function hide() {
+    function doHide() {
         if (hidden) return;
         hidden = true;
         overlay.classList.add('is-hidden');
@@ -79,19 +95,23 @@ $lottieInlineJson = is_file($lottieFile) ? trim((string) file_get_contents($lott
             if (overlay && overlay.parentNode) {
                 overlay.parentNode.removeChild(overlay);
             }
-        }, 360);
+        }, 380);
     }
 
-    if (reduced || document.readyState === 'complete') {
-        hide();
+    function scheduleHide() {
+        var elapsed = Date.now() - startedAt;
+        var wait = Math.max(0, minShowMs - elapsed);
+        window.setTimeout(doHide, wait);
+    }
+
+    if (document.readyState === 'complete') {
+        scheduleHide();
     } else {
-        window.addEventListener('load', function () {
-            window.setTimeout(hide, 180);
-        }, { once: true });
+        window.addEventListener('load', scheduleHide, { once: true });
         window.addEventListener('pageshow', function (ev) {
-            if (ev.persisted) hide();
+            if (ev.persisted) doHide();
         });
-        window.setTimeout(hide, 3000);
+        window.setTimeout(doHide, 3000);
     }
 })();
 </script>
