@@ -10,6 +10,7 @@ use DevCarl\Extensions\Multiresorts\Booking\BookingMailer;
 use DevCarl\Extensions\Multiresorts\Pricing\Stay;
 use DevCarl\Extensions\Multiresorts\Repositories\BookingRepository;
 use DevCarl\Extensions\Multiresorts\Services\PmsOperationsService;
+use DevCarl\Extensions\Multiresorts\Services\RoomTransferService;
 
 /**
  * Admin screen controller for Front-Desk Board, Housekeeping Board,
@@ -146,6 +147,7 @@ final class PmsOperationsScreen extends ModuleController
         $ops->ensureOrNumber($id);
         $stayOps = $ops->getStayOps($id);
         $folio = $ops->computeFolio($booking, $stayOps);
+        $transferGroup = (new RoomTransferService($this->pms_db, RatesAccess::language()))->groupSummary($id);
         $hotel = (new BookingMailer($this->pms_db))->hotel($booking);
 
         $this->viewData = array_merge($this->viewData, [
@@ -153,9 +155,48 @@ final class PmsOperationsScreen extends ModuleController
             'hotel' => $hotel,
             'stayOps' => $stayOps,
             'folio' => $folio,
+            'transferGroup' => $transferGroup,
             'invoiceFormat' => new RatesFormat(),
         ]);
         $this->render('invoice', 'module', $this->module->name);
+    }
+
+    public function transferQuote($action = '', $display = ''): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        $id = (int) ($_GET['id'] ?? 0);
+        if (!$this->adminContext->can('booking', 'edit') || $id <= 0 || !$this->adminContext->ownsItem($this->pms_db, 'pm_booking', $id)) {
+            http_response_code(403);
+            echo json_encode(['ok' => false, 'error' => 'Permission denied.']);
+            return;
+        }
+        $booking = (new BookingRepository($this->pms_db))->find($id);
+        if ($booking === null) {
+            http_response_code(404);
+            echo json_encode(['ok' => false, 'error' => 'Booking not found.']);
+            return;
+        }
+        $date = trim((string) ($_GET['date'] ?? ''));
+        $roomId = (int) ($_GET['room'] ?? 0);
+        $planId = (int) ($_GET['plan'] ?? 0);
+        $overrideRaw = trim((string) ($_GET['override'] ?? ''));
+        $override = $overrideRaw !== '' && is_numeric($overrideRaw) && (float) $overrideRaw > 0 ? (float) $overrideRaw : null;
+        try {
+            $quote = (new RoomTransferService($this->pms_db, RatesAccess::language()))->quote($booking, $date, $roomId, $planId, $override);
+            $fmt = new RatesFormat();
+            $quote['formatted'] = [
+                'oldTotal' => $fmt->cents((int) $quote['oldTotalCents']),
+                'seg1Total' => $fmt->cents((int) $quote['seg1TotalCents']),
+                'seg2Total' => $quote['seg2TotalCents'] !== null ? $fmt->cents((int) $quote['seg2TotalCents']) : null,
+                'combinedTotal' => $quote['combinedTotalCents'] !== null ? $fmt->cents((int) $quote['combinedTotalCents']) : null,
+                'delta' => $quote['deltaCents'] !== null ? ($quote['deltaCents'] >= 0 ? '+' : '−') . $fmt->cents(abs((int) $quote['deltaCents'])) : null,
+            ];
+            echo json_encode(['ok' => true] + $quote);
+        } catch (\Throwable $e) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'error' => $e->getMessage()]);
+        }
+        exit;
     }
 
     public function folioAction($action = '', $display = ''): void
@@ -207,6 +248,37 @@ final class PmsOperationsScreen extends ModuleController
         } elseif ($opsAction === 'precheckin') {
             $ops->savePreCheckIn($id, $_POST);
             $_SESSION['msg_success'][] = 'Guest registration card saved.';
+        } elseif ($opsAction === 'transfer_room') {
+            $transferDate = trim((string) ($_POST['transfer_date'] ?? ''));
+            $newRoomId = (int) ($_POST['new_room_id'] ?? 0);
+            $newUnitRaw = (int) ($_POST['new_unit'] ?? 0);
+            $newUnit = $newUnitRaw > 0 ? $newUnitRaw : null;
+            $newPlanId = (int) ($_POST['new_rate_plan_id'] ?? 0);
+            $overrideRaw = trim((string) ($_POST['override_amount'] ?? ''));
+            $override = $overrideRaw !== '' && is_numeric($overrideRaw) && (float) $overrideRaw > 0 ? (float) $overrideRaw : null;
+            $markOldDirty = !empty($_POST['mark_old_dirty']);
+            $reason = (string) ($_POST['reason'] ?? '');
+            try {
+                $res = (new RoomTransferService($this->pms_db, RatesAccess::language()))->execute(
+                    $booking,
+                    $transferDate,
+                    $newRoomId,
+                    $newUnit,
+                    $newPlanId,
+                    $override,
+                    $markOldDirty,
+                    $reason,
+                    $this->actor()
+                );
+                $fmt = new RatesFormat();
+                $_SESSION['msg_success'][] = 'Room transferred to ' . $res['newRoomTitle'] . ' (' . $res['newUnitLabel'] . ') as booking ' . $res['toReference']
+                    . '. Combined total: ' . $fmt->cents((int) $res['combinedTotalCents']) . ' (shared ' . $res['orNumber'] . ').'
+                    . (!empty($res['markedDirty']) ? ' Vacated room marked Dirty for Housekeeping.' : '');
+                header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=form&id=' . (int) $res['toBookingId']);
+                exit;
+            } catch (\Throwable $e) {
+                $_SESSION['msg_error'][] = $e->getMessage();
+            }
         }
         header($back);
         exit;

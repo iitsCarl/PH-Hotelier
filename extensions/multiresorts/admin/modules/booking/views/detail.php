@@ -499,6 +499,39 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
             require SYSBASE . PMS_ADMIN_FOLDER . '/views/partials/content_header.php';
             ?>
 
+            <?php if (!empty($transferGroup) && is_array($transferGroup)): ?>
+                <div class="card mr-bk-card mb-4 border-primary">
+                    <div class="mr-bk-card__head">
+                        <h2 class="mr-bk-card__title"><i class="fa-light fa-right-left text-primary" aria-hidden="true"></i> Linked Room Transfer Stay</h2>
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Group <?php echo $e($transferGroup['groupId']); ?> · <?php echo $e($transferGroup['orNumber']); ?></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap align-items-stretch gap-2 mb-3">
+                            <?php foreach ($transferGroup['segments'] as $idx => $seg): ?>
+                                <?php if ($idx > 0): ?>
+                                    <div class="d-flex align-items-center text-muted px-1"><i class="fa-light fa-arrow-right"></i></div>
+                                <?php endif; ?>
+                                <a href="module=booking&amp;view=form&amp;id=<?php echo (int) $seg['id']; ?>" class="text-decoration-none p-2 px-3 rounded-3 border <?php echo !empty($seg['isCurrent']) ? 'border-primary bg-primary bg-opacity-10' : 'bg-light'; ?>" style="min-width:210px">
+                                    <div class="d-flex justify-content-between align-items-center gap-2 small">
+                                        <strong class="text-body"><?php echo $e($seg['reference']); ?></strong>
+                                        <?php if (!empty($seg['isCurrent'])): ?><span class="badge bg-primary">Current</span><?php endif; ?>
+                                    </div>
+                                    <div class="small fw-semibold text-primary mt-1"><?php echo $e(implode(', ', $seg['roomLabels'])); ?></div>
+                                    <div class="small text-muted"><?php echo $e($format->dayDate($seg['arrival'])); ?> → <?php echo $e($format->dayDate($seg['departure'])); ?> · <?php echo (int) $seg['nights']; ?> nt</div>
+                                    <div class="small fw-semibold text-body mt-1"><?php echo $e($cents((int) $seg['totalCents'])); ?></div>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                        <div class="row g-2 pt-2 border-top small align-items-center">
+                            <div class="col-sm-3"><span class="text-muted">Combined Stay:</span> <strong><?php echo (int) $transferGroup['totalNights']; ?> night<?php echo (int) $transferGroup['totalNights'] === 1 ? '' : 's'; ?></strong></div>
+                            <div class="col-sm-3"><span class="text-muted">Combined Total:</span> <strong><?php echo $e($cents((int) $transferGroup['finalTotalCents'])); ?></strong></div>
+                            <div class="col-sm-3"><span class="text-muted">Total Paid:</span> <strong class="text-success"><?php echo $e($cents((int) $transferGroup['paidCents'])); ?></strong></div>
+                            <div class="col-sm-3 text-sm-end"><span class="text-muted">Balance Due:</span> <strong class="<?php echo (int) $transferGroup['balanceCents'] > 0 ? 'text-danger' : 'text-success'; ?>"><?php echo $e($cents((int) $transferGroup['balanceCents'])); ?></strong></div>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <!-- Quick-Glance KPI Strip for Receptionist / Manager -->
             <div class="mr-bk-kpi-strip">
                 <div class="mr-bk-kpi">
@@ -991,7 +1024,12 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                                 <?php if (!empty($opsData['checked_out_at'])): ?>
                                     <div class="small text-muted">Checked out: <?php echo $e(date('M j, Y · g:i A', (int) $opsData['checked_out_at'])); ?> <?php echo !empty($opsData['checked_out_by']) ? '(' . $e($opsData['checked_out_by']) . ')' : ''; ?></div>
                                 <?php endif; ?>
-                                <a href="module=booking&amp;view=invoice&amp;id=<?php echo (int) $booking['id']; ?>" class="btn btn-outline-primary btn-sm w-100 mt-2"><i class="fa-light fa-print me-1"></i>Print Official Receipt</a>
+                                <?php if (!empty($transferDates)): ?>
+                                    <button type="button" class="btn btn-outline-warning btn-sm w-100 mt-2 text-dark fw-semibold" data-bs-toggle="modal" data-bs-target="#mrTransferModal">
+                                        <i class="fa-light fa-right-left me-1"></i>Transfer Room (Mid-Stay)
+                                    </button>
+                                <?php endif; ?>
+                                <a href="module=booking&amp;view=invoice&amp;id=<?php echo (int) $booking['id']; ?>" class="btn btn-outline-primary btn-sm w-100 mt-2"><i class="fa-light fa-print me-1"></i>Print <?php echo !empty($transferGroup) ? 'Combined ' : ''; ?>Official Receipt</a>
                             </div>
                         </div>
                     <?php endif; ?>
@@ -1183,3 +1221,185 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
         </main>
     </div>
 </div>
+
+<?php if ($canEdit && !$imported && $status !== BookingStatus::CANCELLED && !empty($transferDates)): ?>
+<div class="modal fade" id="mrTransferModal" tabindex="-1" aria-labelledby="mrTransferModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <form method="post" action="module=booking&amp;view=folio" class="modal-content" id="mrTransferForm">
+            <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+            <input type="hidden" name="booking_id" value="<?php echo (int) $booking['id']; ?>">
+            <input type="hidden" name="ops_action" value="transfer_room">
+            <div class="modal-header">
+                <h5 class="modal-title" id="mrTransferModalLabel"><i class="fa-light fa-right-left text-primary me-2"></i>Mid-Stay Room Transfer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-3">
+                    Splits booking <strong><?php echo $e($booking['reference']); ?></strong> on the transfer date into two linked stays sharing one Official Receipt (<code>OR-YYYY-NNNNN</code>). Existing payments stay on the first segment so collections are never double-counted.
+                </p>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="mr-tr-date">Transfer Date</label>
+                        <select name="transfer_date" id="mr-tr-date" class="form-select" required>
+                            <?php foreach ($transferDates as $td): ?>
+                                <option value="<?php echo $e($td); ?>"<?php echo $td === ($transferDefaultDate ?? '') ? ' selected' : ''; ?>><?php echo $e($format->dayDate($td) . ' ' . substr($td, 0, 4)); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div class="form-text">Check-out stays <?php echo $e($format->dayDate($departure)); ?></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="mr-tr-room">New Room Type</label>
+                        <select name="new_room_id" id="mr-tr-room" class="form-select" required>
+                            <option value="">Loading rooms…</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="mr-tr-unit">Room Unit</label>
+                        <select name="new_unit" id="mr-tr-unit" class="form-select">
+                            <option value="0">Auto-assign first free unit</option>
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold" for="mr-tr-plan">Rate Plan</label>
+                        <select name="new_rate_plan_id" id="mr-tr-plan" class="form-select">
+                            <option value="0">Standard rate</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold" for="mr-tr-override">Custom Rate Override (Optional)</label>
+                        <input type="number" step="0.01" min="0.01" name="override_amount" id="mr-tr-override" class="form-control" placeholder="Auto-quoted rate">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" name="mark_old_dirty" value="1" id="mr-tr-dirty" checked>
+                            <label class="form-check-label small" for="mr-tr-dirty">Mark old room Dirty</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold" for="mr-tr-reason">Reason / Notes (Optional)</label>
+                        <input type="text" name="reason" id="mr-tr-reason" class="form-control" maxlength="250" placeholder="e.g. Guest requested suite upgrade, AC repair…">
+                    </div>
+                </div>
+
+                <div class="mt-3 p-3 rounded-3 bg-light border" id="mr-tr-preview">
+                    <div class="small text-muted">Select a transfer date and room type to preview the prorated billing.</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="mr-tr-submit"><i class="fa-light fa-right-left me-1"></i>Confirm Room Transfer</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+(function () {
+    var modal = document.getElementById('mrTransferModal');
+    if (!modal) return;
+    var bookingId = <?php echo (int) $booking['id']; ?>;
+    var dateEl = document.getElementById('mr-tr-date');
+    var roomEl = document.getElementById('mr-tr-room');
+    var unitEl = document.getElementById('mr-tr-unit');
+    var planEl = document.getElementById('mr-tr-plan');
+    var overrideEl = document.getElementById('mr-tr-override');
+    var previewEl = document.getElementById('mr-tr-preview');
+    var submitEl = document.getElementById('mr-tr-submit');
+    var roomsCache = [];
+
+    function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+            return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+        });
+    }
+
+    function populateUnitsAndPlans() {
+        var rId = parseInt(roomEl.value || '0', 10);
+        var rm = roomsCache.find(function (r) { return r.id === rId; });
+        var prevUnit = unitEl.value;
+        var prevPlan = planEl.value;
+        unitEl.innerHTML = '<option value="0">Auto-assign first free unit</option>';
+        planEl.innerHTML = '';
+        if (!rm) return;
+        rm.freeUnits.forEach(function (u) {
+            var opt = document.createElement('option');
+            opt.value = u.unit;
+            opt.textContent = u.name + ' (Free)';
+            if (String(u.unit) === prevUnit) opt.selected = true;
+            unitEl.appendChild(opt);
+        });
+        if (rm.freeUnits.length === 0) {
+            unitEl.innerHTML = '<option value="0">No free units — place manually</option>';
+        }
+        rm.plans.forEach(function (p) {
+            var opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.title;
+            if (String(p.id) === prevPlan) opt.selected = true;
+            planEl.appendChild(opt);
+        });
+    }
+
+    function loadQuote(repopulate) {
+        var params = new URLSearchParams({
+            module: 'booking',
+            view: 'transfer_quote',
+            id: bookingId,
+            date: dateEl.value,
+            room: roomEl.value || '0',
+            plan: planEl.value || '0',
+            override: overrideEl.value || ''
+        });
+        previewEl.innerHTML = '<div class="small text-muted">Calculating live transfer quote…</div>';
+        fetch(window.location.pathname + '?' + params.toString(), { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data || !data.ok) {
+                    previewEl.innerHTML = '<div class="small text-danger">' + esc((data && data.error) || 'Could not compute transfer quote.') + '</div>';
+                    submitEl.disabled = true;
+                    return;
+                }
+                submitEl.disabled = false;
+                if (repopulate || roomsCache.length === 0) {
+                    var prevRoom = roomEl.value;
+                    roomsCache = data.rooms || [];
+                    roomEl.innerHTML = '';
+                    roomsCache.forEach(function (rm) {
+                        var opt = document.createElement('option');
+                        opt.value = rm.id;
+                        opt.textContent = rm.title + ' (' + rm.freeCount + ' free)';
+                        if (String(rm.id) === prevRoom) opt.selected = true;
+                        roomEl.appendChild(opt);
+                    });
+                    populateUnitsAndPlans();
+                    if (prevRoom !== roomEl.value && roomEl.value) {
+                        loadQuote(false);
+                        return;
+                    }
+                }
+                var f = data.formatted || {};
+                var deltaClass = (data.deltaCents || 0) > 0 ? 'text-danger' : ((data.deltaCents || 0) < 0 ? 'text-success' : 'text-muted');
+                previewEl.innerHTML =
+                    '<div class="row g-2 small">'
+                    + '<div class="col-sm-3"><div class="text-muted">Previous Total</div><div class="fw-bold">' + esc(f.oldTotal || '—') + '</div></div>'
+                    + '<div class="col-sm-3"><div class="text-muted">Segment 1 (' + data.seg1Nights + ' nt)</div><div class="fw-bold">' + esc(f.seg1Total || '—') + '</div></div>'
+                    + '<div class="col-sm-3"><div class="text-muted">Segment 2 (' + data.seg2Nights + ' nt)</div><div class="fw-bold text-primary">' + esc(f.seg2Total || '—') + '</div></div>'
+                    + '<div class="col-sm-3"><div class="text-muted">New Combined</div><div class="fw-bold">' + esc(f.combinedTotal || '—') + ' <span class="' + deltaClass + '">(' + esc(f.delta || '—') + ')</span></div></div>'
+                    + '</div>';
+            })
+            .catch(function () {
+                previewEl.innerHTML = '<div class="small text-danger">Failed to load transfer quote.</div>';
+            });
+    }
+
+    modal.addEventListener('shown.bs.modal', function () { loadQuote(true); });
+    dateEl.addEventListener('change', function () { loadQuote(true); });
+    roomEl.addEventListener('change', function () { populateUnitsAndPlans(); loadQuote(false); });
+    planEl.addEventListener('change', function () { loadQuote(false); });
+    var timer = null;
+    overrideEl.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { loadQuote(false); }, 350);
+    });
+})();
+</script>
+<?php endif; ?>

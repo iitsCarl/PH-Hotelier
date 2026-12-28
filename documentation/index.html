@@ -283,6 +283,7 @@
       <a href="#modes">Single vs Multi-Resort</a>
       <a href="#roles">Roles &amp; Permissions</a>
       <a href="#frontdesk">Front Desk &amp; Lifecycle</a>
+      <a href="#room-transfer">Mid-Stay Room Transfer</a>
       <a href="#housekeeping">Housekeeping Board</a>
       <a href="#folio">Folio, Receipts &amp; SC/PWD</a>
       <a href="#reports">Reports &amp; CSV Export</a>
@@ -399,6 +400,19 @@ php bin/hotelier extension:list</code></pre>
       </ul>
     </section>
 
+    <section id="room-transfer">
+      <h2>Mid-Stay Room Transfer &amp; Combined Billing</h2>
+      <p>Move a guest from one room type to another mid-stay (e.g., Night 1 in <em>Classic Double</em> &rarr; Night 2+ in <em>Deluxe Suite</em>) directly from the Booking Detail page via <strong>Transfer Room (Mid-Stay)</strong>.</p>
+      <ul>
+        <li><strong>Zero-Migration Linked Stays:</strong> Shortens the original booking (Segment 1) to the transfer date and creates a linked Segment 2 booking for the remaining nights in the new room/rate &mdash; keeping the 60-day Planning Grid, availability calendar, iCal exports, and Revenue Reports 100% accurate.</li>
+        <li><strong>Live Repricing &amp; Override:</strong> Fetches live server-side quotes via <code>module=booking&amp;view=transfer_quote</code> showing Segment 1 + Segment 2 = New Combined Total and rate difference (&plusmn;&#8369;), with an optional custom rate override for upgrades.</li>
+        <li><strong>No Duplicate Collections:</strong> Existing payments stay on Segment 1 while both segments share one <strong>transfer group</strong> (<code>TR-{id}</code>) and one sequential Official Receipt (<code>OR-YYYY-NNNNN</code>). Supports multi-hop transfers (Room A &rarr; B &rarr; C).</li>
+        <li><strong>Combined Official Receipt &amp; SC/PWD:</strong> Opening <strong>Receipt / Folio</strong> on either segment prints the combined itemized stay with 12% VAT / RA 9994 &amp; RA 10754 SC/PWD math across the full stay.</li>
+        <li><strong>Housekeeping &amp; Front Desk Sync:</strong> Optionally marks vacated room unit(s) as <code>Dirty</code> automatically (checked by default) and moves active <code>checked_in</code> status onto Segment 2.</li>
+        <li><strong>Mobile API Ready:</strong> Both <code>GET booking/pass</code> and <code>GET booking/folio</code> include a <code>transfer</code> summary object for linked stays.</li>
+      </ul>
+    </section>
+
     <section id="housekeeping">
       <h2>Housekeeping Board</h2>
       <p>Access via <strong>Bookings &rarr; Housekeeping</strong> (<code>module=booking&amp;view=housekeeping</code>). Every physical room unit displays its current occupancy, guest check-out date, assigned staff member, notes, and last update timestamp in 12-hour format.</p>
@@ -459,9 +473,9 @@ php bin/hotelier extension:list</code></pre>
           <tr><td><span class="badge badge-post">POST</span></td><td><code>quote</code> / <code>bookings</code></td><td>Live server-side quote calculation and booking creation.</td></tr>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>bookings/lookup</code></td><td>Guest lookup by <code>reference</code> and <code>email</code>.</td></tr>
           <tr><td><span class="badge badge-post">POST</span></td><td><code>bookings/cancel</code></td><td>Online guest cancellation.</td></tr>
-          <tr><td><span class="badge badge-get">GET</span></td><td><code>booking/pass</code></td><td>Digital QR check-in pass, OR#, stage, room unit &amp; housekeeping state.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>booking/pass</code></td><td>Digital QR check-in pass, OR#, stage, room unit, HK state &amp; optional <code>transfer</code> summary.</td></tr>
           <tr><td><span class="badge badge-post">POST</span></td><td><code>booking/precheckin</code></td><td>Submit ID, ETA, vehicle plate, SC/PWD request, and digital consent.</td></tr>
-          <tr><td><span class="badge badge-get">GET</span></td><td><code>booking/folio</code></td><td>Itemized guest folio, incidental charges, VAT &amp; SC/PWD breakdown.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>booking/folio</code></td><td>Itemized guest folio, incidental charges, VAT/SC-PWD breakdown &amp; optional <code>transfer</code> summary.</td></tr>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>frontdesk/summary</code></td><td>Staff-only check-ins/check-outs/in-house/cash/housekeeping counters.</td></tr>
           <tr><td><span class="badge badge-post">POST</span></td><td><code>auth/login</code> / <code>auth/register</code> / <code>auth/logout</code></td><td>Bearer token authentication (30-day TTL).</td></tr>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>account</code> / <code>POST account/profile</code></td><td>Signed-in profile &amp; reservation history.</td></tr>

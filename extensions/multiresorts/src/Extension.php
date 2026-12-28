@@ -208,6 +208,7 @@ class Extension extends \DevCarl\Common\Core\Extensions\Extension
         $registry->adminView('booking', 'reports', [PmsOperationsScreen::class, 'reports'], 'view');
         $registry->adminView('booking', 'invoice', [PmsOperationsScreen::class, 'invoice'], 'view');
         $registry->adminView('booking', 'folio', [PmsOperationsScreen::class, 'folioAction'], 'edit');
+        $registry->adminView('booking', 'transfer_quote', [PmsOperationsScreen::class, 'transferQuote'], 'edit');
         $registry->adminXhr(BookingEditXhr::NAME, [BookingEditXhr::class, 'handle'], 'booking', 'edit');
         $registry->on('admin.list_actions', [AdminLinks::class, 'listActions']);
         $registry->on('admin.dashboard', [AdminLinks::class, 'dashboard']);

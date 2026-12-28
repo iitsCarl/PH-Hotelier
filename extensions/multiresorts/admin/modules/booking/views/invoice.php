@@ -7,7 +7,9 @@ debug_backtrace() || die('Direct access not permitted');
 $e = static fn($v) => HtmlUtils::escape((string) $v);
 $format = $invoiceFormat;
 $cents = static fn(int $c) => $format->cents($c);
-$orNumber = (string) ($folio['orNumber'] ?? 'OR-DRAFT');
+$tg = is_array($transferGroup ?? null) ? $transferGroup : null;
+$activeFolio = $tg !== null ? $tg : $folio;
+$orNumber = (string) ($activeFolio['orNumber'] ?? ($folio['orNumber'] ?? 'OR-DRAFT'));
 $ref = (string) ($booking['reference'] ?? '');
 $guestName = trim((string) ($booking['firstname'] ?? '') . ' ' . (string) ($booking['lastname'] ?? '')) ?: 'Guest';
 $hotelRow = is_array($hotel ?? null) ? $hotel : [];
@@ -17,12 +19,13 @@ $hotelTitle = trim((string) ($hotelRow['title'] ?? '')) !== ''
 $hotelAddr = (string) ($hotelRow['address'] ?? '');
 $hotelPhone = (string) ($hotelRow['phone'] ?? '');
 $hotelEmail = (string) ($hotelRow['email'] ?? '');
-$arrival = gmdate('M j, Y', (int) $booking['arrival']);
-$departure = gmdate('M j, Y', (int) $booking['departure']);
-$sc = $folio['scPwd'] ?? null;
+$arrival = gmdate('M j, Y', (int) ($tg !== null ? strtotime($tg['firstArrival'] . ' 00:00:00 UTC') : (int) $booking['arrival']));
+$departure = gmdate('M j, Y', (int) ($tg !== null ? strtotime($tg['lastDeparture'] . ' 00:00:00 UTC') : (int) $booking['departure']));
+$totalNights = $tg !== null ? (int) $tg['totalNights'] : (int) $booking['nights'];
+$sc = $activeFolio['scPwd'] ?? null;
 
 // Deterministic minimalist inline SVG QR-style reference matrix (zero external library dependency).
-$qrSeed = sha1($orNumber . '|' . $ref . '|' . $folio['finalTotalCents']);
+$qrSeed = sha1($orNumber . '|' . $ref . '|' . $activeFolio['finalTotalCents']);
 $grid = 13;
 $cell = 6;
 $size = $grid * $cell;
@@ -187,10 +190,10 @@ for ($y = 0; $y < $grid; $y++) {
                         <?php endif; ?>
                     </div>
                     <div class="pms-inv-box">
-                        <small>Stay Details</small>
-                        <div><strong>Booking Ref:</strong> <?php echo $e($ref); ?></div>
+                        <small>Stay Details<?php echo $tg !== null ? ' · Combined Room Transfer' : ''; ?></small>
+                        <div><strong>Booking Ref:</strong> <?php echo $e($tg !== null ? implode(' → ', array_column($tg['segments'], 'reference')) : $ref); ?></div>
                         <div><strong>Check-in:</strong> <?php echo $e($arrival); ?> · <strong>Check-out:</strong> <?php echo $e($departure); ?></div>
-                        <div><strong>Duration:</strong> <?php echo (int) $booking['nights']; ?> night<?php echo (int) $booking['nights'] === 1 ? '' : 's'; ?></div>
+                        <div><strong>Duration:</strong> <?php echo $totalNights; ?> night<?php echo $totalNights === 1 ? '' : 's'; ?></div>
                     </div>
                 </div>
 
@@ -203,34 +206,71 @@ for ($y = 0; $y < $grid; $y++) {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($booking['rooms'] ?? [] as $room): ?>
-                            <tr>
-                                <td><strong><?php echo $e($room['room_title']); ?></strong><div class="small text-muted"><?php echo $e($room['rate_plan_title']); ?></div></td>
-                                <td class="num"><?php echo (int) $booking['nights']; ?> nt</td>
-                                <td class="num"><?php echo $e($format->amount((string) $room['amount'])); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                        <?php foreach ($booking['services'] ?? [] as $svc): ?>
-                            <tr>
-                                <td><?php echo $e($svc['title']); ?></td>
-                                <td class="num"><?php echo (int) $svc['quantity']; ?></td>
-                                <td class="num"><?php echo $e($format->amount((string) $svc['amount'])); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                        <?php foreach ($booking['activities'] ?? [] as $act): ?>
-                            <tr>
-                                <td><?php echo $e($act['title']); ?> <span class="small text-muted">(Activity)</span></td>
-                                <td class="num">1</td>
-                                <td class="num"><?php echo $e($format->amount((string) $act['amount'])); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
-                        <?php foreach ($folio['charges'] ?? [] as $chg): ?>
-                            <tr>
-                                <td><?php echo $e($chg['title']); ?> <span class="small text-muted">(Incidental · <?php echo $e(ucwords(str_replace('_', ' ', (string) $chg['category']))); ?>)</span></td>
-                                <td class="num"><?php echo (int) ($chg['qty'] ?? 1); ?></td>
-                                <td class="num"><?php echo $e($cents((int) ($chg['amount_cents'] ?? 0))); ?></td>
-                            </tr>
-                        <?php endforeach; ?>
+                        <?php if ($tg !== null): ?>
+                            <?php foreach ($tg['segments'] as $seg): ?>
+                                <?php foreach ($seg['rooms'] ?? [] as $room): ?>
+                                    <tr>
+                                        <td>
+                                            <strong><?php echo $e($room['room_title']); ?></strong>
+                                            <span class="small text-muted">· <?php echo $e($seg['reference']); ?> (<?php echo $e(gmdate('M j', strtotime($seg['arrival'] . ' UTC')) . ' – ' . gmdate('M j, Y', strtotime($seg['departure'] . ' UTC'))); ?>)</span>
+                                            <div class="small text-muted"><?php echo $e($room['rate_plan_title']); ?></div>
+                                        </td>
+                                        <td class="num"><?php echo (int) $seg['nights']; ?> nt</td>
+                                        <td class="num"><?php echo $e($format->amount((string) $room['amount'])); ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                <?php foreach ($seg['services'] ?? [] as $svc): ?>
+                                    <tr>
+                                        <td><?php echo $e($svc['title']); ?> <span class="small text-muted">(<?php echo $e($seg['reference']); ?>)</span></td>
+                                        <td class="num"><?php echo (int) $svc['quantity']; ?></td>
+                                        <td class="num"><?php echo $e($format->amount((string) $svc['amount'])); ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                                <?php foreach ($seg['activities'] ?? [] as $act): ?>
+                                    <tr>
+                                        <td><?php echo $e($act['title']); ?> <span class="small text-muted">(Activity · <?php echo $e($seg['reference']); ?>)</span></td>
+                                        <td class="num">1</td>
+                                        <td class="num"><?php echo $e($format->amount((string) $act['amount'])); ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endforeach; ?>
+                            <?php foreach ($tg['charges'] ?? [] as $chg): ?>
+                                <tr>
+                                    <td><?php echo $e($chg['title']); ?> <span class="small text-muted">(Incidental · <?php echo $e(ucwords(str_replace('_', ' ', (string) $chg['category']))); ?> · <?php echo $e($chg['booking_ref'] ?? ''); ?>)</span></td>
+                                    <td class="num"><?php echo (int) ($chg['qty'] ?? 1); ?></td>
+                                    <td class="num"><?php echo $e($cents((int) ($chg['amount_cents'] ?? 0))); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <?php foreach ($booking['rooms'] ?? [] as $room): ?>
+                                <tr>
+                                    <td><strong><?php echo $e($room['room_title']); ?></strong><div class="small text-muted"><?php echo $e($room['rate_plan_title']); ?></div></td>
+                                    <td class="num"><?php echo (int) $booking['nights']; ?> nt</td>
+                                    <td class="num"><?php echo $e($format->amount((string) $room['amount'])); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            <?php foreach ($booking['services'] ?? [] as $svc): ?>
+                                <tr>
+                                    <td><?php echo $e($svc['title']); ?></td>
+                                    <td class="num"><?php echo (int) $svc['quantity']; ?></td>
+                                    <td class="num"><?php echo $e($format->amount((string) $svc['amount'])); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            <?php foreach ($booking['activities'] ?? [] as $act): ?>
+                                <tr>
+                                    <td><?php echo $e($act['title']); ?> <span class="small text-muted">(Activity)</span></td>
+                                    <td class="num">1</td>
+                                    <td class="num"><?php echo $e($format->amount((string) $act['amount'])); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            <?php foreach ($folio['charges'] ?? [] as $chg): ?>
+                                <tr>
+                                    <td><?php echo $e($chg['title']); ?> <span class="small text-muted">(Incidental · <?php echo $e(ucwords(str_replace('_', ' ', (string) $chg['category']))); ?>)</span></td>
+                                    <td class="num"><?php echo (int) ($chg['qty'] ?? 1); ?></td>
+                                    <td class="num"><?php echo $e($cents((int) ($chg['amount_cents'] ?? 0))); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </tbody>
                 </table>
 
@@ -249,39 +289,39 @@ for ($y = 0; $y < $grid; $y++) {
                     <table class="pms-inv-totals">
                         <tr>
                             <td class="text-muted">Gross Subtotal</td>
-                            <td class="text-end"><?php echo $e($cents((int) $folio['grossCents'])); ?></td>
+                            <td class="text-end"><?php echo $e($cents((int) $activeFolio['grossCents'])); ?></td>
                         </tr>
-                        <?php if ((int) $folio['vatableSalesCents'] > 0): ?>
+                        <?php if ((int) $activeFolio['vatableSalesCents'] > 0): ?>
                             <tr>
                                 <td class="text-muted">VATable Sales</td>
-                                <td class="text-end"><?php echo $e($cents((int) $folio['vatableSalesCents'])); ?></td>
+                                <td class="text-end"><?php echo $e($cents((int) $activeFolio['vatableSalesCents'])); ?></td>
                             </tr>
                             <tr>
                                 <td class="text-muted">12% VAT</td>
-                                <td class="text-end"><?php echo $e($cents((int) $folio['vatAmountCents'])); ?></td>
+                                <td class="text-end"><?php echo $e($cents((int) $activeFolio['vatAmountCents'])); ?></td>
                             </tr>
                         <?php endif; ?>
-                        <?php if ((int) $folio['vatExemptCents'] > 0): ?>
+                        <?php if ((int) $activeFolio['vatExemptCents'] > 0): ?>
                             <tr>
                                 <td class="text-muted">VAT-Exempt Sales (RA 9994/10754)</td>
-                                <td class="text-end"><?php echo $e($cents((int) $folio['vatExemptCents'])); ?></td>
+                                <td class="text-end"><?php echo $e($cents((int) $activeFolio['vatExemptCents'])); ?></td>
                             </tr>
                             <tr>
                                 <td class="text-success">Less: 20% SC/PWD Discount</td>
-                                <td class="text-end text-success">− <?php echo $e($cents((int) $folio['scPwdDiscountCents'])); ?></td>
+                                <td class="text-end text-success">− <?php echo $e($cents((int) $activeFolio['scPwdDiscountCents'])); ?></td>
                             </tr>
                         <?php endif; ?>
                         <tr class="grand">
                             <td>Total Amount Due</td>
-                            <td class="text-end"><?php echo $e($cents((int) $folio['finalTotalCents'])); ?></td>
+                            <td class="text-end"><?php echo $e($cents((int) $activeFolio['finalTotalCents'])); ?></td>
                         </tr>
                         <tr>
                             <td class="text-success">Amount Paid</td>
-                            <td class="text-end text-success fw-semibold">− <?php echo $e($cents((int) $folio['paidCents'])); ?></td>
+                            <td class="text-end text-success fw-semibold">− <?php echo $e($cents((int) $activeFolio['paidCents'])); ?></td>
                         </tr>
                         <tr>
                             <td class="fw-bold">Balance Remaining</td>
-                            <td class="text-end fw-bold"><?php echo $e($cents((int) $folio['balanceCents'])); ?></td>
+                            <td class="text-end fw-bold"><?php echo $e($cents((int) $activeFolio['balanceCents'])); ?></td>
                         </tr>
                     </table>
                 </div>

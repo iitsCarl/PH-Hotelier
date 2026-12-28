@@ -23,6 +23,7 @@ use DevCarl\Extensions\Multiresorts\Repositories\PaymentRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\PricingRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\ReviewRepository;
 use DevCarl\Extensions\Multiresorts\Services\PmsOperationsService;
+use DevCarl\Extensions\Multiresorts\Services\RoomTransferService;
 use DevCarl\Extensions\Multiresorts\Settings;
 use DevCarl\Extensions\Multiresorts\ViewHelper;
 
@@ -912,6 +913,7 @@ final class MobileApiController
         $ops->ensureOrNumber((int) $booking['id']);
         $stayOps = $ops->getStayOps((int) $booking['id']);
         $folio = $ops->computeFolio($booking, $stayOps);
+        $transferGroup = (new RoomTransferService($this->db, $this->lang))->groupSummary((int) $booking['id']);
         $hotel = (new CatalogRepository($this->db, $this->lang))->findHotelById((int) $booking['id_hotel']);
 
         $units = [];
@@ -943,7 +945,8 @@ final class MobileApiController
                 'checkOutTime' => $hotel !== null && $hotel->checkOut !== '' ? ViewHelper::time((string) $hotel->checkOut) : '11:00 AM',
                 'units' => $units,
                 'precheckin' => $stayOps['precheckin'],
-                'balanceCents' => (int) $folio['balanceCents'],
+                'balanceCents' => (int) ($transferGroup !== null ? $transferGroup['balanceCents'] : $folio['balanceCents']),
+                'transfer' => $transferGroup !== null ? $this->serializeTransfer($transferGroup) : null,
             ],
         ]);
     }
@@ -997,13 +1000,42 @@ final class MobileApiController
         $ops->ensureOrNumber((int) $booking['id']);
         $stayOps = $ops->getStayOps((int) $booking['id']);
         $folio = $ops->computeFolio($booking, $stayOps);
+        $transferGroup = (new RoomTransferService($this->db, $this->lang))->groupSummary((int) $booking['id']);
         $hotel = (new CatalogRepository($this->db, $this->lang))->findHotelById((int) $booking['id_hotel']);
 
         $this->json([
             'ok' => true,
             'booking' => $this->serializeBooking($booking, $hotel),
             'folio' => $this->serializeFolio($folio),
+            'transfer' => $transferGroup !== null ? $this->serializeTransfer($transferGroup) : null,
         ]);
+    }
+
+    private function serializeTransfer(array $tg): array
+    {
+        return [
+            'groupId' => (string) $tg['groupId'],
+            'orNumber' => (string) $tg['orNumber'],
+            'firstCheckIn' => (string) $tg['firstArrival'],
+            'lastCheckOut' => (string) $tg['lastDeparture'],
+            'totalNights' => (int) $tg['totalNights'],
+            'combinedTotal' => round(((int) $tg['finalTotalCents']) / 100, 2),
+            'combinedPaid' => round(((int) $tg['paidCents']) / 100, 2),
+            'combinedBalance' => round(((int) $tg['balanceCents']) / 100, 2),
+            'segments' => array_values(array_map(static fn($s) => [
+                'id' => (int) $s['id'],
+                'reference' => (string) $s['reference'],
+                'arrival' => (string) $s['arrival'],
+                'departure' => (string) $s['departure'],
+                'nights' => (int) $s['nights'],
+                'stage' => (string) $s['stage'],
+                'rooms' => $s['roomLabels'],
+                'total' => round(((int) $s['totalCents']) / 100, 2),
+                'paid' => round(((int) $s['paidCents']) / 100, 2),
+                'isCurrent' => (bool) $s['isCurrent'],
+            ], $tg['segments'] ?? [])),
+            'history' => array_values($tg['history'] ?? []),
+        ];
     }
 
     public function frontDeskSummary(): void

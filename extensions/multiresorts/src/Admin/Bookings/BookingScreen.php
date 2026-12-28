@@ -19,6 +19,7 @@ use DevCarl\Extensions\Multiresorts\Repositories\CalendarRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\PaymentRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\PlanningRepository;
 use DevCarl\Extensions\Multiresorts\Services\PmsOperationsService;
+use DevCarl\Extensions\Multiresorts\Services\RoomTransferService;
 
 /**
  * Booking sheet of the administration (module=booking&view=form&id=…): the
@@ -101,6 +102,10 @@ class BookingScreen extends ModuleController
                 $unitHousekeeping[$rId . '_' . $u] = $ops->getHousekeeping($rId, $u);
             }
         }
+        $transferService = new RoomTransferService($this->pms_db, RatesAccess::language());
+        $transferGroup = $transferService->groupSummary($id);
+        $transferDates = $transferService->validDates($booking);
+        $transferDefaultDate = $transferService->defaultTransferDate($booking);
         $this->viewData = array_merge($this->viewData, [
             'booking' => $booking,
             'bookingOrigin' => $origin,
@@ -115,6 +120,9 @@ class BookingScreen extends ModuleController
             'stayOps' => $stayOps,
             'bookingFolio' => $folio,
             'unitHousekeeping' => $unitHousekeeping,
+            'transferGroup' => $transferGroup,
+            'transferDates' => $transferDates,
+            'transferDefaultDate' => $transferDefaultDate,
             'csrf_token' => Csrf::generateToken()
         ]);
         $this->render('detail', 'module', $this->module->name);
