@@ -688,6 +688,109 @@ final class MobileApiController
         ]);
     }
 
+    public function uploadAvatar(): void
+    {
+        $this->preflight();
+        $user = $this->authUser();
+        if ($user === null) {
+            $this->json(['ok' => false, 'error' => 'Please sign in first.'], 401);
+            return;
+        }
+        $userId = (int) $user['id'];
+        $body = $this->readJson();
+        $store = new OptionStore($this->db);
+        $accountRepo = new AccountRepository($this->db);
+        $dir = SYSBASE . 'public/medias/uploads/avatars';
+
+        if (!empty($body['remove'])) {
+            $prev = $store->get('mobile_avatar', 'user_' . $userId, '');
+            if (is_string($prev) && strpos($prev, '/medias/uploads/avatars/') === 0) {
+                $oldFile = SYSBASE . 'public' . $prev;
+                if (is_file($oldFile)) {
+                    @unlink($oldFile);
+                }
+            }
+            $store->delete('mobile_avatar', 'user_' . $userId);
+            $this->json([
+                'ok' => true,
+                'avatarUrl' => '',
+                'user' => $this->serializeUser($user, $accountRepo->customer($userId)),
+            ]);
+            return;
+        }
+
+        $raw = (string) ($body['avatar'] ?? '');
+        if ($raw === '') {
+            $this->json(['ok' => false, 'error' => 'Please select an image to upload.'], 422);
+            return;
+        }
+        if (preg_match('/^data:image\/[a-z0-9.+-]+;base64,(.+)$/is', $raw, $m)) {
+            $raw = $m[1];
+        }
+        $bytes = base64_decode($raw, true);
+        if ($bytes === false || $bytes === '') {
+            $this->json(['ok' => false, 'error' => 'Invalid image data.'], 422);
+            return;
+        }
+        if (strlen($bytes) > 2 * 1024 * 1024) {
+            $this->json(['ok' => false, 'error' => 'Avatar image must be 2 MB or smaller.'], 422);
+            return;
+        }
+        $info = @getimagesizefromstring($bytes);
+        $mime = is_array($info) ? strtolower((string) ($info['mime'] ?? '')) : '';
+        $extMap = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+        if (!isset($extMap[$mime])) {
+            $this->json(['ok' => false, 'error' => 'Only JPG, PNG, or WebP images are supported.'], 422);
+            return;
+        }
+
+        if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+            $this->json(['ok' => false, 'error' => 'Could not prepare avatar storage on the server.'], 500);
+            return;
+        }
+
+        // Remove previous avatar file for this user if present.
+        $prev = $store->get('mobile_avatar', 'user_' . $userId, '');
+        if (is_string($prev) && strpos($prev, '/medias/uploads/avatars/') === 0) {
+            $oldFile = SYSBASE . 'public' . $prev;
+            if (is_file($oldFile)) {
+                @unlink($oldFile);
+            }
+        }
+
+        $filename = 'user_' . $userId . '_' . bin2hex(random_bytes(6)) . '.' . $extMap[$mime];
+        $path = $dir . '/' . $filename;
+        if (@file_put_contents($path, $bytes) === false) {
+            $this->json(['ok' => false, 'error' => 'Failed to save avatar image.'], 500);
+            return;
+        }
+
+        $relUrl = '/medias/uploads/avatars/' . $filename;
+        $store->set('mobile_avatar', 'user_' . $userId, $relUrl);
+
+        $this->json([
+            'ok' => true,
+            'avatarUrl' => $this->absoluteUrl($relUrl),
+            'user' => $this->serializeUser($user, $accountRepo->customer($userId)),
+        ]);
+    }
+
+    private function avatarUrl(int $userId): string
+    {
+        if ($userId <= 0) {
+            return '';
+        }
+        $rel = (new OptionStore($this->db))->get('mobile_avatar', 'user_' . $userId, '');
+        if (!is_string($rel) || $rel === '') {
+            return '';
+        }
+        return $this->absoluteUrl($rel);
+    }
+
     public function logout(): void
     {
         $this->preflight();
@@ -1259,6 +1362,7 @@ final class MobileApiController
             'city' => (string) ($customer['city'] ?? ''),
             'country' => (string) (($customer['country'] ?? '') !== '' ? $customer['country'] : 'Philippines'),
             'role' => (string) ($user['type'] ?? 'registered'),
+            'avatarUrl' => $this->avatarUrl((int) $user['id']),
         ];
     }
 

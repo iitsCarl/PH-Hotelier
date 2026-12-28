@@ -118,6 +118,7 @@ class Extension extends \DevCarl\Common\Core\Extensions\Extension
         $registry->systemRoute($api . 'auth/logout', ['POST' => [MobileApiController::class, 'logout'], 'OPTIONS' => [MobileApiController::class, 'logout']]);
         $registry->systemRoute($api . 'account', ['GET' => [MobileApiController::class, 'account'], 'OPTIONS' => [MobileApiController::class, 'account']]);
         $registry->systemRoute($api . 'account/profile', ['POST' => [MobileApiController::class, 'updateProfile'], 'OPTIONS' => [MobileApiController::class, 'updateProfile']]);
+        $registry->systemRoute($api . 'account/avatar', ['POST' => [MobileApiController::class, 'uploadAvatar'], 'OPTIONS' => [MobileApiController::class, 'uploadAvatar']]);
         $registry->systemRoute($api . 'reviews', ['POST' => [MobileApiController::class, 'submitReview'], 'OPTIONS' => [MobileApiController::class, 'submitReview']]);
         $registry->systemRoute($api . 'booking/pass', ['GET' => [MobileApiController::class, 'bookingPass'], 'OPTIONS' => [MobileApiController::class, 'bookingPass']]);
         $registry->systemRoute($api . 'booking/precheckin', ['POST' => [MobileApiController::class, 'preCheckIn'], 'OPTIONS' => [MobileApiController::class, 'preCheckIn']]);
