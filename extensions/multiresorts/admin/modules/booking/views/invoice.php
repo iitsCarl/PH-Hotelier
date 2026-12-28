@@ -715,7 +715,7 @@ for ($y = 0; $y < $grid; $y++) {
     color: var(--inv-muted) !important;
 }
 
-@media (max-width: 767.98px) {
+@media screen and (max-width: 767.98px) {
     .pms-inv-inner { padding: 1.25rem; }
     .pms-inv-doc { text-align: left; }
     .pms-inv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -724,19 +724,133 @@ for ($y = 0; $y < $grid; $y++) {
     .pms-inv-footer { grid-template-columns: 1fr; gap: 1rem; }
 }
 
+@page {
+    size: A4 portrait;
+    margin: 10mm;
+}
+
 @media print {
-    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    body, html { background: #fff !important; }
-    .pms-no-print, .navbar, .sidebar, header, footer, nav { display: none !important; }
-    main { margin: 0 !important; padding: 0 !important; width: 100% !important; max-width: 100% !important; }
-    .pms-inv-sheet {
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+    html, body {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+    }
+    .pms-no-print,
+    .navbar,
+    .sidebar,
+    .menu,
+    .main-menu,
+    .topbar,
+    .app-sidebar,
+    header,
+    footer,
+    nav,
+    aside {
+        display: none !important;
+    }
+    .container-fluid,
+    .container-fluid > .row,
+    main {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
+        border: none !important;
         box-shadow: none !important;
+    }
+    .pms-inv-sheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 274mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
         border: none !important;
         border-radius: 0 !important;
-        max-width: 100% !important;
-        margin: 0 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
     }
-    .pms-inv-inner { padding: 1.25rem 0.5rem 0.5rem; }
+    .pms-inv-accent { height: 4px !important; }
+    .pms-inv-inner { padding: 10mm 2mm 4mm !important; }
+
+    .pms-inv-head {
+        flex-wrap: nowrap !important;
+        padding-bottom: 10px !important;
+        margin-bottom: 10px !important;
+        gap: 12px !important;
+    }
+    .pms-inv-brand { font-size: 1.35rem !important; }
+    .pms-inv-hotel-meta { font-size: 0.74rem !important; }
+    .pms-inv-doc { text-align: right !important; white-space: nowrap !important; }
+    .pms-inv-or { font-size: 0.85rem !important; padding: 0.24rem 0.65rem !important; }
+    .pms-inv-issued { font-size: 0.72rem !important; margin-top: 0.22rem !important; }
+    .pms-inv-status { margin-top: 0.3rem !important; font-size: 0.62rem !important; padding: 0.14rem 0.52rem !important; }
+
+    .pms-inv-kpis {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        margin-bottom: 10px !important;
+    }
+    .pms-inv-kpi { padding: 0.45rem 0.65rem !important; }
+    .pms-inv-kpi__lbl { font-size: 0.6rem !important; }
+    .pms-inv-kpi__val { font-size: 0.84rem !important; }
+
+    .pms-inv-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+        margin-bottom: 12px !important;
+    }
+    .pms-inv-box { padding: 0.65rem 0.8rem !important; font-size: 0.78rem !important; }
+    .pms-inv-box__title { padding-bottom: 0.35rem !important; margin-bottom: 0.4rem !important; font-size: 0.62rem !important; }
+    .pms-inv-guest-name { font-size: 0.92rem !important; }
+    .pms-inv-box-line, .pms-inv-dl { font-size: 0.76rem !important; gap: 0.2rem 0.5rem !important; }
+    .pms-inv-dl { grid-template-columns: 88px 1fr !important; }
+
+    .pms-inv-sec-title { font-size: 0.64rem !important; margin-bottom: 0.35rem !important; }
+    .pms-inv-table-wrap { margin-bottom: 12px !important; border-radius: 6px !important; }
+    .pms-inv-table { font-size: 0.78rem !important; }
+    .pms-inv-table thead th { padding: 0.45rem 0.65rem !important; font-size: 0.62rem !important; }
+    .pms-inv-table tbody td { padding: 0.48rem 0.65rem !important; }
+    .pms-inv-item-title { font-size: 0.82rem !important; }
+    .pms-inv-item-sub { font-size: 0.71rem !important; margin-top: 0.1rem !important; }
+
+    .pms-inv-summary {
+        grid-template-columns: minmax(0, 1fr) 285px !important;
+        gap: 14px !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+    .pms-inv-qr-card { padding: 0.65rem 0.75rem !important; gap: 0.7rem !important; }
+    .pms-inv-qr-card svg { width: 64px !important; height: 64px !important; }
+    .pms-inv-transfer-note { margin-top: 0.45rem !important; padding: 0.45rem 0.65rem !important; font-size: 0.7rem !important; }
+    .pms-inv-totals-box { padding: 0.6rem 0.8rem 0.65rem !important; }
+    .pms-inv-totals td { padding: 0.22rem 0 !important; font-size: 0.78rem !important; }
+    .pms-inv-totals tr.grand td { font-size: 0.96rem !important; padding-top: 0.45rem !important; padding-bottom: 0.3rem !important; }
+    .pms-inv-balance-bar { margin-top: 0.4rem !important; padding: 0.45rem 0.65rem !important; }
+    .pms-inv-balance-bar span:last-child { font-size: 0.96rem !important; }
+
+    .pms-inv-footer {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 24px !important;
+        margin-top: 16px !important;
+        padding-top: 10px !important;
+        font-size: 0.7rem !important;
+    }
+    .pms-inv-sig-line { height: 22px !important; }
+    .pms-inv-legal { margin-top: 8px !important; font-size: 0.66rem !important; }
 }
 </style>
 
