@@ -67,6 +67,9 @@ final class PmsOperationsService
             'sc_pwd' => null,
             'folio' => [],
             'or_number' => '',
+            'archived_at' => null,
+            'archived_by' => '',
+            'archive_reason' => '',
         ];
         if ($bookingId <= 0) {
             return $default;
@@ -84,6 +87,36 @@ final class PmsOperationsService
             return false;
         }
         return $this->store->set(self::OPS_SCOPE, 'stay_' . $bookingId, $data);
+    }
+
+    public function isArchived(int $bookingId, ?array $ops = null): bool
+    {
+        $data = $ops ?? $this->getStayOps($bookingId);
+        return !empty($data['archived_at']);
+    }
+
+    public function archiveBooking(int $bookingId, string $actor, string $reason = ''): bool
+    {
+        if ($bookingId <= 0) {
+            return false;
+        }
+        $ops = $this->getStayOps($bookingId);
+        $ops['archived_at'] = time();
+        $ops['archived_by'] = mb_substr(trim($actor), 0, 100);
+        $ops['archive_reason'] = mb_substr(trim($reason), 0, 250);
+        return $this->saveStayOps($bookingId, $ops);
+    }
+
+    public function unarchiveBooking(int $bookingId): bool
+    {
+        if ($bookingId <= 0) {
+            return false;
+        }
+        $ops = $this->getStayOps($bookingId);
+        $ops['archived_at'] = null;
+        $ops['archived_by'] = '';
+        $ops['archive_reason'] = '';
+        return $this->saveStayOps($bookingId, $ops);
     }
 
     public function setStage(array $booking, string $stage, string $actor): array
@@ -329,6 +362,9 @@ final class PmsOperationsService
 
         foreach ($rows as $row) {
             $ops = $this->getStayOps((int) $row['id']);
+            if ($this->isArchived((int) $row['id'], $ops)) {
+                continue;
+            }
             $row['ops'] = $ops;
             $arrDate = gmdate('Y-m-d', (int) $row['arrival']);
             $depDate = gmdate('Y-m-d', (int) $row['departure']);

@@ -3,12 +3,15 @@
 namespace DevCarl\Extensions\Multiresorts\Admin\Bookings;
 
 use DevCarl\Admin\Controllers\ModuleController;
+use DevCarl\Common\Services\Csrf;
 use DevCarl\Extensions\Multiresorts\Admin\Rates\RatesAccess;
 use DevCarl\Extensions\Multiresorts\Admin\Rates\RatesFormat;
 use DevCarl\Extensions\Multiresorts\Booking\BookingStatus;
 use DevCarl\Extensions\Multiresorts\Booking\RoomUnits;
 use DevCarl\Extensions\Multiresorts\Edition;
+use DevCarl\Extensions\Multiresorts\Payments\PaymentService;
 use DevCarl\Extensions\Multiresorts\Pricing\Stay;
+use DevCarl\Extensions\Multiresorts\Repositories\BookingRepository;
 use DevCarl\Extensions\Multiresorts\Repositories\PlanningRepository;
 use DevCarl\Extensions\Multiresorts\Services\PmsOperationsService;
 
@@ -22,12 +25,23 @@ class BookingListScreen extends ModuleController
 {
     public function list($action = '', $display = '')
     {
+        $canEdit = $this->adminContext->can('booking', 'edit');
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+            $this->handlePost($canEdit);
+            $redirect = 'module=booking&view=list';
+            if (is_string($_GET['tab'] ?? null) && $_GET['tab'] !== '') {
+                $redirect .= '&tab=' . rawurlencode($_GET['tab']);
+            }
+            header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/' . $redirect);
+            exit;
+        }
+
         $lang = RatesAccess::language();
         $hotels = (new RatesAccess($this->pms_db, $lang))->hotels();
         $hotelIds = array_keys($hotels);
         $today = Stay::today();
         $tab = trim((string) ($_GET['tab'] ?? 'all'));
-        $allowedTabs = ['all', 'arrivals', 'inhouse', 'departures', 'pending', 'awaiting', 'confirmed', 'cancelled'];
+        $allowedTabs = ['all', 'arrivals', 'inhouse', 'departures', 'pending', 'awaiting', 'confirmed', 'cancelled', 'archived'];
         if (!in_array($tab, $allowedTabs, true)) {
             $tab = 'all';
         }
@@ -53,6 +67,7 @@ class BookingListScreen extends ModuleController
             'awaiting' => 0,
             'confirmed' => 0,
             'cancelled' => 0,
+            'archived' => 0,
             'needsAction' => 0,
         ];
         $sources = [];
@@ -99,38 +114,50 @@ class BookingListScreen extends ModuleController
                 $sources[$source] = true;
 
                 $stayOps = $ops->getStayOps($id);
+                $isArchived = $ops->isArchived($id, $stayOps);
+                if ($isArchived) {
+                    $counts['archived']++;
+                    if ($tab !== 'archived') {
+                        continue;
+                    }
+                } elseif ($tab === 'archived') {
+                    continue;
+                }
+
                 $stage = (string) ($stayOps['stage'] ?? PmsOperationsService::STAGE_EXPECTED);
-                $isArrivalToday = $status !== BookingStatus::CANCELLED && $arr === $today && $stage !== PmsOperationsService::STAGE_CHECKED_OUT;
-                $isDepartureToday = $status !== BookingStatus::CANCELLED && $dep === $today && $stage !== PmsOperationsService::STAGE_CHECKED_OUT && $stage !== PmsOperationsService::STAGE_NO_SHOW;
-                $isInHouse = $status !== BookingStatus::CANCELLED && (
+                $isArrivalToday = !$isArchived && $status !== BookingStatus::CANCELLED && $arr === $today && $stage !== PmsOperationsService::STAGE_CHECKED_OUT;
+                $isDepartureToday = !$isArchived && $status !== BookingStatus::CANCELLED && $dep === $today && $stage !== PmsOperationsService::STAGE_CHECKED_OUT && $stage !== PmsOperationsService::STAGE_NO_SHOW;
+                $isInHouse = !$isArchived && $status !== BookingStatus::CANCELLED && (
                     $stage === PmsOperationsService::STAGE_CHECKED_IN
                     || ($arr < $today && $dep > $today && $stage === PmsOperationsService::STAGE_EXPECTED)
                 );
 
-                // Totals for tabs/KPIs.
-                $counts['all']++;
-                if ($status !== BookingStatus::CANCELLED) {
-                    $counts['active']++;
-                }
-                if ($isArrivalToday) {
-                    $counts['arrivals']++;
-                }
-                if ($isInHouse) {
-                    $counts['inhouse']++;
-                }
-                if ($isDepartureToday) {
-                    $counts['departures']++;
-                }
-                if ($status === BookingStatus::PENDING) {
-                    $counts['pending']++;
-                    $counts['needsAction']++;
-                } elseif ($status === BookingStatus::AWAITING_PAYMENT) {
-                    $counts['awaiting']++;
-                    $counts['needsAction']++;
-                } elseif ($status === BookingStatus::CONFIRMED) {
-                    $counts['confirmed']++;
-                } elseif ($status === BookingStatus::CANCELLED) {
-                    $counts['cancelled']++;
+                if (!$isArchived) {
+                    // Totals for active tabs/KPIs.
+                    $counts['all']++;
+                    if ($status !== BookingStatus::CANCELLED) {
+                        $counts['active']++;
+                    }
+                    if ($isArrivalToday) {
+                        $counts['arrivals']++;
+                    }
+                    if ($isInHouse) {
+                        $counts['inhouse']++;
+                    }
+                    if ($isDepartureToday) {
+                        $counts['departures']++;
+                    }
+                    if ($status === BookingStatus::PENDING) {
+                        $counts['pending']++;
+                        $counts['needsAction']++;
+                    } elseif ($status === BookingStatus::AWAITING_PAYMENT) {
+                        $counts['awaiting']++;
+                        $counts['needsAction']++;
+                    } elseif ($status === BookingStatus::CONFIRMED) {
+                        $counts['confirmed']++;
+                    } elseif ($status === BookingStatus::CANCELLED) {
+                        $counts['cancelled']++;
+                    }
                 }
 
                 // Apply hotel, source, tab, and search filters.
@@ -197,6 +224,8 @@ class BookingListScreen extends ModuleController
                     'transferGroup' => (string) ($stayOps['transfer_group'] ?? ''),
                     'hasPrecheckin' => !empty($stayOps['precheckin']),
                     'hasScPwd' => !empty($stayOps['sc_pwd']['enabled']),
+                    'isArchived' => $isArchived,
+                    'archivedAt' => $stayOps['archived_at'] ?? null,
                     'isArrivalToday' => $isArrivalToday,
                     'isDepartureToday' => $isDepartureToday,
                     'isInHouse' => $isInHouse,
@@ -226,8 +255,90 @@ class BookingListScreen extends ModuleController
             'bkShowHotel' => !Edition::isResort() && count($hotels) > 1,
             'bkLimit' => $limit,
             'bkFormat' => new RatesFormat(),
-            'bkCanEdit' => $this->adminContext->can('booking', 'edit'),
+            'bkCanEdit' => $canEdit,
+            'csrf_token' => Csrf::generateToken(),
         ]);
         $this->render('bookings_list', 'module', $this->module->name);
+    }
+
+    private function handlePost(bool $canEdit): void
+    {
+        if (!Csrf::verifyToken('post')) {
+            $_SESSION['msg_error'][] = 'The form has expired, please try again.';
+            return;
+        }
+        if (defined('PMS_DEMO') && PMS_DEMO == 1) {
+            $_SESSION['msg_error'][] = 'Changes are disabled in the demo.';
+            return;
+        }
+        if (!$canEdit) {
+            $_SESSION['msg_error'][] = 'You do not have permission to modify bookings.';
+            return;
+        }
+
+        $do = is_string($_POST['do'] ?? null) ? $_POST['do'] : '';
+        $ids = [];
+        if (in_array($do, ['archive_one', 'unarchive_one'], true)) {
+            $one = (int) ($_POST['id'] ?? 0);
+            if ($one > 0) $ids[] = $one;
+        } elseif (in_array($do, ['archive_bulk', 'unarchive_bulk'], true)) {
+            foreach (is_array($_POST['ids'] ?? null) ? $_POST['ids'] : [] as $raw) {
+                $v = (int) $raw;
+                if ($v > 0) $ids[] = $v;
+            }
+        }
+        $ids = array_values(array_unique($ids));
+        if ($ids === []) {
+            $_SESSION['msg_error'][] = 'Select at least one booking.';
+            return;
+        }
+
+        $ops = new PmsOperationsService($this->pms_db);
+        $repo = new BookingRepository($this->pms_db);
+        $paymentService = new PaymentService($this->pms_db);
+        $actor = trim((string) ($_SESSION['user']['login'] ?? $_SESSION['user']['email'] ?? 'admin'));
+
+        if ($do === 'unarchive_one' || $do === 'unarchive_bulk') {
+            $restored = 0;
+            foreach ($ids as $id) {
+                if (!$this->adminContext->ownsItem($this->pms_db, 'pm_booking', $id)) continue;
+                if ($ops->unarchiveBooking($id)) $restored++;
+            }
+            if ($restored > 0) {
+                $_SESSION['msg_success'][] = sprintf($restored === 1 ? '1 booking restored.' : '%d bookings restored.', $restored);
+            }
+            return;
+        }
+
+        $archived = 0;
+        $skippedPaid = 0;
+        foreach ($ids as $id) {
+            if (!$this->adminContext->ownsItem($this->pms_db, 'pm_booking', $id)) continue;
+            $booking = $repo->find($id);
+            if ($booking === null || $ops->isArchived($id)) continue;
+            $status = (string) ($booking['status'] ?? '');
+            if (($booking['id_calendar'] ?? null) === null && $status !== BookingStatus::CANCELLED) {
+                if (PaymentService::cents($booking['paid'] ?? 0) > 0) {
+                    $skippedPaid++;
+                    continue;
+                }
+                if (!$repo->changeStatus($id, $status, BookingStatus::CANCELLED)) {
+                    continue;
+                }
+                $repo->markCancelledBy($id, 'hotel');
+                if ($status === BookingStatus::AWAITING_PAYMENT) {
+                    $paymentService->voidPendingInvoices($booking, 'Booking archived');
+                }
+            }
+            if ($ops->archiveBooking($id, $actor, 'Archived from Bookings list')) {
+                $archived++;
+            }
+        }
+        if ($archived > 0) {
+            $_SESSION['msg_success'][] = sprintf($archived === 1 ? '1 booking archived.' : '%d bookings archived.', $archived);
+        }
+        if ($skippedPaid > 0) {
+            $_SESSION['msg_error'][] = sprintf($skippedPaid === 1 ? '1 booking with recorded payments was skipped (cancel and refund first).' : '%d bookings with recorded payments were skipped (cancel and refund first).', $skippedPaid);
+        }
     }
 }

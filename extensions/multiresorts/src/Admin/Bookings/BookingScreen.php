@@ -54,6 +54,8 @@ class BookingScreen extends ModuleController
         $calendars = new CalendarRepository($this->pms_db);
         $origin = $booking['id_calendar'] !== null ? $calendars->origin($id) : null;
 
+        $ops = new PmsOperationsService($this->pms_db);
+
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
             if ($this->allowed()) {
                 $do = is_string($_POST['do'] ?? null) ? $_POST['do'] : 'status';
@@ -70,6 +72,12 @@ class BookingScreen extends ModuleController
                         break;
                     case 'delete_payment':
                         $this->deletePayment($booking);
+                        break;
+                    case 'archive':
+                        $this->archiveBooking($repository, $ops, $booking, $origin);
+                        break;
+                    case 'unarchive':
+                        $this->unarchiveBooking($ops, $id);
                         break;
                     case 'guest':
                         $this->saveGuest($calendars, $booking);
@@ -91,7 +99,6 @@ class BookingScreen extends ModuleController
         }
 
         $mailer = new BookingMailer($this->pms_db);
-        $ops = new PmsOperationsService($this->pms_db);
         $stayOps = $ops->getStayOps($id);
         $folio = $ops->computeFolio($booking, $stayOps);
         $unitHousekeeping = [];
@@ -120,6 +127,7 @@ class BookingScreen extends ModuleController
             'bookingFormat' => new RatesFormat(),
             'bookingUnits' => $this->unitNames((int) $booking['id_hotel']),
             'stayOps' => $stayOps,
+            'isArchived' => $ops->isArchived($id, $stayOps),
             'bookingFolio' => $folio,
             'unitHousekeeping' => $unitHousekeeping,
             'transferGroup' => $transferGroup,
@@ -271,5 +279,39 @@ class BookingScreen extends ModuleController
         }
         $payments->refreshPaid((int) $booking['id']);
         $_SESSION['msg_success'][] = $this->adminContext->texts['MR_PAYMENT_DELETED'] ?? 'The payment has been deleted.';
+    }
+
+    private function archiveBooking(BookingRepository $repository, PmsOperationsService $ops, array $booking, ?array $origin): void
+    {
+        $id = (int) $booking['id'];
+        if ($ops->isArchived($id)) {
+            $_SESSION['msg_info'][] = 'This booking is already archived.';
+            return;
+        }
+        $status = (string) ($booking['status'] ?? '');
+        if ($origin === null && $status !== BookingStatus::CANCELLED) {
+            if (PaymentService::cents($booking['paid'] ?? 0) > 0) {
+                $_SESSION['msg_error'][] = 'This booking has recorded payments. Cancel and refund it first before archiving.';
+                return;
+            }
+            if (!$repository->changeStatus($id, $status, BookingStatus::CANCELLED)) {
+                $_SESSION['msg_error'][] = 'Unable to cancel this booking before archiving.';
+                return;
+            }
+            $repository->markCancelledBy($id, 'hotel');
+            if ($status === BookingStatus::AWAITING_PAYMENT) {
+                (new PaymentService($this->pms_db))->voidPendingInvoices($booking, 'Booking archived');
+            }
+        }
+        $actor = trim((string) ($_SESSION['user']['login'] ?? $_SESSION['user']['email'] ?? 'admin'));
+        $reason = is_string($_POST['archive_reason'] ?? null) ? $_POST['archive_reason'] : '';
+        $ops->archiveBooking($id, $actor, $reason);
+        $_SESSION['msg_success'][] = 'Booking archived and moved out of active lists.';
+    }
+
+    private function unarchiveBooking(PmsOperationsService $ops, int $id): void
+    {
+        $ops->unarchiveBooking($id);
+        $_SESSION['msg_success'][] = 'Booking restored to active lists.';
     }
 }

@@ -322,6 +322,7 @@ $sourceLabels = [
                         'awaiting' => ['Awaiting Pay', $bkCounts['awaiting']],
                         'confirmed' => ['Confirmed', $bkCounts['confirmed']],
                         'cancelled' => ['Cancelled', $bkCounts['cancelled']],
+                        'archived' => ['Archived', $bkCounts['archived']],
                     ];
                     foreach ($tabs as $tk => [$tl, $tc]): ?>
                         <a href="<?php echo $e($tabUrl($tk)); ?>" class="bk-tab<?php echo $bkTab === $tk ? ' is-active' : ''; ?>">
@@ -365,14 +366,29 @@ $sourceLabels = [
                 <?php if ($bkRows === []): ?>
                     <div class="bk-empty">
                         <i class="fa-light fa-calendar-xmark fa-2x mb-2 opacity-50"></i>
-                        <div class="fw-semibold">No bookings match these filters.</div>
+                        <div class="fw-semibold"><?php echo $bkTab === 'archived' ? 'No archived bookings.' : 'No bookings match these filters.'; ?></div>
                         <div class="small mt-1"><a href="module=booking&amp;view=list" class="text-decoration-none">Clear all filters</a> to view all reservations.</div>
                     </div>
                 <?php else: ?>
+                    <?php if ($bkCanEdit): ?>
+                        <form method="post" action="module=booking&amp;view=list<?php echo $bkTab !== 'all' ? '&amp;tab=' . $e($bkTab) : ''; ?>" id="bk-bulk-form" class="d-none align-items-center justify-content-between gap-2 px-3 py-2 border-bottom bg-body-tertiary" data-gogo-confirm="<?php echo $bkTab === 'archived' ? 'Restore the selected bookings to the active list?' : 'Archive the selected bookings? Uncancelled bookings with no payments will be cancelled to free their rooms.'; ?>">
+                            <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                            <input type="hidden" name="do" value="<?php echo $bkTab === 'archived' ? 'unarchive_bulk' : 'archive_bulk'; ?>">
+                            <div id="bk-bulk-ids"></div>
+                            <span class="small fw-semibold"><span id="bk-bulk-count">0</span> selected</span>
+                            <button type="submit" class="btn btn-sm <?php echo $bkTab === 'archived' ? 'btn-primary' : 'btn-outline-secondary'; ?>">
+                                <i class="fa-light fa-fw <?php echo $bkTab === 'archived' ? 'fa-rotate-left' : 'fa-box-archive'; ?>"></i>
+                                <?php echo $bkTab === 'archived' ? 'Restore selected' : 'Archive selected'; ?>
+                            </button>
+                        </form>
+                    <?php endif; ?>
                     <div class="table-responsive">
                         <table class="table bk-table">
                             <thead>
                                 <tr>
+                                    <?php if ($bkCanEdit): ?>
+                                        <th style="width:36px"><input type="checkbox" class="form-check-input" id="bk-check-all" title="Select all"></th>
+                                    <?php endif; ?>
                                     <th>Reference</th>
                                     <th>Guest</th>
                                     <th>Stay &amp; Room</th>
@@ -393,7 +409,10 @@ $sourceLabels = [
                                     $arrShort = gmdate('M j', (int) $row['arrival']);
                                     $depShort = gmdate('M j, Y', (int) $row['departure']);
                                     ?>
-                                    <tr class="bk-row<?php echo $isCancelled ? ' is-cancelled' : ''; ?>" onclick="if(!event.target.closest('a,button')){window.location.href=<?php echo $e(json_encode($url)); ?>;}">
+                                    <tr class="bk-row<?php echo $isCancelled ? ' is-cancelled' : ''; ?>" onclick="if(!event.target.closest('a,button,input,label,form')){window.location.href=<?php echo $e(json_encode($url)); ?>;}">
+                                        <?php if ($bkCanEdit): ?>
+                                            <td><input type="checkbox" class="form-check-input bk-row-check" value="<?php echo (int) $row['id']; ?>"></td>
+                                        <?php endif; ?>
                                         <td>
                                             <a href="<?php echo $e($url); ?>" class="bk-ref"><?php echo $e($row['reference']); ?></a>
                                             <div>
@@ -454,12 +473,63 @@ $sourceLabels = [
                                         <td class="text-end text-nowrap">
                                             <a href="<?php echo $e($url); ?>" class="btn btn-sm btn-outline-primary" title="Open Booking">Open</a>
                                             <a href="module=booking&amp;view=invoice&amp;id=<?php echo (int) $row['id']; ?>" class="btn btn-sm btn-outline-secondary" title="Print Official Receipt / Folio"><i class="fa-light fa-receipt"></i></a>
+                                            <?php if ($bkCanEdit): ?>
+                                                <?php if (!empty($m['isArchived'])): ?>
+                                                    <form method="post" action="module=booking&amp;view=list&amp;tab=archived" class="d-inline">
+                                                        <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                                        <input type="hidden" name="do" value="unarchive_one">
+                                                        <input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>">
+                                                        <button type="submit" class="btn btn-sm btn-outline-primary" title="Restore booking"><i class="fa-light fa-rotate-left"></i></button>
+                                                    </form>
+                                                <?php else: ?>
+                                                    <form method="post" action="module=booking&amp;view=list<?php echo $bkTab !== 'all' ? '&amp;tab=' . $e($bkTab) : ''; ?>" class="d-inline" data-gogo-confirm="<?php echo $e(!$isCancelled ? 'Archive this booking? It will be cancelled (freeing its room) and moved to Archived.' : 'Archive this booking?'); ?>">
+                                                        <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                                        <input type="hidden" name="do" value="archive_one">
+                                                        <input type="hidden" name="id" value="<?php echo (int) $row['id']; ?>">
+                                                        <button type="submit" class="btn btn-sm btn-outline-secondary" title="Archive booking"><i class="fa-light fa-box-archive"></i></button>
+                                                    </form>
+                                                <?php endif; ?>
+                                            <?php endif; ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
                     </div>
+                    <?php if ($bkCanEdit): ?>
+                        <script>
+                        (function () {
+                            var all = document.getElementById('bk-check-all');
+                            var form = document.getElementById('bk-bulk-form');
+                            var idsBox = document.getElementById('bk-bulk-ids');
+                            var countEl = document.getElementById('bk-bulk-count');
+                            if (!form || !idsBox || !countEl) return;
+                            function checks() { return Array.prototype.slice.call(document.querySelectorAll('.bk-row-check')); }
+                            function sync() {
+                                var sel = checks().filter(function (c) { return c.checked; });
+                                countEl.textContent = sel.length;
+                                form.classList.toggle('d-none', sel.length === 0);
+                                form.classList.toggle('d-flex', sel.length > 0);
+                                idsBox.innerHTML = '';
+                                sel.forEach(function (c) {
+                                    var inp = document.createElement('input');
+                                    inp.type = 'hidden';
+                                    inp.name = 'ids[]';
+                                    inp.value = c.value;
+                                    idsBox.appendChild(inp);
+                                });
+                                if (all) all.checked = checks().length > 0 && sel.length === checks().length;
+                            }
+                            if (all) {
+                                all.addEventListener('change', function () {
+                                    checks().forEach(function (c) { c.checked = all.checked; });
+                                    sync();
+                                });
+                            }
+                            checks().forEach(function (c) { c.addEventListener('change', sync); });
+                        })();
+                        </script>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         </main>

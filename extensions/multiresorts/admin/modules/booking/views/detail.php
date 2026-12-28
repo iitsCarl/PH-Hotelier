@@ -481,6 +481,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
             $contentHeaderIcon = defined('ICON') ? ICON : 'calendar-check';
             $contentHeaderSubtitle = '<p class="mb-0 mt-1 d-flex flex-wrap align-items-center gap-2">'
                 . '<span class="badge rounded-pill bg-' . $statusTones[$status] . '">' . $e($statusLabel($status)) . '</span>'
+                . (!empty($isArchived) ? '<span class="badge rounded-pill bg-dark"><i class="fa-light fa-box-archive me-1"></i>Archived</span>' : '')
                 . $stageBadgeHtml
                 . (!$imported ? '<span class="badge rounded-pill bg-' . $payBadgeTone . '">' . $e($payBadgeLabel) . '</span>' : '')
                 . ($unplacedRooms > 0 ? '<span class="badge rounded-pill bg-warning text-dark"><i class="fa-light fa-triangle-exclamation"></i> ' . $e($unplacedRooms === 1 ? '1 room to assign' : $unplacedRooms . ' rooms to assign') . '</span>' : '')
@@ -498,6 +499,25 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                 . '<a class="btn btn-outline-secondary" href="module=booking&amp;view=list"><i class="fa-light fa-fw fa-arrow-left"></i> ' . $e($text('MR_BACK_TO_LIST', 'Bookings')) . '</a>';
             require SYSBASE . PMS_ADMIN_FOLDER . '/views/partials/content_header.php';
             ?>
+
+            <?php if (!empty($isArchived)): ?>
+                <div class="alert alert-secondary d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                    <div>
+                        <i class="fa-light fa-fw fa-box-archive me-1" aria-hidden="true"></i>
+                        <strong>This booking is archived</strong>
+                        <?php if (!empty($opsData['archived_at'])): ?>
+                            <span class="small text-muted ms-1">· <?php echo $e($formatTimestamp((int) $opsData['archived_at'])); ?><?php if (!empty($opsData['archived_by'])): ?> by <?php echo $e($opsData['archived_by']); ?><?php endif; ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <?php if ($canEdit): ?>
+                        <form method="post" action="" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                            <input type="hidden" name="do" value="unarchive">
+                            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fa-light fa-fw fa-rotate-left"></i> Restore Booking</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            <?php endif; ?>
 
             <?php if (!empty($transferGroup) && is_array($transferGroup)): ?>
                 <div class="card mr-bk-card mb-4 border-primary">
@@ -1080,33 +1100,51 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                         </div>
                     <?php endif; ?>
 
-                    <?php if ($nextStatuses !== []): ?>
+                    <?php if ($nextStatuses !== [] || $canEdit): ?>
                         <div class="card mr-bk-card mb-4">
                             <div class="mr-bk-card__head">
                                 <h2 class="mr-bk-card__title"><i class="fa-light fa-bolt" aria-hidden="true"></i> <?php echo $e($text('MR_ACTIONS', 'Actions')); ?></h2>
                             </div>
-                            <div class="card-body">
-                                <form method="post" action="" class="d-grid gap-2">
-                                    <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
-                                    <input type="hidden" name="do" value="status">
-                                    <?php if ($status === BookingStatus::PENDING): ?>
-                                        <button type="submit" name="status" value="<?php echo BookingStatus::CONFIRMED; ?>" class="btn btn-success"><i class="fa-light fa-fw fa-check"></i> <?php echo $e($text('MR_ACCEPT_REQUEST', 'Accept the request')); ?></button>
-                                        <?php if ($awaited > 0): ?>
-                                            <p class="small text-muted mb-0"><?php echo $e(sprintf($text('MR_ACCEPT_NOTE', 'The guest will then be asked to pay %s.'), $cents($awaited))); ?></p>
+                            <div class="card-body d-grid gap-2">
+                                <?php if ($nextStatuses !== []): ?>
+                                    <form method="post" action="" class="d-grid gap-2">
+                                        <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                        <input type="hidden" name="do" value="status">
+                                        <?php if ($status === BookingStatus::PENDING): ?>
+                                            <button type="submit" name="status" value="<?php echo BookingStatus::CONFIRMED; ?>" class="btn btn-success"><i class="fa-light fa-fw fa-check"></i> <?php echo $e($text('MR_ACCEPT_REQUEST', 'Accept the request')); ?></button>
+                                            <?php if ($awaited > 0): ?>
+                                                <p class="small text-muted mb-0"><?php echo $e(sprintf($text('MR_ACCEPT_NOTE', 'The guest will then be asked to pay %s.'), $cents($awaited))); ?></p>
+                                            <?php endif; ?>
+                                        <?php elseif (in_array(BookingStatus::CONFIRMED, $nextStatuses, true)): ?>
+                                            <button type="submit" name="status" value="<?php echo BookingStatus::CONFIRMED; ?>" class="btn btn-outline-success"><i class="fa-light fa-fw fa-check"></i> <?php echo $e($text('MR_CONFIRM_WITHOUT_PAYMENT', 'Confirm without waiting for the payment')); ?></button>
                                         <?php endif; ?>
-                                    <?php elseif (in_array(BookingStatus::CONFIRMED, $nextStatuses, true)): ?>
-                                        <button type="submit" name="status" value="<?php echo BookingStatus::CONFIRMED; ?>" class="btn btn-outline-success"><i class="fa-light fa-fw fa-check"></i> <?php echo $e($text('MR_CONFIRM_WITHOUT_PAYMENT', 'Confirm without waiting for the payment')); ?></button>
-                                    <?php endif; ?>
-                                    <?php if (in_array(BookingStatus::CANCELLED, $nextStatuses, true)): ?>
-                                        <button type="submit" name="status" value="<?php echo BookingStatus::CANCELLED; ?>" class="btn btn-outline-danger" data-gogo-confirm="<?php echo $e($text('MR_CONFIRM_CANCEL', 'Cancel this booking? Its rooms will be for sale again.')); ?>"><i class="fa-light fa-fw fa-ban"></i> <?php echo $e($status === BookingStatus::PENDING ? $text('MR_REFUSE_REQUEST', 'Refuse the request') : $text('MR_CANCEL_BOOKING', 'Cancel the booking')); ?></button>
-                                    <?php endif; ?>
-                                    <div class="mr-bk-notify-box mt-1">
-                                        <div class="form-check mb-0">
-                                            <input class="form-check-input" type="checkbox" name="notify" value="1" id="mr-notify" checked>
-                                            <label class="form-check-label small" for="mr-notify"><?php echo $e($text('MR_NOTIFY_GUEST', 'Notify the guest by e-mail')); ?></label>
+                                        <?php if (in_array(BookingStatus::CANCELLED, $nextStatuses, true)): ?>
+                                            <button type="submit" name="status" value="<?php echo BookingStatus::CANCELLED; ?>" class="btn btn-outline-danger" data-gogo-confirm="<?php echo $e($text('MR_CONFIRM_CANCEL', 'Cancel this booking? Its rooms will be for sale again.')); ?>"><i class="fa-light fa-fw fa-ban"></i> <?php echo $e($status === BookingStatus::PENDING ? $text('MR_REFUSE_REQUEST', 'Refuse the request') : $text('MR_CANCEL_BOOKING', 'Cancel the booking')); ?></button>
+                                        <?php endif; ?>
+                                        <div class="mr-bk-notify-box mt-1">
+                                            <div class="form-check mb-0">
+                                                <input class="form-check-input" type="checkbox" name="notify" value="1" id="mr-notify" checked>
+                                                <label class="form-check-label small" for="mr-notify"><?php echo $e($text('MR_NOTIFY_GUEST', 'Notify the guest by e-mail')); ?></label>
+                                            </div>
                                         </div>
-                                    </div>
-                                </form>
+                                    </form>
+                                <?php endif; ?>
+                                <?php if ($canEdit): ?>
+                                    <?php if ($nextStatuses !== []): ?><hr class="my-1"><?php endif; ?>
+                                    <?php if (!empty($isArchived)): ?>
+                                        <form method="post" action="" class="d-grid">
+                                            <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                            <input type="hidden" name="do" value="unarchive">
+                                            <button type="submit" class="btn btn-outline-primary"><i class="fa-light fa-fw fa-rotate-left"></i> Restore booking</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <form method="post" action="" class="d-grid" data-gogo-confirm="<?php echo $e($status !== BookingStatus::CANCELLED && !$imported ? 'Archive this booking? It will be cancelled (freeing its room) and hidden from active lists.' : 'Archive this booking? It will be moved to the Archived tab.'); ?>">
+                                            <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                            <input type="hidden" name="do" value="archive">
+                                            <button type="submit" class="btn btn-outline-secondary"><i class="fa-light fa-fw fa-box-archive"></i> Archive booking</button>
+                                        </form>
+                                    <?php endif; ?>
+                                <?php endif; ?>
                             </div>
                         </div>
                     <?php endif; ?>

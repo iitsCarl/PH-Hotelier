@@ -19,6 +19,8 @@ $mobileHref = preg_replace('/[^0-9+]/', '', (string) PMS_MOBILE);
 <?php // with-side-socials: the page keeps clear of the column of social links (style.css). ?>
 <body id="page-<?php echo (int) $myPage->id; ?>" class="body-wrapper<?php if (!empty($siteContext->socials)) echo ' with-side-socials'; ?>"<?php if(PMS_RTL_DIR) echo " dir=\"rtl\""; ?>>
 
+<?php require __DIR__ . '/preloader.php'; ?>
+
 <?php
 if($searchPath !== '') { ?>
 
