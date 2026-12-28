@@ -6,6 +6,7 @@ use DevCarl\Admin\Core\Helpers;
 use DevCarl\Admin\Models\AdminContext;
 use DevCarl\Common\Services\AuthHandler;
 use DevCarl\Common\Services\Csrf;
+use DevCarl\Common\Services\DemoMode;
 use DevCarl\Common\Utils\UrlUtils;
 use DevCarl\Admin\Controllers\ListController;
 use DevCarl\Admin\Controllers\FormController;
@@ -16,6 +17,7 @@ class Router
 {
     private const SYSTEM_ROUTES = [
         'Dashboard' => ['index' => 'index'],
+        'Demo' => ['index' => 'index'],
         'Diagnostic' => ['index' => 'index'],
         'Extensions' => ['index' => 'index', 'settings' => 'settings'],
         'Import' => ['index' => 'index'],
@@ -123,6 +125,9 @@ class Router
         }
 
         if ($extensionRoute !== null) {
+            if (DemoMode::isLockedSession() && in_array(strtolower((string) $extensionRoute['module']), DemoMode::PROTECTED_MODULES, true)) {
+                $this->jsonError(403, 'Demo mode: system settings and user accounts are locked.');
+            }
             // The module is fixed by the declaration, never taken from the request.
             if (!AdminContext::get()->can($extensionRoute['module'], $extensionRoute['permission'])) {
                 $this->jsonError(403, 'Insufficient module permissions');
@@ -140,6 +145,9 @@ class Router
         $moduleName = $this->getHandlerModuleName();
         if ($moduleName === null) {
             $this->jsonError(403, 'Insufficient module permissions');
+        }
+        if (DemoMode::isLockedSession() && in_array($moduleName, DemoMode::PROTECTED_MODULES, true)) {
+            $this->jsonError(403, 'Demo mode: system settings and user accounts are locked.');
         }
         $allowed = false;
         foreach ((array) $route['permission'] as $permission) {
@@ -216,9 +224,31 @@ class Router
         }
         
         $moduleName = ucfirst($url['module'] ?? '');
+        $moduleKey = strtolower($moduleName);
         $view = $url['view'] ?? 'index';
         $action = $url['action'] ?? '';
         $display = $url['display'] ?? '';
+
+        // Protect critical admin modules and Demo Mode controls when logged in with a demo account.
+        if (DemoMode::isLockedSession() && in_array($moduleKey, DemoMode::PROTECTED_MODULES, true)) {
+            $isPost = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST';
+            $hasMutatingAction = is_string($action) && $action !== '';
+            $hasMutatingParam = false;
+            foreach (['delete', 'duplicate', 'publish', 'unpublish', 'archive', 'restore', 'empty', 'enable', 'disable', 'update'] as $mutKey) {
+                if (isset($_GET[$mutKey]) && $_GET[$mutKey] !== '') {
+                    $hasMutatingParam = true;
+                    break;
+                }
+            }
+            if ($moduleKey === 'demo' || $isPost || $hasMutatingAction || $hasMutatingParam) {
+                $_SESSION['msg_error'][] = 'Demo account: system settings, extensions, users, and Demo Mode controls cannot be changed.';
+                $redirect = $moduleKey === 'demo'
+                    ? DOCBASE . PMS_ADMIN_FOLDER . '/module=dashboard'
+                    : (DOCBASE . PMS_ADMIN_FOLDER . '/module=' . rawurlencode($moduleKey) . ($view !== '' && $view !== 'index' ? '&view=' . rawurlencode($view) : ''));
+                header('Location: ' . $redirect);
+                exit;
+            }
+        }
 
         if($moduleName == 'Setup'){
             $this->controllerPath = __DIR__ . '/../../setup/controllers/';

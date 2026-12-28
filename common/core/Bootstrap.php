@@ -7,6 +7,7 @@ use DevCarl\Common\Utils\UrlUtils;
 use DevCarl\Common\Utils\DbUtils;
 use DevCarl\Common\Models\LangManager;
 use DevCarl\Common\Services\AuthHandler;
+use DevCarl\Common\Services\DemoMode;
 use DevCarl\Common\Services\Ownership;
 use DevCarl\Common\Services\RateLimiter;
 use DevCarl\Common\Services\UnavailablePage;
@@ -92,6 +93,9 @@ class Bootstrap
 
         $this->extensions = new ExtensionManager($this->pms_db);
         if ($this->pms_db !== false) {
+            if (PHP_SAPI !== 'cli') {
+                DemoMode::maybeAutoReset($this->pms_db);
+            }
             $this->extensions->boot();
             AuthHandler::useExtensionRoles($this->extensions->getRegistry()->getAdminRoles());
             WidgetCatalog::useExtensionTypes($this->extensions->getRegistry()->getWidgetTypes());

@@ -1,0 +1,217 @@
+<?php
+
+namespace DevCarl\Admin\Controllers;
+
+use DevCarl\Admin\Models\AdminContext;
+use DevCarl\Common\Services\AuthHandler;
+use DevCarl\Common\Services\Csrf;
+use DevCarl\Common\Services\DemoMode;
+
+/**
+ * Administrator screen for configuring Interactive Demo Mode, managing
+ * the baseline database snapshot & 1-hour auto-reset timer, and
+ * provisioning/removing demo accounts across every active role.
+ */
+class DemoController extends Controller
+{
+    public function index($action = '', $display = '')
+    {
+        if (($_SESSION['user']['type'] ?? '') !== 'administrator' || DemoMode::isDemoUser()) {
+            AdminContext::denyAccess();
+        }
+
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
+            if (!Csrf::verifyToken('post')) {
+                $_SESSION['msg_error'][] = 'Invalid security token. Please try again.';
+            } else {
+                $this->handlePost((string) ($_POST['demo_action'] ?? ''));
+            }
+            header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=demo');
+            exit;
+        }
+
+        $settings = DemoMode::settings(true);
+        $newCredentials = $_SESSION['demo_new_credentials'] ?? [];
+        unset($_SESSION['demo_new_credentials']);
+
+        $availableRoles = [];
+        foreach (array_keys(DemoMode::ROLE_PRESETS) as $role) {
+            if ($role === 'registered' || in_array($role, AuthHandler::adminRoles(), true)) {
+                $availableRoles[$role] = [
+                    'role' => $role,
+                    'label' => $role === 'registered' ? 'Guest / Customer (Mobile & Web)' : $this->adminContext->roleLabel($role),
+                    'preset' => DemoMode::ROLE_PRESETS[$role],
+                ];
+            }
+        }
+
+        $this->viewData = array_merge($this->viewData, [
+            'demoSettings' => $settings,
+            'hasSnapshot' => DemoMode::hasSnapshot(),
+            'secondsUntilReset' => DemoMode::secondsUntilReset(),
+            'availableRoles' => $availableRoles,
+            'newCredentials' => is_array($newCredentials) ? $newCredentials : [],
+            'liveXenditWarning' => $this->pms_db instanceof \PDO ? DemoMode::hasLiveXendit($this->pms_db) : false,
+            'cronCommand' => '*/5 * * * * ' . PHP_BINARY . ' ' . SYSBASE . 'bin/demo-reset.php >/dev/null 2>&1',
+            'csrf_token' => Csrf::generateToken(),
+        ]);
+
+        $this->render('demo', 'system');
+    }
+
+    private function handlePost(string $demoAction): void
+    {
+        $settings = DemoMode::settings(true);
+
+        if ($demoAction === 'save_settings') {
+            $wasEnabled = $settings['enabled'];
+            $enable = !empty($_POST['enabled']);
+            $interval = (int) ($_POST['reset_interval_minutes'] ?? DemoMode::DEFAULT_INTERVAL_MINUTES);
+            $interval = max(DemoMode::MIN_INTERVAL_MINUTES, min(DemoMode::MAX_INTERVAL_MINUTES, $interval));
+            $takeFresh = !empty($_POST['take_fresh_snapshot']);
+
+            $settings['enabled'] = $enable;
+            $settings['reset_interval_minutes'] = $interval;
+            $settings['block_emails'] = !empty($_POST['block_emails']);
+            $settings['guard_system_settings'] = !empty($_POST['guard_system_settings']);
+
+            if ($enable) {
+                $now = time();
+                $settings['next_reset_at'] = $now + ($interval * 60);
+                DemoMode::saveSettings($settings);
+
+                if ($takeFresh || !DemoMode::hasSnapshot()) {
+                    $snap = DemoMode::takeSnapshot($this->pms_db);
+                    if ($snap['ok']) {
+                        $_SESSION['msg_success'][] = sprintf(
+                            'Demo Mode enabled! Baseline snapshot saved (%d tables, %d rows). Auto-resets every %d min.',
+                            $snap['tables'],
+                            $snap['rows'],
+                            $interval
+                        );
+                    } else {
+                        $_SESSION['msg_error'][] = 'Demo Mode saved, but snapshot failed: ' . ($snap['error'] ?? 'unknown error');
+                    }
+                } else {
+                    $_SESSION['msg_success'][] = sprintf(
+                        'Demo Mode %s. Auto-reset timer set to every %d min.',
+                        $wasEnabled ? 'updated' : 'enabled',
+                        $interval
+                    );
+                }
+            } else {
+                $settings['next_reset_at'] = 0;
+                DemoMode::saveSettings($settings);
+                $_SESSION['msg_success'][] = 'Demo Mode disabled. The last baseline snapshot is kept on disk if you still want to restore it.';
+            }
+            return;
+        }
+
+        if ($demoAction === 'snapshot') {
+            $snap = DemoMode::takeSnapshot($this->pms_db);
+            if ($snap['ok']) {
+                $s = DemoMode::settings(true);
+                if ($s['enabled']) {
+                    $s['next_reset_at'] = time() + ($s['reset_interval_minutes'] * 60);
+                    DemoMode::saveSettings($s);
+                }
+                $_SESSION['msg_success'][] = sprintf(
+                    'Baseline snapshot saved: %d tables, %d rows (%s).',
+                    $snap['tables'],
+                    $snap['rows'],
+                    $this->formatBytes((int) $snap['bytes'])
+                );
+            } else {
+                $_SESSION['msg_error'][] = 'Snapshot failed: ' . ($snap['error'] ?? 'unknown error');
+            }
+            return;
+        }
+
+        if ($demoAction === 'reset_now') {
+            if (!DemoMode::hasSnapshot()) {
+                $_SESSION['msg_error'][] = 'No baseline snapshot exists yet. Save a snapshot first.';
+                return;
+            }
+            $res = DemoMode::restoreSnapshot($this->pms_db, true);
+            if ($res['ok']) {
+                $_SESSION['msg_success'][] = sprintf(
+                    'System reset to baseline snapshot (%d tables, %d rows restored).',
+                    $res['tables'],
+                    $res['rows']
+                );
+            } else {
+                $_SESSION['msg_error'][] = 'Reset failed: ' . ($res['error'] ?? 'unknown error');
+            }
+            return;
+        }
+
+        if ($demoAction === 'provision_users') {
+            if (!$this->pms_db instanceof \PDO) {
+                $_SESSION['msg_error'][] = 'Database connection unavailable.';
+                return;
+            }
+            $requested = is_array($_POST['roles'] ?? null) ? array_map('strval', $_POST['roles']) : [];
+            $validRoles = array_merge(AuthHandler::adminRoles(), ['registered']);
+            $roles = array_values(array_intersect($requested, $validRoles));
+            if ($roles === []) {
+                $_SESSION['msg_error'][] = 'Select at least one role to create or reset.';
+                return;
+            }
+            $sharedPass = trim((string) ($_POST['shared_password'] ?? ''));
+            if ($sharedPass !== '' && strlen($sharedPass) < 8) {
+                $_SESSION['msg_error'][] = 'Custom shared password must be at least 8 characters (or leave blank for random passwords).';
+                return;
+            }
+            $creds = DemoMode::provisionDemoUsers($this->pms_db, $roles, $sharedPass);
+            if ($creds === []) {
+                $_SESSION['msg_error'][] = 'Unable to create demo accounts. Please check the database log.';
+                return;
+            }
+            $_SESSION['demo_new_credentials'] = $creds;
+
+            // Keep demo accounts inside the baseline snapshot so they survive auto-resets.
+            if (DemoMode::hasSnapshot() && !empty($_POST['refresh_snapshot_for_users'])) {
+                $snap = DemoMode::takeSnapshot($this->pms_db);
+                if ($snap['ok']) {
+                    $_SESSION['msg_success'][] = sprintf(
+                        'Created/reset %d demo account(s) and updated baseline snapshot (%d tables, %d rows). Copy the passwords below now — they are only shown once.',
+                        count($creds),
+                        $snap['tables'],
+                        $snap['rows']
+                    );
+                    return;
+                }
+            }
+            $_SESSION['msg_success'][] = sprintf(
+                'Created/reset %d demo account(s). Copy the passwords below now — they are only shown once.',
+                count($creds)
+            );
+            return;
+        }
+
+        if ($demoAction === 'remove_users') {
+            if (!$this->pms_db instanceof \PDO) {
+                $_SESSION['msg_error'][] = 'Database connection unavailable.';
+                return;
+            }
+            $removed = DemoMode::removeDemoUsers($this->pms_db);
+            if (DemoMode::hasSnapshot() && DemoMode::isEnabled()) {
+                DemoMode::takeSnapshot($this->pms_db);
+            }
+            $_SESSION['msg_success'][] = $removed > 0
+                ? sprintf('Removed %d demo account(s).', $removed)
+                : 'No demo accounts found to remove.';
+        }
+    }
+
+    private function formatBytes(int $bytes): string
+    {
+        if ($bytes >= 1048576) {
+            return number_format($bytes / 1048576, 2) . ' MB';
+        }
+        if ($bytes >= 1024) {
+            return number_format($bytes / 1024, 1) . ' KB';
+        }
+        return $bytes . ' B';
+    }
+}

@@ -166,11 +166,15 @@ if ($_gogoTrashVisible) {
     ];
 }
 if ($_SESSION['user']['type'] == 'administrator') {
-    foreach ([
+    $_gogoSysLinks = [
         ['view' => 'extensions', 'module' => 'extensions', 'icon' => 'puzzle-piece', 'label' => (string) ($adminContext->texts['EXTENSIONS'] ?? 'Extensions')],
         ['view' => 'settings', 'module' => 'settings', 'icon' => 'cog', 'label' => (string) ($adminContext->texts['SETTINGS'] ?? 'Settings')],
         ['view' => 'diagnostic', 'module' => 'diagnostic', 'icon' => 'stethoscope', 'label' => (string) ($adminContext->texts['DIAGNOSTIC'] ?? 'Diagnostic')],
-    ] as $_gogoSys) {
+    ];
+    if (!\DevCarl\Common\Services\DemoMode::isDemoUser()) {
+        $_gogoSysLinks[] = ['view' => 'demo', 'module' => 'demo', 'icon' => 'flask', 'label' => 'Demo Mode'];
+    }
+    foreach ($_gogoSysLinks as $_gogoSys) {
         $_gogoIsAct = ($view == $_gogoSys['view']);
         if ($_gogoIsAct) { $_gogoSystemActive = true; }
         $_gogoSystemItems[] = [
@@ -397,4 +401,5 @@ unset(
     $_gogoTrashVisible, $_gogoTrashModule, $_gogoSystemItems, $_gogoSystemActive,
     $_gogoIsAct, $_gogoSys, $_gogoInitialDrawerId, $_gogoGroup, $_gogoItem
 );
-require __DIR__ . '/pending_updates.php'; ?>
+require __DIR__ . '/pending_updates.php';
+require __DIR__ . '/demo_banner.php'; ?>

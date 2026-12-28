@@ -4,6 +4,7 @@ namespace DevCarl\Extensions\Multiresorts\Admin;
 
 use DevCarl\Admin\Controllers\ModuleController;
 use DevCarl\Common\Services\Csrf;
+use DevCarl\Common\Services\OptionStore;
 use DevCarl\Extensions\Multiresorts\Admin\Rates\RatesAccess;
 use DevCarl\Extensions\Multiresorts\Admin\Rates\RatesFormat;
 use DevCarl\Extensions\Multiresorts\Booking\BookingMailer;
@@ -41,6 +42,36 @@ final class PmsOperationsScreen extends ModuleController
     {
         $ops = new PmsOperationsService($this->pms_db);
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST' && Csrf::verifyToken('post')) {
+            $redirectDate = Stay::isDate((string) ($_POST['date'] ?? '')) ? '&date=' . rawurlencode((string) $_POST['date']) : '';
+            if ((string) ($_POST['do'] ?? '') === 'scan_pass') {
+                $rawPass = trim((string) ($_POST['pass'] ?? ''));
+                $booking = $this->findBookingByPass($rawPass);
+                if ($booking !== null && $this->adminContext->ownsItem($this->pms_db, 'pm_booking', (int) $booking['id'])) {
+                    $bookingId = (int) $booking['id'];
+                    $stayOps = $ops->getStayOps($bookingId);
+                    $guestName = trim((string) ($booking['firstname'] ?? '') . ' ' . (string) ($booking['lastname'] ?? '')) ?: 'Guest';
+                    $stageLabel = ucwords(str_replace('_', ' ', (string) ($stayOps['stage'] ?? PmsOperationsService::STAGE_EXPECTED)));
+                    $notes = [];
+                    if (!empty($stayOps['archived_at'])) {
+                        $notes[] = 'Archived — restore if needed';
+                    }
+                    $pre = is_array($stayOps['precheckin'] ?? null) ? $stayOps['precheckin'] : null;
+                    if ($pre !== null) {
+                        $idCount = (!empty($pre['id_front_url']) ? 1 : 0) + (!empty($pre['id_back_url']) ? 1 : 0);
+                        $notes[] = $idCount > 0 ? 'Pre-check-in complete (' . $idCount . ' ID photo' . ($idCount === 1 ? '' : 's') . ')' : 'Pre-check-in submitted';
+                    }
+                    $detail = $notes !== [] ? ' · ' . implode(' · ', $notes) : '';
+                    $_SESSION['msg_success'][] = 'Pass verified: ' . $guestName . ' (' . $booking['reference'] . ') — ' . $stageLabel . $detail . '.';
+                    header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=form&id=' . $bookingId);
+                    exit;
+                }
+                $_SESSION['msg_error'][] = $rawPass === ''
+                    ? 'Enter or scan a Digital Check-In Pass, booking reference, or OR number.'
+                    : 'No booking found for "' . mb_substr($rawPass, 0, 80) . '".';
+                header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=frontdesk' . $redirectDate);
+                exit;
+            }
+
             $bookingId = (int) ($_POST['booking_id'] ?? 0);
             $stage = (string) ($_POST['stage'] ?? '');
             if ($bookingId > 0 && $stage !== '' && $this->adminContext->can('booking', 'edit')) {
@@ -50,7 +81,6 @@ final class PmsOperationsScreen extends ModuleController
                     $_SESSION['msg_success'][] = 'Updated booking ' . $booking['reference'] . ' to ' . ucwords(str_replace('_', ' ', $stage)) . '.';
                 }
             }
-            $redirectDate = Stay::isDate((string) ($_POST['date'] ?? '')) ? '&date=' . rawurlencode((string) $_POST['date']) : '';
             header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=frontdesk' . $redirectDate);
             exit;
         }
@@ -63,6 +93,60 @@ final class PmsOperationsScreen extends ModuleController
             'canEdit' => $this->adminContext->can('booking', 'edit'),
         ]);
         $this->render('frontdesk', 'module', $this->module->name);
+    }
+
+    /**
+     * Resolve a booking from a scanned Digital Check-In Pass payload
+     * (PHH|<reference>|<OR-number>|<arrival>), a booking reference, or an OR number.
+     */
+    private function findBookingByPass(string $rawPass): ?array
+    {
+        $clean = strtoupper(trim($rawPass));
+        if ($clean === '') {
+            return null;
+        }
+
+        $refCandidate = '';
+        $orCandidate = '';
+        if (str_starts_with($clean, 'PHH|')) {
+            $parts = explode('|', $clean);
+            $refCandidate = trim((string) ($parts[1] ?? ''));
+            $orCandidate = trim((string) ($parts[2] ?? ''));
+        } elseif (str_starts_with($clean, 'OR-')) {
+            $orCandidate = $clean;
+        } else {
+            $refCandidate = $clean;
+        }
+
+        $repo = new BookingRepository($this->pms_db);
+        if ($refCandidate !== '') {
+            $compact = preg_replace('/[^A-Z0-9]/', '', $refCandidate) ?? '';
+            $dashed = strlen($compact) === 8 ? substr($compact, 0, 4) . '-' . substr($compact, 4) : $refCandidate;
+            $stmt = $this->pms_db->prepare('SELECT id FROM pm_booking WHERE UPPER(reference) = :ref_exact OR UPPER(reference) = :ref_dashed LIMIT 1');
+            if ($stmt !== false && $stmt->execute([':ref_exact' => $refCandidate, ':ref_dashed' => $dashed])) {
+                $id = (int) $stmt->fetchColumn();
+                if ($id > 0) {
+                    return $repo->find($id);
+                }
+            }
+        }
+
+        if ($orCandidate !== '') {
+            $allOps = (new OptionStore($this->pms_db))->all('pms_ops');
+            foreach ($allOps as $key => $val) {
+                if (!str_starts_with((string) $key, 'stay_') || !is_array($val)) {
+                    continue;
+                }
+                if (strtoupper(trim((string) ($val['or_number'] ?? ''))) === $orCandidate) {
+                    $id = (int) substr((string) $key, 5);
+                    if ($id > 0) {
+                        return $repo->find($id);
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 
     public function housekeeping($action = '', $display = ''): void

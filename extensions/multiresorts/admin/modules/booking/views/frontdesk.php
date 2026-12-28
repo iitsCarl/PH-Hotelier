@@ -111,8 +111,14 @@ $renderRows = static function (array $rows, string $tab) use ($e, $format, $stag
 .pms-board .pms-fd-table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--bs-secondary-color, #64748b); background: var(--bs-tertiary-bg, #f8fafc); padding: .75rem 1rem; }
 .pms-board .pms-fd-table td { padding: .85rem 1rem; }
 .pms-board .pms-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; }
+.pms-board .pms-qr-bar { border: 1px solid rgba(15, 23, 42, .08); border-radius: 1rem; padding: .9rem 1.15rem; margin-bottom: 1.1rem; background: var(--bs-body-bg, #fff); box-shadow: 0 4px 16px rgba(15, 23, 42, .04); display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; }
+.pms-board .pms-qr-bar__icon { width: 42px; height: 42px; border-radius: .8rem; display: inline-flex; align-items: center; justify-content: center; flex: none; font-size: 1.15rem; background: rgba(245, 158, 45, .16); color: #b45309; }
+.pms-qr-viewport { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: .9rem; overflow: hidden; background: #0f172a; }
+.pms-qr-viewport video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pms-qr-reticle { position: absolute; inset: 18%; border: 2px solid rgba(245, 158, 45, .92); border-radius: .75rem; box-shadow: 0 0 0 9999px rgba(15, 23, 42, .35); pointer-events: none; }
 html.dark .pms-board .pms-kpi,
-html.dark .pms-board .pms-card { background: var(--gogo-paper, #1f2430); border-color: var(--gogo-border-soft, rgba(255, 255, 255, .1)); }
+html.dark .pms-board .pms-card,
+html.dark .pms-board .pms-qr-bar { background: var(--gogo-paper, #1f2430); border-color: var(--gogo-border-soft, rgba(255, 255, 255, .1)); }
 html.dark .pms-board .pms-pills,
 html.dark .pms-board .pms-fd-table th { background: var(--gogo-subtle, rgba(255, 255, 255, .04)); border-color: var(--gogo-border-soft, rgba(255, 255, 255, .09)); }
 html.dark .pms-board .pms-kpi__icon { background: rgba(245, 158, 45, .16); color: #f59e2d; }
@@ -138,6 +144,22 @@ html.dark .pms-board .pms-pills .nav-link.active { background: #f59e2d; color: #
                 . '<a href="module=booking&amp;view=list" class="btn btn-outline-secondary"><i class="fa-light fa-list me-1"></i>List</a>';
             require SYSBASE . PMS_ADMIN_FOLDER . '/views/partials/content_header.php';
             ?>
+
+            <div class="pms-qr-bar">
+                <span class="pms-qr-bar__icon"><i class="fa-light fa-qrcode"></i></span>
+                <div class="me-2" style="min-width:170px">
+                    <div class="fw-bold small mb-0">Scan Digital Check-In Pass</div>
+                    <div class="text-muted" style="font-size:.76rem">USB scanner, paste pass, ref, or OR#</div>
+                </div>
+                <form method="post" action="module=booking&amp;view=frontdesk" id="fd-pass-form" class="d-flex flex-wrap flex-sm-nowrap align-items-center gap-2 flex-grow-1">
+                    <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                    <input type="hidden" name="do" value="scan_pass">
+                    <input type="hidden" name="date" value="<?php echo $e($date); ?>">
+                    <input type="text" id="fd-pass-input" name="pass" class="form-control pms-mono flex-grow-1" placeholder="PHH|3AU7-QS5W|OR-2026-00025|2026-12-29" autocomplete="off" spellcheck="false" required>
+                    <button type="submit" class="btn btn-primary text-nowrap"><i class="fa-light fa-arrow-right-to-bracket me-1"></i>Open</button>
+                    <button type="button" class="btn btn-outline-secondary text-nowrap" data-bs-toggle="modal" data-bs-target="#fdQrModal"><i class="fa-light fa-camera me-1"></i>Scan QR</button>
+                </form>
+            </div>
 
             <div class="pms-kpi-grid">
                 <div class="pms-kpi pms-kpi--arr">
@@ -187,3 +209,190 @@ html.dark .pms-board .pms-pills .nav-link.active { background: #f59e2d; color: #
         </main>
     </div>
 </div>
+
+<div class="modal fade" id="fdQrModal" tabindex="-1" aria-labelledby="fdQrModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="fdQrModalLabel"><i class="fa-light fa-qrcode me-2"></i>Scan Guest Digital Pass</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="pms-qr-viewport mb-3">
+                    <video id="fd-qr-video" playsinline muted autoplay></video>
+                    <div class="pms-qr-reticle"></div>
+                </div>
+                <canvas id="fd-qr-canvas" class="d-none"></canvas>
+                <div id="fd-qr-status" class="small text-muted text-center">Point the camera at the guest's Digital Check-In Pass QR code.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Stop &amp; Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php
+$jsQrFile = SYSBASE . PMS_ADMIN_FOLDER . '/assets/vendor/jsqr/jsQR.min.js';
+$jsQrUrl = DOCBASE . PMS_ADMIN_FOLDER . '/assets/vendor/jsqr/jsQR.min.js?v=' . (int) @filemtime($jsQrFile);
+?>
+<script src="<?php echo $e($jsQrUrl); ?>"></script>
+<script>
+(function () {
+    var modalEl = document.getElementById('fdQrModal');
+    var video = document.getElementById('fd-qr-video');
+    var canvas = document.getElementById('fd-qr-canvas');
+    var statusEl = document.getElementById('fd-qr-status');
+    var form = document.getElementById('fd-pass-form');
+    var input = document.getElementById('fd-pass-input');
+    if (!modalEl || !video || !canvas || !statusEl || !form || !input) return;
+
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });
+    var stream = null;
+    var rafId = 0;
+    var active = false;
+    var detector = null;
+    var detectorChecked = false;
+
+    function setStatus(msg, isError) {
+        statusEl.textContent = msg;
+        statusEl.classList.toggle('text-danger', !!isError);
+        statusEl.classList.toggle('text-muted', !isError);
+    }
+
+    function stopCamera() {
+        active = false;
+        if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+        }
+        if (stream) {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            stream = null;
+        }
+        video.srcObject = null;
+    }
+
+    function handleResult(raw) {
+        var val = String(raw || '').trim();
+        if (!val || !active) return;
+        setStatus('Pass detected! Opening booking…', false);
+        stopCamera();
+        input.value = val;
+        if (window.bootstrap && window.bootstrap.Modal) {
+            var inst = window.bootstrap.Modal.getInstance(modalEl);
+            if (inst) inst.hide();
+        }
+        if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+        } else {
+            form.submit();
+        }
+    }
+
+    function decodeWithJsQr() {
+        if (!window.jsQR || !ctx || video.videoWidth <= 0 || video.videoHeight <= 0) return '';
+        var scale = video.videoWidth > 640 ? 640 / video.videoWidth : 1;
+        var w = Math.max(1, Math.round(video.videoWidth * scale));
+        var h = Math.max(1, Math.round(video.videoHeight * scale));
+        if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+        }
+        ctx.drawImage(video, 0, 0, w, h);
+        var img = ctx.getImageData(0, 0, w, h);
+        var code = window.jsQR(img.data, w, h, { inversionAttempts: 'dontInvert' });
+        return code && code.data ? code.data : '';
+    }
+
+    function scheduleNext() {
+        if (!active) return;
+        rafId = requestAnimationFrame(scanFrame);
+    }
+
+    function scanFrame() {
+        if (!active) return;
+        if (video.readyState < 2) {
+            scheduleNext();
+            return;
+        }
+        if (detector) {
+            detector.detect(video).then(function (codes) {
+                if (!active) return;
+                if (codes && codes.length && codes[0].rawValue) {
+                    handleResult(codes[0].rawValue);
+                    return;
+                }
+                scheduleNext();
+            }).catch(function () {
+                detector = null;
+                if (!active) return;
+                var fallback = decodeWithJsQr();
+                if (fallback) {
+                    handleResult(fallback);
+                    return;
+                }
+                scheduleNext();
+            });
+            return;
+        }
+        var found = decodeWithJsQr();
+        if (found) {
+            handleResult(found);
+            return;
+        }
+        scheduleNext();
+    }
+
+    function initDetector() {
+        if (detectorChecked) return Promise.resolve();
+        detectorChecked = true;
+        if (!('BarcodeDetector' in window)) return Promise.resolve();
+        try {
+            if (typeof window.BarcodeDetector.getSupportedFormats === 'function') {
+                return window.BarcodeDetector.getSupportedFormats().then(function (formats) {
+                    if (formats && formats.indexOf('qr_code') !== -1) {
+                        detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+                    }
+                }).catch(function () { detector = null; });
+            }
+            detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        } catch (e) {
+            detector = null;
+        }
+        return Promise.resolve();
+    }
+
+    modalEl.addEventListener('shown.bs.modal', function () {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setStatus('Camera unavailable here (requires HTTPS and camera permission). Use a USB scanner or paste the pass above.', true);
+            return;
+        }
+        setStatus('Starting camera…', false);
+        active = true;
+        Promise.all([
+            initDetector(),
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+        ]).then(function (res) {
+            var mediaStream = res[1];
+            if (!active) {
+                mediaStream.getTracks().forEach(function (t) { t.stop(); });
+                return;
+            }
+            stream = mediaStream;
+            video.srcObject = stream;
+            return video.play().then(function () {
+                setStatus('Point the camera at the guest\'s Digital Check-In Pass QR code.', false);
+                scheduleNext();
+            });
+        }).catch(function (err) {
+            stopCamera();
+            setStatus('Could not access camera: ' + (err && err.message ? err.message : 'permission denied') + '. Use a USB scanner or type the reference instead.', true);
+        });
+    });
+
+    modalEl.addEventListener('hide.bs.modal', stopCamera);
+    modalEl.addEventListener('hidden.bs.modal', stopCamera);
+    window.addEventListener('beforeunload', stopCamera);
+})();
+</script>

@@ -68,6 +68,8 @@ class Controller
                 break;
                 case 'dashboard' : $title = $adminContext->texts['DASHBOARD'];
                 break;
+                case 'demo' : $title = 'Demo Mode';
+                break;
                 case 'settings' : $title = $adminContext->texts['SETTINGS'];
                 break;
                 case 'trash' : $title = $adminContext->texts['TRASH'] ?? 'Trash';

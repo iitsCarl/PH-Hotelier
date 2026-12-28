@@ -3,6 +3,7 @@
 namespace DevCarl\Common\Utils;
 
 use DevCarl\Common\Services\BrandingService;
+use DevCarl\Common\Services\DemoMode;
 use DevCarl\Common\Services\MicrosoftOAuthTokenProvider;
 use DevCarl\Admin\Models\SettingsModel;
 use PHPMailer\PHPMailer\PHPMailer;
@@ -38,7 +39,12 @@ class MailUtils
             error_log('Mail delivery skipped because the mailer is unavailable or the recipient is invalid.');
             return false;
         }
-        // A public demo only writes to the addresses of the site, never to one typed by a visitor.
+        // A public demo (PMS_DEMO) only writes to the addresses of the site.
+        // Interactive Demo Mode can also block all outgoing emails so test bookings never spam guests.
+        if (DemoMode::blocksEmails()) {
+            error_log('Mail delivery skipped because Demo Mode email blocking is enabled.');
+            return false;
+        }
         $demo = defined('PMS_DEMO') && PMS_DEMO == 1;
         if ($demo && !self::isSiteAddress((string) $recipient_email, self::siteAddresses())) {
             error_log('Mail to an address outside the site skipped on the public demo.');
