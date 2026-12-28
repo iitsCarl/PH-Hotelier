@@ -48,7 +48,7 @@ return static function (\PDO $db): void {
             'en' => 'To cancel this booking, contact the hotel: the terms of your offer apply.',
             'fr' => 'Pour annuler cette réservation, contactez l’hôtel : les conditions de votre offre s’appliquent.'
         ],
-        'MR_FREE_CANCELLATION_ARRIVAL' => ['en' => 'Free cancellation until the day of arrival', 'fr' => 'Annulation gratuite jusqu’au jour de l’arrivée'],
+        'MR_FREE_CANCELLATION_ARRIVAL' => ['en' => 'Free cancellation until the day of check-in', 'fr' => 'Annulation gratuite jusqu’au jour de l’arrivée'],
         'MR_REFUND_ONLINE' => [
             'en' => '%1$s is refunded to you by %2$s: allow a few days for it to reach your account.',
             'fr' => '%1$s vous est remboursé par %2$s : comptez quelques jours pour le voir sur votre compte.'
@@ -78,7 +78,7 @@ return static function (\PDO $db): void {
         }
     }
 
-    $stayEn = '<h3>Your stay</h3><p>Reference: <strong>{reference}</strong><br>Arrival: {arrival}<br>Departure: {departure}<br>{nights} night(s) · {guests}</p>{rooms}';
+    $stayEn = '<h3>Your stay</h3><p>Reference: <strong>{reference}</strong><br>Check-in: {arrival}<br>Check-out: {departure}<br>{nights} night(s) · {guests}</p>{rooms}';
     $stayFr = '<h3>Votre séjour</h3><p>Référence : <strong>{reference}</strong><br>Arrivée : {arrival}<br>Départ : {departure}<br>{nights} nuit(s) · {guests}</p>{rooms}';
     $templates = [
         'MR_BOOKING_CANCELLED_GUEST' => [

@@ -391,7 +391,7 @@ php bin/hotelier extension:list</code></pre>
       <h2>Front Desk &amp; Stay Lifecycle</h2>
       <p>Access via <strong>Bookings &rarr; Front Desk</strong> (<code>module=booking&amp;view=frontdesk</code>):</p>
       <ul>
-        <li><strong>Today's Queues:</strong> Instant tabs for <em>Arrivals</em>, <em>Departures</em>, <em>In House</em>, and <em>Pending / Awaiting</em>.</li>
+        <li><strong>Today's Queues:</strong> Instant tabs for <em>Check-ins</em>, <em>Check-outs</em>, <em>In House</em>, and <em>Pending / Awaiting</em>.</li>
         <li><strong>Cash Today Shift Card:</strong> Sums confirmed cash receipts collected on the selected date.</li>
         <li><strong>1-Click Actions:</strong> Check In, Check Out, mark No-Show, open Official Receipt, or jump to Walk-In Booking.</li>
         <li><strong>Housekeeping Guardrail:</strong> Checking in a guest whose assigned room unit is marked <em>Dirty</em> or <em>Out of Order</em> displays a clear warning banner on the booking sheet.</li>
@@ -401,9 +401,9 @@ php bin/hotelier extension:list</code></pre>
 
     <section id="housekeeping">
       <h2>Housekeeping Board</h2>
-      <p>Access via <strong>Bookings &rarr; Housekeeping</strong> (<code>module=booking&amp;view=housekeeping</code>). Every physical room unit displays its current occupancy, guest departure date, assigned staff member, notes, and last update timestamp in 12-hour format.</p>
+      <p>Access via <strong>Bookings &rarr; Housekeeping</strong> (<code>module=booking&amp;view=housekeeping</code>). Every physical room unit displays its current occupancy, guest check-out date, assigned staff member, notes, and last update timestamp in 12-hour format.</p>
       <div class="grid">
-        <div class="card"><strong>Clean</strong>Sanitized and ready for guest arrival.</div>
+        <div class="card"><strong>Clean</strong>Sanitized and ready for guest check-in.</div>
         <div class="card"><strong>Dirty</strong>Needs cleaning (auto-set on guest check-out).</div>
         <div class="card"><strong>Inspected</strong>Supervisor-verified and VIP-ready.</div>
         <div class="card"><strong>Out of Order</strong>Blocked for maintenance or repair.</div>
@@ -462,7 +462,7 @@ php bin/hotelier extension:list</code></pre>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>booking/pass</code></td><td>Digital QR check-in pass, OR#, stage, room unit &amp; housekeeping state.</td></tr>
           <tr><td><span class="badge badge-post">POST</span></td><td><code>booking/precheckin</code></td><td>Submit ID, ETA, vehicle plate, SC/PWD request, and digital consent.</td></tr>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>booking/folio</code></td><td>Itemized guest folio, incidental charges, VAT &amp; SC/PWD breakdown.</td></tr>
-          <tr><td><span class="badge badge-get">GET</span></td><td><code>frontdesk/summary</code></td><td>Staff-only arrivals/departures/in-house/cash/housekeeping counters.</td></tr>
+          <tr><td><span class="badge badge-get">GET</span></td><td><code>frontdesk/summary</code></td><td>Staff-only check-ins/check-outs/in-house/cash/housekeeping counters.</td></tr>
           <tr><td><span class="badge badge-post">POST</span></td><td><code>auth/login</code> / <code>auth/register</code> / <code>auth/logout</code></td><td>Bearer token authentication (30-day TTL).</td></tr>
           <tr><td><span class="badge badge-get">GET</span></td><td><code>account</code> / <code>POST account/profile</code></td><td>Signed-in profile &amp; reservation history.</td></tr>
           <tr><td><span class="badge badge-post">POST</span></td><td><code>reviews</code></td><td>Submit guest stay review.</td></tr>

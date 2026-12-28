@@ -626,7 +626,7 @@
         var node = form.querySelector('[data-mr-nights]');
         if (isYmd(start) && isYmd(end) && end >= start) {
             node.textContent = formatRange(start, end) + ' · ' + nightsText(daysBetween(start, end) + 1)
-                + ' · ' + sprintf(t('MR_LAST_DEPARTURE', 'last departure %s'), shortDate.format(toDate(addDays(end, 1))));
+                + ' · ' + sprintf(t('MR_LAST_DEPARTURE', 'last check-out %s'), shortDate.format(toDate(addDays(end, 1))));
         } else {
             node.textContent = '';
         }
@@ -646,10 +646,10 @@
             chips.push(rule.max_stay > 0 ? sprintf(t('MR_RULE_MAX_STAY', 'Max. %d nights'), rule.max_stay) : t('MR_RULE_NO_MAX_STAY', 'No maximum stay'));
         }
         if (rule.closed_arrival !== null) {
-            chips.push(rule.closed_arrival.length ? sprintf(t('MR_RULE_NO_ARRIVAL', 'No arrival: %s'), days(rule.closed_arrival)) : t('MR_RULE_ARRIVAL_ANY', 'Arrivals every day'));
+            chips.push(rule.closed_arrival.length ? sprintf(t('MR_RULE_NO_ARRIVAL', 'No check-in: %s'), days(rule.closed_arrival)) : t('MR_RULE_ARRIVAL_ANY', 'Check-ins every day'));
         }
         if (rule.closed_departure !== null) {
-            chips.push(rule.closed_departure.length ? sprintf(t('MR_RULE_NO_DEPARTURE', 'No departure: %s'), days(rule.closed_departure)) : t('MR_RULE_DEPARTURE_ANY', 'Departures every day'));
+            chips.push(rule.closed_departure.length ? sprintf(t('MR_RULE_NO_DEPARTURE', 'No check-out: %s'), days(rule.closed_departure)) : t('MR_RULE_DEPARTURE_ANY', 'Check-outs every day'));
         }
         if (rule.stop_sell !== null) {
             chips.push(rule.stop_sell ? t('MR_STOP_SELL', 'Closed to sale') : t('MR_OPEN_SALE', 'Open to sale'));

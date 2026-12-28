@@ -387,7 +387,7 @@ $steps = [
                                 <?php endforeach; ?>
                                 <div class="col-12">
                                     <label class="form-label" for="mr-comments"><?php echo $e($t('MR_COMMENTS', 'Special requests')); ?></label>
-                                    <textarea class="form-control" id="mr-comments" name="comments" rows="3" maxlength="<?php echo CustomerDetails::FIELDS['comments']; ?>" placeholder="<?php echo $e($t('MR_COMMENTS_HINT', 'Arrival time, baby cot, dietary needs…')); ?>"><?php echo $e($details->values['comments']); ?></textarea>
+                                    <textarea class="form-control" id="mr-comments" name="comments" rows="3" maxlength="<?php echo CustomerDetails::FIELDS['comments']; ?>" placeholder="<?php echo $e($t('MR_COMMENTS_HINT', 'Check-in time, baby cot, dietary needs…')); ?>"><?php echo $e($details->values['comments']); ?></textarea>
                                 </div>
                             </div>
                             <script src="<?php echo HtmlUtils::url(DevCarl\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'js/location-autofill.js')); ?>" defer></script>

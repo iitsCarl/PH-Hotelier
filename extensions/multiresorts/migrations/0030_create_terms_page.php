@@ -39,7 +39,7 @@ return static function (\PDO $db): void {
             . '<p>Prices are given for the whole stay, VAT included. The tourist tax and other fees, if any, are detailed before the booking is confirmed.</p>'
             . '<h2>Payment</h2>'
             . '<p>The stay is paid at the hotel, with the means of payment it accepts.</p>'
-            . '<h2>Arrival and departure</h2>'
+            . '<h2>Check-in and check-out</h2>'
             . '<p>Rooms are available from the check-in time shown on the hotel page and must be vacated before the check-out time.</p>'
             . '<h2>Cancellation and changes</h2>'
             . '<p>Cancellation terms depend on the offer chosen: they are shown with each offer and in the booking summary. To cancel or change a booking, contact the hotel.</p>'

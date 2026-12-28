@@ -14,7 +14,7 @@ return static function (\PDO $db): void {
     }
 
     $stayEn = '<h3>Your stay</h3>'
-        . '<p>Reference: <strong>{reference}</strong><br>Arrival: {arrival}<br>Departure: {departure}<br>{nights} night(s) · {guests}</p>'
+        . '<p>Reference: <strong>{reference}</strong><br>Check-in: {arrival}<br>Check-out: {departure}<br>{nights} night(s) · {guests}</p>'
         . '{rooms}<p>{taxes}<strong>Total: {total}</strong><br>{payment}</p>';
     $stayFr = '<h3>Votre séjour</h3>'
         . '<p>Référence : <strong>{reference}</strong><br>Arrivée : {arrival}<br>Départ : {departure}<br>{nights} nuit(s) · {guests}</p>'

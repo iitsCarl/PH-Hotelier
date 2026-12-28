@@ -47,7 +47,7 @@ return static function (\PDO $db): void {
     }
 
     $stay = [
-        'en' => '<p>Hotel: <strong>{hotel}</strong><br>Arrival: {arrival}<br>Departure: {departure}<br>{nights} night(s) · {guests}</p>',
+        'en' => '<p>Hotel: <strong>{hotel}</strong><br>Check-in: {arrival}<br>Check-out: {departure}<br>{nights} night(s) · {guests}</p>',
         'fr' => '<p>Hôtel : <strong>{hotel}</strong><br>Arrivée : {arrival}<br>Départ : {departure}<br>{nights} nuit(s) · {guests}</p>'
     ];
     $templates = [

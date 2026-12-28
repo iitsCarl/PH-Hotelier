@@ -147,8 +147,8 @@ $maxUnits = $roomQuote !== null ? min($roomQuote->availableUnits, \DevCarl\Exten
                             $terms[] = ['mr-offer__strict', 'ban', ViewHelper::text('MR_NON_REFUNDABLE', 'Non-refundable')];
                         } elseif ($plan->freeCancellationDays !== null) {
                             $terms[] = ['mr-offer__flexible', 'check', $plan->freeCancellationDays === 0
-                                ? ViewHelper::text('MR_FREE_CANCELLATION_ARRIVAL', 'Free cancellation until the day of arrival')
-                                : sprintf(ViewHelper::text('MR_FREE_CANCELLATION', 'Free cancellation up to %d days before arrival'), $plan->freeCancellationDays)];
+                                ? ViewHelper::text('MR_FREE_CANCELLATION_ARRIVAL', 'Free cancellation until the day of check-in')
+                                : sprintf(ViewHelper::text('MR_FREE_CANCELLATION', 'Free cancellation up to %d days before check-in'), $plan->freeCancellationDays)];
                         }
                         if ($plan->description !== '') {
                             $terms[] = ['mr-offer__note', '', $plan->description];

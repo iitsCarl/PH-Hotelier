@@ -23,7 +23,7 @@ return static function (\PDO $db): void {
         'MR_PAYMENT_ARRIVAL_NOTE' => ['en' => 'Nothing to pay now: everything is paid at the hotel.', 'fr' => 'Rien à payer maintenant : tout se règle à l’hôtel.'],
         'MR_PAY_NOW' => ['en' => 'now', 'fr' => 'maintenant'],
         'MR_PAY_WITHIN_DAYS' => ['en' => 'within %d days', 'fr' => 'sous %d jours'],
-        'MR_PAY_BEFORE_ARRIVAL' => ['en' => 'before the arrival', 'fr' => 'avant l’arrivée'],
+        'MR_PAY_BEFORE_ARRIVAL' => ['en' => 'before check-in', 'fr' => 'avant l’arrivée'],
         'MR_PAY_AFTER_ACCEPTANCE' => ['en' => 'once the hotel accepts', 'fr' => 'après l’accord de l’hôtel'],
         'MR_REST_AT_HOTEL' => ['en' => '%s at the hotel', 'fr' => '%s à l’hôtel'],
         'MR_NOTHING_NOW' => ['en' => 'Nothing to pay now', 'fr' => 'Rien à payer maintenant'],
@@ -67,7 +67,7 @@ return static function (\PDO $db): void {
     }
 
     $stayEn = '<h3>Your stay</h3>'
-        . '<p>Reference: <strong>{reference}</strong><br>Arrival: {arrival}<br>Departure: {departure}<br>{nights} night(s) · {guests}</p>'
+        . '<p>Reference: <strong>{reference}</strong><br>Check-in: {arrival}<br>Check-out: {departure}<br>{nights} night(s) · {guests}</p>'
         . '{rooms}<p>{taxes}<strong>Total: {total}</strong><br>{payment}</p>';
     $stayFr = '<h3>Votre séjour</h3>'
         . '<p>Référence : <strong>{reference}</strong><br>Arrivée : {arrival}<br>Départ : {departure}<br>{nights} nuit(s) · {guests}</p>'

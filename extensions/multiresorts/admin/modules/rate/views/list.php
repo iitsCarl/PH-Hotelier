@@ -41,13 +41,13 @@ $ruleChips = static function (array $rule) use ($text, $dayList) {
     }
     if ($rule['closed_arrival'] !== null) {
         $chips[] = $rule['closed_arrival'] === []
-            ? ['success', $text('MR_RULE_ARRIVAL_ANY', 'Arrivals every day')]
-            : ['warning', sprintf($text('MR_RULE_NO_ARRIVAL', 'No arrival: %s'), $dayList($rule['closed_arrival']))];
+            ? ['success', $text('MR_RULE_ARRIVAL_ANY', 'Check-ins every day')]
+            : ['warning', sprintf($text('MR_RULE_NO_ARRIVAL', 'No check-in: %s'), $dayList($rule['closed_arrival']))];
     }
     if ($rule['closed_departure'] !== null) {
         $chips[] = $rule['closed_departure'] === []
-            ? ['success', $text('MR_RULE_DEPARTURE_ANY', 'Departures every day')]
-            : ['warning', sprintf($text('MR_RULE_NO_DEPARTURE', 'No departure: %s'), $dayList($rule['closed_departure']))];
+            ? ['success', $text('MR_RULE_DEPARTURE_ANY', 'Check-outs every day')]
+            : ['warning', sprintf($text('MR_RULE_NO_DEPARTURE', 'No check-out: %s'), $dayList($rule['closed_departure']))];
     }
     if ($rule['stop_sell'] !== null) {
         $chips[] = $rule['stop_sell'] ? ['danger', $text('MR_STOP_SELL', 'Closed to sale')] : ['success', $text('MR_OPEN_SALE', 'Open to sale')];
@@ -218,8 +218,8 @@ if (count($ratesHotels) > 1) {
                                             if ($cell['closed'] > 0) $tip[] = sprintf($text('MR_ROOMS_CLOSED', '%d closed'), $cell['closed']);
                                             if ($rules['min_stay'] !== null) $tip[] = sprintf($text('MR_RULE_MIN_STAY', 'Min. %d nights'), $rules['min_stay']);
                                             if ($rules['max_stay'] !== null) $tip[] = sprintf($text('MR_RULE_MAX_STAY', 'Max. %d nights'), $rules['max_stay']);
-                                            if ($rules['closed_arrival']) $tip[] = $text('MR_NO_ARRIVAL_DAY', 'No arrival this day');
-                                            if ($rules['closed_departure']) $tip[] = $text('MR_NO_DEPARTURE_DAY', 'No departure this day');
+                                            if ($rules['closed_arrival']) $tip[] = $text('MR_NO_ARRIVAL_DAY', 'No check-in this day');
+                                            if ($rules['closed_departure']) $tip[] = $text('MR_NO_DEPARTURE_DAY', 'No check-out this day');
                                             if ($rules['stop_sell']) $tip[] = $text('MR_STOP_SELL', 'Closed to sale');
                                             ?>
                                             <td class="<?php echo implode(' ', $classes); ?>" data-row="<?php echo $row; ?>" data-col="<?php echo (int) $col; ?>" title="<?php echo $e(implode("\n", $tip)); ?>">
@@ -635,7 +635,7 @@ if (count($ratesHotels) > 1) {
                             </div>
                         </div>
                         <div class="row g-3 mt-1">
-                            <?php foreach (['closed_arrival' => [$text('MR_ARRIVALS', 'Arrivals'), $text('MR_ARRIVAL_ANY', 'Every day'), $text('MR_ARRIVAL_SOME', 'Not on some days')], 'closed_departure' => [$text('MR_DEPARTURES', 'Departures'), $text('MR_DEPARTURE_ANY', 'Every day'), $text('MR_DEPARTURE_SOME', 'Not on some days')]] as $rule => [$label, $any, $some]): ?>
+                            <?php foreach (['closed_arrival' => [$text('MR_ARRIVALS', 'Check-ins'), $text('MR_ARRIVAL_ANY', 'Every day'), $text('MR_ARRIVAL_SOME', 'Not on some days')], 'closed_departure' => [$text('MR_DEPARTURES', 'Check-outs'), $text('MR_DEPARTURE_ANY', 'Every day'), $text('MR_DEPARTURE_SOME', 'Not on some days')]] as $rule => [$label, $any, $some]): ?>
                                 <div class="col-md-6" data-mr-days="<?php echo $rule; ?>">
                                     <label class="form-label small fw-semibold mb-1" for="mr-panel-<?php echo $rule; ?>"><?php echo $e($label); ?></label>
                                     <select class="form-select" id="mr-panel-<?php echo $rule; ?>" data-mr-days-mode>

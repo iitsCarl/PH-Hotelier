@@ -121,8 +121,8 @@ $step = max(7, intdiv($planningLength, 2));
             <?php if ($planningDesk['arrivals'] !== [] || $planningDesk['departures'] !== [] || $planningDesk['inhouse'] > 0): ?>
                 <section class="mr-desk mb-3" aria-label="<?php echo $e($format->dayDate($planningToday)); ?>">
                     <?php foreach ([
-                        'arrivals' => ['fa-arrow-right-to-bracket', $text('MR_TODAY_ARRIVALS', 'Arriving today')],
-                        'departures' => ['fa-arrow-right-from-bracket', $text('MR_TODAY_DEPARTURES', 'Leaving today')]
+                        'arrivals' => ['fa-arrow-right-to-bracket', $text('MR_TODAY_ARRIVALS', 'Checking in today')],
+                        'departures' => ['fa-arrow-right-from-bracket', $text('MR_TODAY_DEPARTURES', 'Checking out today')]
                     ] as $list => [$icon, $title]): ?>
                         <div class="mr-desk__list">
                             <h2 class="h6 mb-2"><i class="fa-light fa-fw <?php echo $icon; ?>" aria-hidden="true"></i> <?php echo $e($title); ?> <span class="badge rounded-pill bg-light text-dark"><?php echo count($planningDesk[$list]); ?></span></h2>
@@ -219,9 +219,9 @@ $step = max(7, intdiv($planningLength, 2));
                             <div class="mr-pl-stat is-<?php echo $level; ?>" style="grid-row:3;grid-column:<?php echo 2 + $index; ?>"><?php echo $day['occupancy'] === null ? '–' : (int) $day['occupancy'] . '<small>%</small>'; ?></div>
                         <?php endforeach; ?>
 
-                        <div class="mr-pl-label mr-pl-label--stat" style="grid-row:4"><?php echo $e($text('MR_ARRIVALS_DEPARTURES', 'Arrivals · departures')); ?></div>
+                        <div class="mr-pl-label mr-pl-label--stat" style="grid-row:4"><?php echo $e($text('MR_ARRIVALS_DEPARTURES', 'Check-ins · check-outs')); ?></div>
                         <?php foreach ($days as $index => $day): ?>
-                            <div class="mr-pl-moves" style="grid-row:4;grid-column:<?php echo 2 + $index; ?>" title="<?php echo $e(sprintf($text('MR_ARRIVALS_DEPARTURES_COUNT', '%1$d arrival(s), %2$d departure(s)'), $day['arrivals'], $day['departures'])); ?>">
+                            <div class="mr-pl-moves" style="grid-row:4;grid-column:<?php echo 2 + $index; ?>" title="<?php echo $e(sprintf($text('MR_ARRIVALS_DEPARTURES_COUNT', '%1$d check-in(s), %2$d check-out(s)'), $day['arrivals'], $day['departures'])); ?>">
                                 <span class="is-in<?php echo $day['arrivals'] === 0 ? ' is-zero' : ''; ?>"><?php echo (int) $day['arrivals']; ?></span>
                                 <span class="is-out<?php echo $day['departures'] === 0 ? ' is-zero' : ''; ?>"><?php echo (int) $day['departures']; ?></span>
                             </div>

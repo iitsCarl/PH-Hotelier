@@ -94,7 +94,7 @@ html.dark .pms-hk .pms-occ-box { background: var(--gogo-subtle, rgba(255, 255, 2
                                     <div class="pms-occ-box">
                                         <i class="fa-light fa-bed me-1 text-primary"></i>
                                         Occupied by <strong><a href="module=booking&amp;view=form&amp;id=<?php echo (int) $occ['booking_id']; ?>" class="text-decoration-none"><?php echo $e(trim(($occ['firstname'] ?? '') . ' ' . ($occ['lastname'] ?? '')) ?: 'Guest'); ?></a></strong>
-                                        <div class="text-muted mt-1">Departs <?php echo $e(gmdate('M j, Y', (int) $occ['departure'])); ?> · <?php echo $e($occ['reference']); ?></div>
+                                        <div class="text-muted mt-1">Check-out <?php echo $e(gmdate('M j, Y', (int) $occ['departure'])); ?> · <?php echo $e($occ['reference']); ?></div>
                                     </div>
                                 <?php else: ?>
                                     <div class="pms-occ-box text-muted"><i class="fa-light fa-door-open me-1"></i> Vacant today</div>

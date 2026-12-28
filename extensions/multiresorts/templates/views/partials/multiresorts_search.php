@@ -68,7 +68,7 @@ $searchCalendarData = $searchCalendar !== null
                 </select>
             </div>
         <?php endif; ?>
-        <div class="mr-field mr-field--dates" data-mr-dates data-locale="<?php echo HtmlUtils::escape(defined('PMS_LANG_TAG') ? (string) PMS_LANG_TAG : 'en'); ?>" data-nights="<?php echo $t('MR_N_NIGHTS', '%d nights'); ?>" data-night="<?php echo $t('MR_N_NIGHT', '%d night'); ?>" data-placeholder="<?php echo $t('MR_CHOOSE_STAY_DATES', 'Arrival – departure'); ?>"<?php echo $searchCalendarData; ?>>
+        <div class="mr-field mr-field--dates" data-mr-dates data-locale="<?php echo HtmlUtils::escape(defined('PMS_LANG_TAG') ? (string) PMS_LANG_TAG : 'en'); ?>" data-nights="<?php echo $t('MR_N_NIGHTS', '%d nights'); ?>" data-night="<?php echo $t('MR_N_NIGHT', '%d night'); ?>" data-placeholder="<?php echo $t('MR_CHOOSE_STAY_DATES', 'Check-in – check-out'); ?>"<?php echo $searchCalendarData; ?>>
             <label for="<?php echo $searchId; ?>-arrival"><i class="fa-light fa-calendar" aria-hidden="true"></i> <?php echo $t('MR_STAY_DATES', 'Dates of stay'); ?></label>
             <div class="mr-field__pair">
                 <input type="date" id="<?php echo $searchId; ?>-arrival" name="arrival" value="<?php echo HtmlUtils::escape($search->arrival); ?>" min="<?php echo HtmlUtils::escape($searchToday); ?>" aria-label="<?php echo $t('MR_CHECK_IN', 'Check-in'); ?>" required data-mr-arrival>

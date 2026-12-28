@@ -23,7 +23,7 @@ A modern, Philippine-ready hotel & resort booking system with a public booking w
 
 - **Guest Booking Website** — Live availability search, room quick-view modal, extras, activities, promo codes, guest account area, and online cancellation.
 - **Single ↔ Multi-Resort Switch** — Toggle between a single hotel/resort and a multi-property marketplace under **Settings → General**.
-- **Front Desk & Stay Lifecycle** — Today's Arrivals, Departures, In-House, Pending, Cash Today shift card, and 1-click Check-In / Check-Out / No-Show.
+- **Front Desk & Stay Lifecycle** — Today's Check-ins, Check-outs, In-House, Pending, Cash Today shift card, and 1-click Check-In / Check-Out / No-Show.
 - **Housekeeping Board** — Track every room unit (`Clean`, `Dirty`, `Inspected`, `Out of Order`); rooms auto-mark `Dirty` on checkout.
 - **Official Receipts & PH SC/PWD** — Printable BIR-style folio (`OR-YYYY-NNNNN`), incidental room charges, 12% VAT breakdown, RA 9994 / RA 10754 20% discount + VAT exemption, and SVG verification code.
 - **Reports & CSV Export** — Occupancy %, ADR, RevPAR, Collections by method, Booking Sources, Cancellation Rate, and 1-click CSV download.

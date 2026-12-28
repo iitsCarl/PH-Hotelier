@@ -9,7 +9,7 @@ return static function (\PDO $db): void {
     $texts = [
         // Search bar and hotel results
         'MR_STAY_DATES' => ['en' => 'Dates of stay', 'fr' => 'Dates du séjour'],
-        'MR_CHOOSE_STAY_DATES' => ['en' => 'Arrival – departure', 'fr' => 'Arrivée – départ'],
+        'MR_CHOOSE_STAY_DATES' => ['en' => 'Check-in – check-out', 'fr' => 'Arrivée – départ'],
         'MR_SEARCH_SUBMIT' => ['en' => 'Search', 'fr' => 'Rechercher'],
         'MR_AGES_HINT' => ['en' => 'Age of the children at the end of the stay:', 'fr' => 'Âge des enfants à la fin du séjour :'],
         'MR_AGE_YEARS' => ['en' => '%d years', 'fr' => '%d ans'],

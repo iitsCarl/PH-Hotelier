@@ -20,7 +20,7 @@ $priced = $editEvaluation['priced'];
 $isNew = $editBooking === null;
 $errorTexts = [
     'MR_ERROR_DATE' => 'Choose a date.',
-    'MR_ERROR_NIGHTS' => 'The departure must follow the arrival (90 nights at most).',
+    'MR_ERROR_NIGHTS' => 'The check-out must follow the check-in (90 nights at most).',
     'MR_ERROR_GUEST_NAME' => 'Give the name of the guest or of the company.',
     'MR_ERROR_EMAIL' => 'This e-mail address is not valid.',
     'MR_ERROR_AMOUNT' => 'Type an amount, for example 120 or 99.50.',
@@ -240,12 +240,12 @@ $contentHeaderActions = $isNew
                                         </div>
                                     <?php endif; ?>
                                     <div class="col-sm-6 col-md-4">
-                                        <label class="form-label" for="mr-edit-arrival"><?php echo $e($text('MR_ARRIVAL', 'Arrival')); ?></label>
+                                        <label class="form-label" for="mr-edit-arrival"><?php echo $e($text('MR_ARRIVAL', 'Check-in')); ?></label>
                                         <input type="date" id="mr-edit-arrival" name="arrival" class="form-control<?php echo $invalid('arrival'); ?>" value="<?php echo $e($draft['arrival']); ?>" required>
                                         <?php echo $feedback('arrival'); ?>
                                     </div>
                                     <div class="col-sm-6 col-md-4">
-                                        <label class="form-label" for="mr-edit-departure"><?php echo $e($text('MR_DEPARTURE', 'Departure')); ?></label>
+                                        <label class="form-label" for="mr-edit-departure"><?php echo $e($text('MR_DEPARTURE', 'Check-out')); ?></label>
                                         <input type="date" id="mr-edit-departure" name="departure" class="form-control<?php echo $invalid('departure'); ?>" value="<?php echo $e($draft['departure']); ?>" required>
                                         <?php echo $feedback('departure'); ?>
                                     </div>

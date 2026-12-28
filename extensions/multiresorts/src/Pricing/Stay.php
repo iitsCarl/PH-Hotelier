@@ -49,7 +49,7 @@ final class Stay
             }
         }
         if ($arrival < $bookingDate) {
-            throw new \InvalidArgumentException('The arrival date is in the past.');
+            throw new \InvalidArgumentException('The check-in date is in the past.');
         }
         $nights = self::daysBetween($arrival, $departure);
         if ($nights < 1 || $nights > self::MAX_NIGHTS) {

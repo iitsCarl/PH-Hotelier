@@ -12,7 +12,7 @@
             kind: 'checkin',
             icon: 'fa-right-to-bracket',
             defaultTime: '15:00',
-            hint: 'Standard guest arrival time',
+            hint: 'Standard guest check-in time',
             presets: ['12:00', '13:00', '14:00', '15:00', '16:00']
         },
         {
@@ -20,7 +20,7 @@
             kind: 'checkout',
             icon: 'fa-right-from-bracket',
             defaultTime: '11:00',
-            hint: 'Standard guest departure time',
+            hint: 'Standard guest check-out time',
             presets: ['09:00', '10:00', '11:00', '12:00', '13:00']
         }
     ];

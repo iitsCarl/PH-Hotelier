@@ -127,7 +127,7 @@ html.dark .pms-board .pms-pills .nav-link.active { background: #f59e2d; color: #
             <?php
             $contentHeaderTitle = 'Front Desk Board';
             $contentHeaderIcon = 'bell-concierge';
-            $contentHeaderSubtitle = '<p class="text-muted small mb-0">Live arrivals, departures, in-house stays, and cash shift summary for <strong>' . $e($format->dayDate($date)) . '</strong>.</p>';
+            $contentHeaderSubtitle = '<p class="text-muted small mb-0">Live check-ins, check-outs, in-house stays, and cash shift summary for <strong>' . $e($format->dayDate($date)) . '</strong>.</p>';
             $contentHeaderActions = '<form method="get" action="" class="d-inline-flex align-items-center gap-2">'
                 . '<input type="hidden" name="module" value="booking"><input type="hidden" name="view" value="frontdesk">'
                 . '<input type="date" name="date" value="' . $e($date) . '" class="form-control form-control-sm" onchange="this.form.submit()">'
@@ -142,11 +142,11 @@ html.dark .pms-board .pms-pills .nav-link.active { background: #f59e2d; color: #
             <div class="pms-kpi-grid">
                 <div class="pms-kpi pms-kpi--arr">
                     <span class="pms-kpi__icon"><i class="fa-light fa-arrow-right-to-bracket"></i></span>
-                    <div><div class="pms-kpi__label">Arrivals</div><div class="pms-kpi__val"><?php echo count($arrivals); ?></div></div>
+                    <div><div class="pms-kpi__label">Check-ins</div><div class="pms-kpi__val"><?php echo count($arrivals); ?></div></div>
                 </div>
                 <div class="pms-kpi pms-kpi--dep">
                     <span class="pms-kpi__icon"><i class="fa-light fa-arrow-right-from-bracket"></i></span>
-                    <div><div class="pms-kpi__label">Departures</div><div class="pms-kpi__val"><?php echo count($departures); ?></div></div>
+                    <div><div class="pms-kpi__label">Check-outs</div><div class="pms-kpi__val"><?php echo count($departures); ?></div></div>
                 </div>
                 <div class="pms-kpi pms-kpi--in">
                     <span class="pms-kpi__icon"><i class="fa-light fa-bed"></i></span>
@@ -165,10 +165,10 @@ html.dark .pms-board .pms-pills .nav-link.active { background: #f59e2d; color: #
             <div class="card pms-card mb-4">
                 <ul class="nav nav-pills pms-pills" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#fd-arrivals" type="button" role="tab">Arrivals <span class="badge bg-light text-dark ms-1"><?php echo count($arrivals); ?></span></button>
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#fd-arrivals" type="button" role="tab">Check-ins <span class="badge bg-light text-dark ms-1"><?php echo count($arrivals); ?></span></button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#fd-departures" type="button" role="tab">Departures <span class="badge bg-light text-dark ms-1"><?php echo count($departures); ?></span></button>
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#fd-departures" type="button" role="tab">Check-outs <span class="badge bg-light text-dark ms-1"><?php echo count($departures); ?></span></button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link" data-bs-toggle="tab" data-bs-target="#fd-inhouse" type="button" role="tab">In House <span class="badge bg-light text-dark ms-1"><?php echo count($inHouse); ?></span></button>

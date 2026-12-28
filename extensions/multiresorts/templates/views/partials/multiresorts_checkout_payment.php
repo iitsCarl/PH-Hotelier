@@ -20,7 +20,7 @@ $paymentRupees = $paymentRupees ?? null;
         $online = PaymentMethod::isOnline($method);
         $when = $isRequest
             ? $t('MR_PAY_AFTER_ACCEPTANCE', 'once the hotel accepts')
-            : ($online ? $t('MR_PAY_NOW', 'now') : ($paymentDays > 0 ? sprintf($t('MR_PAY_WITHIN_DAYS', 'within %d days'), $paymentDays) : $t('MR_PAY_BEFORE_ARRIVAL', 'before the arrival')));
+            : ($online ? $t('MR_PAY_NOW', 'now') : ($paymentDays > 0 ? sprintf($t('MR_PAY_WITHIN_DAYS', 'within %d days'), $paymentDays) : $t('MR_PAY_BEFORE_ARRIVAL', 'before check-in')));
         $button = $isRequest
             ? $t('MR_SEND_REQUEST', 'Send my booking request')
             : ($online && $due > 0 ? sprintf($t('MR_PAY_AND_BOOK', 'Pay %s and book'), strip_tags(ViewHelper::cents($due))) : $t('MR_CONFIRM_BOOKING', 'Confirm my booking') . ' · ' . strip_tags(ViewHelper::cents($quote->total))); ?>
