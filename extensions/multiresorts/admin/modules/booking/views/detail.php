@@ -237,32 +237,301 @@ $stageBadgeHtml = match ($stayStage) {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 1.1rem 1.25rem;
+    padding: 1.15rem 1.35rem;
+    background: linear-gradient(135deg, rgba(124, 58, 237, .04), rgba(16, 185, 129, .03));
     border-bottom: 1px solid rgba(15, 23, 42, .07);
 }
 .mr-bk-detail .mr-bk-stay-dates {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .85rem;
+    gap: .75rem;
+    flex: 1 1 auto;
 }
 .mr-bk-detail .mr-bk-date-chip {
-    padding: .5rem .85rem;
-    border-radius: .7rem;
-    background: var(--bs-tertiary-bg, #f1f5f9);
-    border: 1px solid rgba(15, 23, 42, .06);
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: .62rem .95rem;
+    border-radius: .85rem;
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, .08);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .04);
+    min-width: 170px;
+}
+.mr-bk-detail .mr-bk-date-chip__icon {
+    width: 34px;
+    height: 34px;
+    border-radius: .65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(124, 58, 237, .1);
+    color: var(--theme-color-1, #7c3aed);
+    font-size: .92rem;
+    flex-shrink: 0;
+}
+.mr-bk-detail .mr-bk-date-chip__icon--out {
+    background: rgba(245, 158, 11, .14);
+    color: #b45309;
 }
 .mr-bk-detail .mr-bk-date-chip small {
     display: block;
-    font-size: .68rem;
-    font-weight: 700;
-    letter-spacing: .06em;
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .07em;
     text-transform: uppercase;
     color: var(--bs-secondary-color, #64748b);
+    line-height: 1.2;
 }
 .mr-bk-detail .mr-bk-date-chip strong {
+    display: block;
     font-size: .92rem;
+    font-weight: 800;
     color: var(--bs-body-color, #0f172a);
+    line-height: 1.25;
+}
+.mr-bk-detail .mr-bk-date-chip__time {
+    display: block;
+    font-size: .72rem;
+    color: #64748b;
+    margin-top: 1px;
+}
+.mr-bk-detail .mr-bk-nights-connector {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .3rem .75rem;
+    border-radius: 999px;
+    background: rgba(124, 58, 237, .09);
+    color: var(--theme-color-1, #7c3aed);
+    font-size: .75rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.mr-bk-detail .mr-bk-bill-sec {
+    padding: .85rem 1.35rem .35rem;
+}
+.mr-bk-detail .mr-bk-bill-sec + .mr-bk-bill-sec {
+    border-top: 1px dashed rgba(15, 23, 42, .12);
+}
+.mr-bk-detail .mr-bk-bill-sec__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-bottom: .55rem;
+}
+.mr-bk-detail .mr-bk-bill-sec__title {
+    font-size: .7rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+}
+.mr-bk-detail .mr-bk-bill-sec__sub {
+    font-size: .78rem;
+    font-weight: 700;
+    color: #334155;
+}
+.mr-bk-detail .mr-bk-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .68rem 0;
+    border-bottom: 1px solid rgba(15, 23, 42, .055);
+}
+.mr-bk-detail .mr-bk-line:last-child {
+    border-bottom: 0;
+}
+.mr-bk-detail .mr-bk-line__left {
+    display: flex;
+    align-items: center;
+    gap: .78rem;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.mr-bk-detail .mr-bk-line__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: .7rem;
+    flex: 0 0 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: .9rem;
+    background: #f1f5f9;
+    color: #475569;
+}
+.mr-bk-detail .mr-bk-line__icon--room {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    background: rgba(124, 58, 237, .11);
+    color: var(--theme-color-1, #7c3aed);
+    font-size: 1rem;
+}
+.mr-bk-detail .mr-bk-line__icon--tax {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+    background: rgba(100, 116, 139, .1);
+    color: #64748b;
+    font-size: .82rem;
+}
+.mr-bk-detail .mr-bk-line__icon--discount {
+    background: rgba(16, 185, 129, .14);
+    color: #047857;
+}
+.mr-bk-detail .mr-bk-line__body {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+.mr-bk-detail .mr-bk-line__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem;
+    font-size: .92rem;
+    font-weight: 700;
+    color: var(--bs-body-color, #0f172a);
+    line-height: 1.3;
+}
+.mr-bk-detail .mr-bk-line__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .75rem;
+    font-size: .78rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+.mr-bk-detail .mr-bk-line__amt {
+    text-align: right;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.mr-bk-detail .mr-bk-line__amt strong {
+    display: block;
+    font-size: .94rem;
+    font-weight: 800;
+    color: var(--bs-body-color, #0f172a);
+}
+.mr-bk-detail .mr-bk-line__amt small {
+    display: block;
+    font-size: .72rem;
+    color: #64748b;
+}
+.mr-bk-detail .mr-bk-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: .16rem .5rem;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+.mr-bk-detail .mr-bk-chip--unit {
+    background: rgba(124, 58, 237, .12);
+    color: var(--theme-color-1, #7c3aed);
+}
+.mr-bk-detail .mr-bk-chip--neutral {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid rgba(15, 23, 42, .08);
+}
+.mr-bk-detail .mr-bk-chip--ok {
+    background: rgba(16, 185, 129, .14);
+    color: #047857;
+}
+.mr-bk-detail .mr-bk-chip--warn {
+    background: rgba(245, 158, 11, .16);
+    color: #b45309;
+}
+.mr-bk-detail .mr-bk-total-panel {
+    margin: .5rem 1.35rem 1.25rem;
+    padding: 1rem 1.15rem;
+    border-radius: .95rem;
+    background: linear-gradient(135deg, rgba(124, 58, 237, .07), rgba(124, 58, 237, .03));
+    border: 1px solid rgba(124, 58, 237, .18);
+}
+.mr-bk-detail .mr-bk-total-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.mr-bk-detail .mr-bk-total-main__lbl {
+    font-size: .78rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--theme-color-1, #7c3aed);
+}
+.mr-bk-detail .mr-bk-total-main__hint {
+    font-size: .75rem;
+    color: #64748b;
+    margin-top: 2px;
+}
+.mr-bk-detail .mr-bk-total-main__val {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--bs-body-color, #0f172a);
+    white-space: nowrap;
+}
+.mr-bk-detail .mr-bk-settle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+    margin-top: .85rem;
+    padding-top: .85rem;
+    border-top: 1px dashed rgba(124, 58, 237, .24);
+}
+.mr-bk-detail .mr-bk-settle-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    padding: .62rem .85rem;
+    border-radius: .7rem;
+    background: #fff;
+    border: 1px solid rgba(15, 23, 42, .07);
+}
+.mr-bk-detail .mr-bk-settle-box small {
+    font-size: .72rem;
+    font-weight: 700;
+    color: #64748b;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+}
+.mr-bk-detail .mr-bk-settle-box strong {
+    font-size: .92rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+.mr-bk-detail .mr-bk-settle-box--paid {
+    background: rgba(16, 185, 129, .08);
+    border-color: rgba(16, 185, 129, .24);
+}
+.mr-bk-detail .mr-bk-settle-box--due {
+    background: rgba(245, 158, 11, .09);
+    border-color: rgba(245, 158, 11, .28);
+}
+@media (max-width: 575.98px) {
+    .mr-bk-detail .mr-bk-settle-grid {
+        grid-template-columns: 1fr;
+    }
+    .mr-bk-detail .mr-bk-date-chip {
+        min-width: 0;
+        flex: 1 1 140px;
+    }
 }
 .mr-bk-detail .mr-bk-table th {
     font-size: .74rem;
@@ -444,8 +713,37 @@ html.dark .mr-bk-detail .mr-bk-ref {
 }
 html.dark .mr-bk-detail .mr-bk-kpi__value,
 html.dark .mr-bk-detail .mr-bk-date-chip strong,
-html.dark .mr-bk-detail .mr-bk-card__title {
+html.dark .mr-bk-detail .mr-bk-card__title,
+html.dark .mr-bk-detail .mr-bk-line__title,
+html.dark .mr-bk-detail .mr-bk-line__amt strong,
+html.dark .mr-bk-detail .mr-bk-total-main__val {
     color: var(--gogo-text-strong, #f8fafc);
+}
+html.dark .mr-bk-detail .mr-bk-bill-sec + .mr-bk-bill-sec,
+html.dark .mr-bk-detail .mr-bk-line {
+    border-color: rgba(255, 255, 255, .08);
+}
+html.dark .mr-bk-detail .mr-bk-line__icon,
+html.dark .mr-bk-detail .mr-bk-chip--neutral,
+html.dark .mr-bk-detail .mr-bk-settle-box {
+    background: rgba(255, 255, 255, .06);
+    border-color: rgba(255, 255, 255, .1);
+    color: #cbd5e1;
+}
+html.dark .mr-bk-detail .mr-bk-total-panel {
+    background: rgba(167, 139, 250, .1);
+    border-color: rgba(167, 139, 250, .28);
+}
+html.dark .mr-bk-detail .mr-bk-bill-sec__sub {
+    color: #cbd5e1;
+}
+html.dark .mr-bk-detail .mr-bk-settle-box--paid {
+    background: rgba(16, 185, 129, .14);
+    border-color: rgba(16, 185, 129, .32);
+}
+html.dark .mr-bk-detail .mr-bk-settle-box--due {
+    background: rgba(245, 158, 11, .14);
+    border-color: rgba(245, 158, 11, .34);
 }
 html.dark .mr-bk-detail .mr-bk-table tfoot .mr-bk-total-row th,
 html.dark .mr-bk-detail .mr-bk-table tfoot .mr-bk-total-row td {
@@ -592,112 +890,302 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                 <!-- Main Column -->
                 <div class="col-xl-8">
                     <!-- Stay & Charge Breakdown -->
+                    <?php
+                    $bkNights = max(1, (int) $booking['nights']);
+                    $bkRooms = is_array($booking['rooms'] ?? null) ? $booking['rooms'] : [];
+                    $bkServices = is_array($booking['services'] ?? null) ? $booking['services'] : [];
+                    $bkActivities = is_array($booking['activities'] ?? null) ? $booking['activities'] : [];
+                    $bkTaxes = is_array($booking['taxes'] ?? null) ? $booking['taxes'] : [];
+                    $bkDiscount = (float) ($booking['discount_amount'] ?? 0);
+
+                    $roomsSubtotal = 0.0;
+                    foreach ($bkRooms as $rmTmp) {
+                        $roomsSubtotal += (float) ($rmTmp['amount'] ?? 0);
+                    }
+                    $servicesSubtotal = 0.0;
+                    foreach ($bkServices as $svTmp) {
+                        $servicesSubtotal += (float) ($svTmp['amount'] ?? 0);
+                    }
+                    $activitiesSubtotal = 0.0;
+                    foreach ($bkActivities as $acTmp) {
+                        $activitiesSubtotal += (float) ($acTmp['amount'] ?? 0);
+                    }
+                    $includedTaxTotal = 0.0;
+                    foreach ($bkTaxes as $txTmp) {
+                        if ((int) ($txTmp['included'] ?? 0) === 1) {
+                            $includedTaxTotal += (float) ($txTmp['amount'] ?? 0);
+                        }
+                    }
+
+                    $bkFmtGuests = static function (int $adults, array $childAges = []): string {
+                        $parts = [];
+                        if ($adults > 0) {
+                            $parts[] = $adults . ' ' . ($adults === 1 ? 'adult' : 'adults');
+                        }
+                        $childCount = count($childAges);
+                        if ($childCount > 0) {
+                            $parts[] = $childCount . ' ' . ($childCount === 1 ? 'child' : 'children');
+                        }
+                        return $parts !== [] ? implode(', ', $parts) : '—';
+                    };
+                    $bkServiceIcon = static function (string $title): string {
+                        $t = strtolower($title);
+                        if (strpos($t, 'clean') !== false || strpos($t, 'housekeep') !== false) return 'fa-broom';
+                        if (strpos($t, 'breakfast') !== false || strpos($t, 'dinner') !== false || strpos($t, 'lunch') !== false || strpos($t, 'meal') !== false || strpos($t, 'food') !== false) return 'fa-utensils';
+                        if (strpos($t, 'park') !== false || strpos($t, 'shuttle') !== false || strpos($t, 'transfer') !== false || strpos($t, 'car') !== false || strpos($t, 'airport') !== false) return 'fa-car';
+                        if (strpos($t, 'pet') !== false || strpos($t, 'dog') !== false || strpos($t, 'cat') !== false) return 'fa-paw';
+                        if (strpos($t, 'towel') !== false || strpos($t, 'linen') !== false || strpos($t, 'spa') !== false || strpos($t, 'massage') !== false) return 'fa-sparkles';
+                        return 'fa-bell-concierge';
+                    };
+                    $bkCheckInTime = trim((string) ($bookingHotel['checkin_time'] ?? $bookingHotel['check_in'] ?? ''));
+                    $bkCheckOutTime = trim((string) ($bookingHotel['checkout_time'] ?? $bookingHotel['check_out'] ?? ''));
+                    ?>
                     <div class="card mr-bk-card mb-4">
                         <div class="mr-bk-card__head">
-                            <h2 class="mr-bk-card__title"><i class="fa-light fa-hotel" aria-hidden="true"></i> <?php echo $e($bookingHotel['title']); ?></h2>
-                            <span class="badge bg-light text-dark border"><?php echo $e(sprintf((int) $booking['nights'] > 1 ? $text('MR_NIGHTS', '%d nights') : $text('MR_NIGHT', '%d night'), (int) $booking['nights'])); ?></span>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <h2 class="mr-bk-card__title"><i class="fa-light fa-hotel" aria-hidden="true"></i> <?php echo $e($bookingHotel['title']); ?></h2>
+                                <span class="mr-bk-chip mr-bk-chip--neutral">Stay &amp; Billing Summary</span>
+                            </div>
+                            <?php if (!$imported): ?>
+                                <span class="mr-bk-chip <?php echo $balanceCents <= 0 ? 'mr-bk-chip--ok' : 'mr-bk-chip--warn'; ?>">
+                                    <i class="fa-light <?php echo $balanceCents <= 0 ? 'fa-circle-check' : 'fa-clock'; ?> me-1" aria-hidden="true"></i>
+                                    <?php echo $balanceCents <= 0 ? 'Paid in full' : 'Balance due'; ?>
+                                </span>
+                            <?php endif; ?>
                         </div>
+
                         <div class="mr-bk-stay-banner">
                             <div class="mr-bk-stay-dates">
                                 <div class="mr-bk-date-chip">
-                                    <small><?php echo $e($text('MR_ARRIVAL', 'Check-in')); ?></small>
-                                    <strong><?php echo $e($format->dayDate($arrival)); ?> <?php echo (int) substr($arrival, 0, 4); ?></strong>
+                                    <span class="mr-bk-date-chip__icon" aria-hidden="true"><i class="fa-light fa-calendar-days"></i></span>
+                                    <div>
+                                        <small><?php echo $e($text('MR_ARRIVAL', 'Check-in')); ?></small>
+                                        <strong><?php echo $e($format->dayDate($arrival)); ?> <?php echo (int) substr($arrival, 0, 4); ?></strong>
+                                        <?php if ($bkCheckInTime !== ''): ?>
+                                            <span class="mr-bk-date-chip__time">From <?php echo $e($formatClock($bkCheckInTime)); ?></span>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
-                                <i class="fa-light fa-arrow-right text-muted" aria-hidden="true"></i>
+                                <span class="mr-bk-nights-connector">
+                                    <i class="fa-light fa-arrow-right" aria-hidden="true"></i>
+                                    <?php echo $e($bkNights . ' ' . ($bkNights === 1 ? 'night' : 'nights')); ?>
+                                </span>
                                 <div class="mr-bk-date-chip">
-                                    <small><?php echo $e($text('MR_DEPARTURE', 'Check-out')); ?></small>
-                                    <strong><?php echo $e($format->dayDate($departure)); ?> <?php echo (int) substr($departure, 0, 4); ?></strong>
+                                    <span class="mr-bk-date-chip__icon mr-bk-date-chip__icon--out" aria-hidden="true"><i class="fa-light fa-calendar-days"></i></span>
+                                    <div>
+                                        <small><?php echo $e($text('MR_DEPARTURE', 'Check-out')); ?></small>
+                                        <strong><?php echo $e($format->dayDate($departure)); ?> <?php echo (int) substr($departure, 0, 4); ?></strong>
+                                        <?php if ($bkCheckOutTime !== ''): ?>
+                                            <span class="mr-bk-date-chip__time">Until <?php echo $e($formatClock($bkCheckOutTime)); ?></span>
+                                        <?php endif; ?>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="table-responsive">
-                            <table class="table mr-bk-table mb-0 align-middle">
-                                <thead>
-                                    <tr>
-                                        <th><?php echo $e($text('MR_ROOM', 'Room')); ?></th>
-                                        <th><?php echo $e($text('MR_OFFER', 'Offer')); ?></th>
-                                        <th><?php echo $e($text('MR_GUESTS', 'Guests')); ?></th>
-                                        <th class="text-end"><?php echo $e($text('MR_AMOUNT', 'Amount')); ?></th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($booking['rooms'] as $room):
-                                        $planTitle = (string) $room['rate_plan_title'];
-                                        $nonRefundLabel = (string) $text('MR_NON_REFUNDABLE', 'Non-refundable');
-                                        $showNonRefundBadge = !(int) $room['refundable'] && $normalizeText($planTitle) !== $normalizeText($nonRefundLabel); ?>
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex flex-wrap align-items-center gap-2">
-                                                    <strong><?php echo $e($room['room_title']); ?></strong>
-                                                    <?php if ($room['unit'] !== null && isset($bookingUnits[(int) $room['id_room']][(int) $room['unit']])): ?>
-                                                        <span class="mr-bk-room-badge"><?php echo $e($bookingUnits[(int) $room['id_room']][(int) $room['unit']]); ?></span>
-                                                    <?php elseif ($room['unit'] === null): ?>
-                                                        <span class="badge bg-warning text-dark"><?php echo $e($text('MR_TO_PLACE', 'To place')); ?></span>
+                        <!-- Section 1: Rooms & Accommodation -->
+                        <div class="mr-bk-bill-sec">
+                            <div class="mr-bk-bill-sec__head">
+                                <span class="mr-bk-bill-sec__title">
+                                    <i class="fa-light fa-bed" aria-hidden="true"></i>
+                                    Room<?php echo count($bkRooms) === 1 ? '' : 's'; ?> &amp; Accommodation (<?php echo count($bkRooms); ?>)
+                                </span>
+                                <?php if (count($bkRooms) > 0): ?>
+                                    <span class="mr-bk-bill-sec__sub">Subtotal: <?php echo $e($amount($roomsSubtotal)); ?></span>
+                                <?php endif; ?>
+                            </div>
+                            <?php foreach ($bkRooms as $room):
+                                $planTitle = (string) $room['rate_plan_title'];
+                                $nonRefundLabel = (string) $text('MR_NON_REFUNDABLE', 'Non-refundable');
+                                $isNonRefund = !(int) $room['refundable'];
+                                $rmAmount = (float) ($room['amount'] ?? 0);
+                                $perNight = $bkNights > 0 ? $rmAmount / $bkNights : $rmAmount;
+                                $childAges = is_array($room['children_ages'] ?? null) ? $room['children_ages'] : [];
+                                $guestText = ($imported && (int) $room['adults'] === 0) ? '—' : $bkFmtGuests((int) $room['adults'], $childAges);
+                            ?>
+                                <div class="mr-bk-line">
+                                    <div class="mr-bk-line__left">
+                                        <span class="mr-bk-line__icon mr-bk-line__icon--room" aria-hidden="true"><i class="fa-light fa-bed"></i></span>
+                                        <div class="mr-bk-line__body">
+                                            <div class="mr-bk-line__title">
+                                                <span><?php echo $e($room['room_title']); ?></span>
+                                                <?php if ($room['unit'] !== null && isset($bookingUnits[(int) $room['id_room']][(int) $room['unit']])): ?>
+                                                    <span class="mr-bk-chip mr-bk-chip--unit">Unit <?php echo $e($bookingUnits[(int) $room['id_room']][(int) $room['unit']]); ?></span>
+                                                <?php elseif ($room['unit'] === null): ?>
+                                                    <span class="mr-bk-chip mr-bk-chip--warn"><?php echo $e($text('MR_TO_PLACE', 'To place')); ?></span>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div class="mr-bk-line__meta">
+                                                <span><i class="fa-light fa-users me-1" aria-hidden="true"></i><?php echo $e($guestText); ?></span>
+                                                <span><i class="fa-light fa-shield-check me-1" aria-hidden="true"></i><?php echo $e($planTitle !== '' ? $planTitle : ($isNonRefund ? $nonRefundLabel : 'Standard rate')); ?></span>
+                                                <?php if ($isNonRefund && $normalizeText($planTitle) !== $normalizeText($nonRefundLabel)): ?>
+                                                    <span class="mr-bk-chip mr-bk-chip--neutral"><?php echo $e($nonRefundLabel); ?></span>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mr-bk-line__amt">
+                                        <strong><?php echo $e($amount($rmAmount)); ?></strong>
+                                        <small><?php echo $e($amount($perNight)); ?> &times; <?php echo $bkNights; ?> night<?php echo $bkNights === 1 ? '' : 's'; ?></small>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <!-- Section 2: Add-ons & Services -->
+                        <?php if ($bkServices !== []): ?>
+                            <div class="mr-bk-bill-sec">
+                                <div class="mr-bk-bill-sec__head">
+                                    <span class="mr-bk-bill-sec__title">
+                                        <i class="fa-light fa-bell-concierge" aria-hidden="true"></i>
+                                        Add-ons &amp; Services (<?php echo count($bkServices); ?>)
+                                    </span>
+                                    <span class="mr-bk-bill-sec__sub">Subtotal: <?php echo $e($amount($servicesSubtotal)); ?></span>
+                                </div>
+                                <?php foreach ($bkServices as $service):
+                                    $qty = max(1, (int) ($service['quantity'] ?? 1));
+                                    $svAmt = (float) ($service['amount'] ?? 0);
+                                    $unitAmt = $qty > 1 ? ($svAmt / $qty) : 0;
+                                    $isMandatory = (int) ($service['mandatory'] ?? 0) === 1;
+                                ?>
+                                    <div class="mr-bk-line">
+                                        <div class="mr-bk-line__left">
+                                            <span class="mr-bk-line__icon" aria-hidden="true"><i class="fa-light <?php echo $bkServiceIcon((string) $service['title']); ?>"></i></span>
+                                            <div class="mr-bk-line__body">
+                                                <div class="mr-bk-line__title">
+                                                    <span><?php echo $e($service['title']); ?></span>
+                                                    <?php if ($isMandatory): ?>
+                                                        <span class="mr-bk-chip mr-bk-chip--neutral"><?php echo $e($text('MR_SERVICE_MANDATORY', 'Mandatory')); ?></span>
+                                                    <?php endif; ?>
+                                                    <?php if ($qty > 1): ?>
+                                                        <span class="mr-bk-chip mr-bk-chip--unit">&times; <?php echo $qty; ?></span>
                                                     <?php endif; ?>
                                                 </div>
-                                            </td>
-                                            <td>
-                                                <span><?php echo $e($planTitle); ?></span>
-                                                <?php if ($showNonRefundBadge): ?>
-                                                    <span class="badge bg-light text-dark border ms-1"><?php echo $e($nonRefundLabel); ?></span>
-                                                <?php endif; ?>
-                                            </td>
-                                            <td><?php echo $e($imported && (int) $room['adults'] === 0 ? '—' : $guests((int) $room['adults'], $room['children_ages'])); ?></td>
-                                            <td class="text-end fw-semibold text-nowrap"><?php echo $e($amount($room['amount'])); ?></td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                    <?php foreach ($booking['services'] ?? [] as $service): ?>
-                                        <tr class="mr-bk-subrow">
-                                            <td colspan="3">
-                                                <i class="fa-light fa-fw fa-bell-concierge text-muted me-1" aria-hidden="true"></i>
-                                                <?php echo $e($service['title']); ?><?php echo (int) $service['quantity'] > 1 ? ' <span class="text-muted">× ' . (int) $service['quantity'] . '</span>' : ''; ?>
-                                                <?php if ((int) $service['mandatory'] === 1): ?><span class="badge bg-light text-dark border ms-1"><?php echo $e($text('MR_SERVICE_MANDATORY', 'Mandatory')); ?></span><?php endif; ?>
-                                            </td>
-                                            <td class="text-end text-nowrap"><?php echo $e($amount($service['amount'])); ?></td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                    <?php foreach ($booking['activities'] ?? [] as $activity): ?>
-                                        <tr class="mr-bk-subrow">
-                                            <td colspan="2">
-                                                <i class="fa-light fa-fw fa-person-hiking text-muted me-1" aria-hidden="true"></i>
-                                                <?php echo $e($activity['title']); ?>
-                                                <span class="text-muted small ms-1">· <?php echo $e(date('M j, Y', (int) $activity['date']) . ' · ' . $formatClock((string) $activity['time'])); ?></span>
-                                            </td>
-                                            <td><?php echo $e(sprintf($text('MR_GUESTS_ADULTS', '%d adult(s)'), (int) $activity['adults']) . ((int) $activity['children'] > 0 ? ', ' . sprintf($text('MR_PARTICIPANT_CHILDREN', '%d child(ren)'), (int) $activity['children']) : '')); ?></td>
-                                            <td class="text-end text-nowrap"><?php echo $e($amount($activity['amount'])); ?></td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                    <?php if ((float) ($booking['discount_amount'] ?? 0) > 0): ?>
-                                        <tr class="mr-bk-subrow text-success">
-                                            <td colspan="3"><i class="fa-light fa-fw fa-ticket me-1" aria-hidden="true"></i> <?php echo $e((string) $booking['coupon_code'] !== '' ? sprintf($text('MR_DISCOUNT', 'Promo code %s'), $booking['coupon_code']) : $text('MR_DISCOUNT_LABEL', 'Discount')); ?></td>
-                                            <td class="text-end text-nowrap">− <?php echo $e($amount($booking['discount_amount'])); ?></td>
-                                        </tr>
-                                    <?php endif; ?>
-                                </tbody>
-                                <tfoot>
-                                    <?php foreach ($booking['taxes'] as $tax): ?>
-                                        <tr class="mr-bk-subrow <?php echo (int) $tax['included'] === 1 ? 'text-muted' : ''; ?>">
-                                            <td colspan="3"><?php echo $e($tax['name']); ?><?php echo (int) $tax['included'] === 1 ? ' (' . $e($text('MR_INCLUDED', 'included')) . ')' : ''; ?></td>
-                                            <td class="text-end text-nowrap"><?php echo $e($amount($tax['amount'])); ?></td>
-                                        </tr>
-                                    <?php endforeach; ?>
-                                    <tr class="mr-bk-total-row">
-                                        <th colspan="3"><?php echo $e($text('MR_TOTAL', 'Total')); ?></th>
-                                        <th class="text-end text-nowrap"><?php echo $e($amount($booking['total'])); ?></th>
-                                    </tr>
-                                    <?php if (!$imported && $paidFloat > 0): ?>
-                                        <tr class="mr-bk-balance-row text-success">
-                                            <td colspan="3"><i class="fa-light fa-fw fa-check me-1" aria-hidden="true"></i> <?php echo $e($text('MR_AMOUNT_PAID_LABEL', 'Paid')); ?></td>
-                                            <td class="text-end fw-semibold text-nowrap">− <?php echo $e($amount($booking['paid'])); ?></td>
-                                        </tr>
-                                        <tr class="mr-bk-balance-row">
-                                            <td colspan="3"><strong><?php echo $e($text('MR_BALANCE', 'Balance due')); ?></strong></td>
-                                            <td class="text-end fw-bold text-nowrap <?php echo $balanceCents > 0 ? 'text-warning' : 'text-success'; ?>"><?php echo $e($cents($bookingBalance)); ?></td>
-                                        </tr>
-                                    <?php endif; ?>
-                                </tfoot>
-                            </table>
+                                                <div class="mr-bk-line__meta">
+                                                    <span><?php echo $isMandatory ? 'Required property fee' : 'Optional guest add-on'; ?></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mr-bk-line__amt">
+                                            <strong><?php echo $e($amount($svAmt)); ?></strong>
+                                            <?php if ($qty > 1): ?>
+                                                <small><?php echo $e($amount($unitAmt)); ?> each</small>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <!-- Section 3: Activities -->
+                        <?php if ($bkActivities !== []): ?>
+                            <div class="mr-bk-bill-sec">
+                                <div class="mr-bk-bill-sec__head">
+                                    <span class="mr-bk-bill-sec__title">
+                                        <i class="fa-light fa-person-hiking" aria-hidden="true"></i>
+                                        Activities (<?php echo count($bkActivities); ?>)
+                                    </span>
+                                    <span class="mr-bk-bill-sec__sub">Subtotal: <?php echo $e($amount($activitiesSubtotal)); ?></span>
+                                </div>
+                                <?php foreach ($bkActivities as $activity):
+                                    $acChildAges = (int) $activity['children'] > 0 ? array_fill(0, (int) $activity['children'], 0) : [];
+                                ?>
+                                    <div class="mr-bk-line">
+                                        <div class="mr-bk-line__left">
+                                            <span class="mr-bk-line__icon" aria-hidden="true"><i class="fa-light fa-person-hiking"></i></span>
+                                            <div class="mr-bk-line__body">
+                                                <div class="mr-bk-line__title"><?php echo $e($activity['title']); ?></div>
+                                                <div class="mr-bk-line__meta">
+                                                    <span><i class="fa-light fa-calendar-days me-1" aria-hidden="true"></i><?php echo $e(date('M j, Y', (int) $activity['date']) . ' · ' . $formatClock((string) $activity['time'])); ?></span>
+                                                    <span><i class="fa-light fa-users me-1" aria-hidden="true"></i><?php echo $e($bkFmtGuests((int) $activity['adults'], $acChildAges)); ?></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mr-bk-line__amt">
+                                            <strong><?php echo $e($amount($activity['amount'])); ?></strong>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <!-- Section 4: Discounts & Taxes -->
+                        <?php if ($bkDiscount > 0 || $bkTaxes !== []): ?>
+                            <div class="mr-bk-bill-sec">
+                                <div class="mr-bk-bill-sec__head">
+                                    <span class="mr-bk-bill-sec__title">
+                                        <i class="fa-light fa-receipt" aria-hidden="true"></i>
+                                        Taxes, Fees &amp; Adjustments
+                                    </span>
+                                </div>
+                                <?php if ($bkDiscount > 0): ?>
+                                    <div class="mr-bk-line">
+                                        <div class="mr-bk-line__left">
+                                            <span class="mr-bk-line__icon mr-bk-line__icon--discount" aria-hidden="true"><i class="fa-light fa-ticket"></i></span>
+                                            <div class="mr-bk-line__body">
+                                                <div class="mr-bk-line__title text-success">
+                                                    <?php echo $e((string) $booking['coupon_code'] !== '' ? sprintf($text('MR_DISCOUNT', 'Promo code %s'), $booking['coupon_code']) : $text('MR_DISCOUNT_LABEL', 'Discount')); ?>
+                                                </div>
+                                                <div class="mr-bk-line__meta">Applied discount</div>
+                                            </div>
+                                        </div>
+                                        <div class="mr-bk-line__amt">
+                                            <strong class="text-success">&minus; <?php echo $e($amount($bkDiscount)); ?></strong>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
+                                <?php foreach ($bkTaxes as $tax):
+                                    $isIncluded = (int) ($tax['included'] ?? 0) === 1;
+                                ?>
+                                    <div class="mr-bk-line">
+                                        <div class="mr-bk-line__left">
+                                            <span class="mr-bk-line__icon mr-bk-line__icon--tax" aria-hidden="true"><i class="fa-light fa-circle-info"></i></span>
+                                            <div class="mr-bk-line__body">
+                                                <div class="mr-bk-line__title" style="font-weight:600;">
+                                                    <span><?php echo $e($tax['name']); ?></span>
+                                                    <span class="mr-bk-chip mr-bk-chip--neutral"><?php echo $isIncluded ? $e($text('MR_INCLUDED', 'Included')) : 'Added'; ?></span>
+                                                </div>
+                                                <div class="mr-bk-line__meta">
+                                                    <?php echo $isIncluded ? 'Already included in room &amp; service rates' : 'Added on top of subtotal'; ?>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mr-bk-line__amt">
+                                            <strong class="<?php echo $isIncluded ? 'text-muted' : ''; ?>" style="font-weight:700;"><?php echo $e($amount($tax['amount'])); ?></strong>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+
+                        <!-- Grand Total & Settlement Summary -->
+                        <div class="mr-bk-total-panel">
+                            <div class="mr-bk-total-main">
+                                <div>
+                                    <div class="mr-bk-total-main__lbl"><?php echo $e($text('MR_TOTAL', 'Total Amount')); ?></div>
+                                    <div class="mr-bk-total-main__hint">
+                                        <?php if ($includedTaxTotal > 0): ?>
+                                            Includes <?php echo $e($amount($includedTaxTotal)); ?> in included taxes
+                                        <?php else: ?>
+                                            All applicable charges for <?php echo $bkNights; ?> night<?php echo $bkNights === 1 ? '' : 's'; ?>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                                <div class="mr-bk-total-main__val"><?php echo $e($amount($booking['total'])); ?></div>
+                            </div>
+
+                            <?php if (!$imported): ?>
+                                <div class="mr-bk-settle-grid">
+                                    <div class="mr-bk-settle-box mr-bk-settle-box--paid">
+                                        <small><i class="fa-light fa-circle-check text-success" aria-hidden="true"></i> <?php echo $e($text('MR_AMOUNT_PAID_LABEL', 'Amount paid')); ?></small>
+                                        <strong class="text-success"><?php echo $paidFloat > 0 ? '&minus; ' . $e($amount($booking['paid'])) : $e($amount(0)); ?></strong>
+                                    </div>
+                                    <div class="mr-bk-settle-box <?php echo $balanceCents > 0 ? 'mr-bk-settle-box--due' : 'mr-bk-settle-box--paid'; ?>">
+                                        <small><i class="fa-light <?php echo $balanceCents > 0 ? 'fa-clock text-warning' : 'fa-circle-check text-success'; ?>" aria-hidden="true"></i> <?php echo $e($text('MR_BALANCE', 'Balance due')); ?></small>
+                                        <strong class="<?php echo $balanceCents > 0 ? 'text-warning' : 'text-success'; ?>"><?php echo $e($cents($bookingBalance)); ?><?php echo $balanceCents <= 0 ? ' · Settled' : ''; ?></strong>
+                                    </div>
+                                </div>
+                            <?php endif; ?>
                         </div>
                     </div>
 
