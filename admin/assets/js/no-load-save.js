@@ -344,12 +344,12 @@
         if (submitter) {
             try {
                 fd = new FormData(form, submitter);
-                return fd;
             } catch (e) {
-                // older browsers fallback
+                fd = new FormData(form);
             }
+        } else {
+            fd = new FormData(form);
         }
-        fd = new FormData(form);
         if (submitter && submitter.name && !fd.has(submitter.name)) {
             fd.append(submitter.name, submitter.value || '');
         }
@@ -456,11 +456,17 @@
         if (!src) {
             return;
         }
-        var s = document.createElement('script');
-        // Wrap in an IIFE so top-level const/let declarations do not collide on re-swap.
-        s.textContent = '(function(){\n' + src + '\n})();';
-        document.body.appendChild(s);
-        document.body.removeChild(s);
+        try {
+            var s = document.createElement('script');
+            // Wrap in an IIFE so top-level const/let declarations do not collide on re-swap.
+            s.textContent = '(function(){\n' + src + '\n})();';
+            document.body.appendChild(s);
+            document.body.removeChild(s);
+        } catch (err) {
+            if (window.console && console.warn) {
+                console.warn('[no-load-save] Inline script warning after swap:', err);
+            }
+        }
     }
 
     function syncDemoBanner(parsedDoc) {
@@ -549,8 +555,45 @@
         });
     }
 
+    function getActiveTabHash() {
+        var active = document.querySelector('.admin-panel-tabs .nav-link.active[href^="#"], .nav-tabs .nav-link.active[href^="#"]');
+        if (active) {
+            var href = active.getAttribute('href') || '';
+            if (/^#[a-z][a-z0-9_-]*$/i.test(href)) {
+                return href;
+            }
+        }
+        return /^#[a-z][a-z0-9_-]*$/i.test(window.location.hash || '') ? window.location.hash : '';
+    }
+
+    function restoreActiveTabHash(hash) {
+        if (!hash || !/^#[a-z][a-z0-9_-]*$/i.test(hash)) {
+            return;
+        }
+        var tab = document.querySelector('.nav-tabs .nav-link[href="' + hash + '"]');
+        var pane = document.getElementById(hash.substring(1));
+        if (!tab || !pane) {
+            return;
+        }
+        var nav = tab.closest('.nav-tabs');
+        if (nav) {
+            nav.querySelectorAll('.nav-link.active').forEach(function (el) {
+                el.classList.remove('active');
+            });
+        }
+        var paneParent = pane.parentElement;
+        if (paneParent) {
+            paneParent.querySelectorAll(':scope > .tab-pane.active').forEach(function (el) {
+                el.classList.remove('active', 'show');
+            });
+        }
+        tab.classList.add('active');
+        pane.classList.add('active', 'show');
+    }
+
     function applySwap(parsedDoc, responseUrl, messages) {
         var scrollY = window.scrollY || window.pageYOffset || 0;
+        var activeTabHash = getActiveTabHash();
         var oldContainer = findMainContainer(document);
         var parsedContainer = findMainContainer(parsedDoc);
         if (!oldContainer || !parsedContainer) {
@@ -581,9 +624,13 @@
             document.title = parsedDoc.title;
         }
 
-        if (responseUrl && responseUrl !== window.location.href) {
+        var finalUrl = responseUrl || window.location.href;
+        if (activeTabHash && finalUrl.indexOf('#') === -1) {
+            finalUrl += activeTabHash;
+        }
+        if (finalUrl && finalUrl !== window.location.href) {
             try {
-                window.history.replaceState(null, '', responseUrl);
+                window.history.replaceState(null, '', finalUrl);
             } catch (e) {
                 // ignore history errors
             }
@@ -592,11 +639,22 @@
         insideScripts.forEach(runInlineScript);
         siblingScripts.forEach(runInlineScript);
 
+        // Preserve active tab unless the swapped page highlighted a tab with validation errors.
+        if (activeTabHash && !document.querySelector('.settings-tab-error')) {
+            restoreActiveTabHash(activeTabHash);
+        }
+
         syncAlertsInContainer(messages);
 
-        document.dispatchEvent(new CustomEvent('admin:content-updated', {
-            detail: { url: responseUrl, messages: messages }
-        }));
+        try {
+            document.dispatchEvent(new CustomEvent('admin:content-updated', {
+                detail: { url: finalUrl, messages: messages }
+            }));
+        } catch (err) {
+            if (window.console && console.warn) {
+                console.warn('[no-load-save] content-updated listener warning:', err);
+            }
+        }
 
         if (messages.error.length > 0) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -644,9 +702,7 @@
             method: 'POST',
             body: formData,
             credentials: 'same-origin',
-            headers: {
-                'X-No-Reload': '1'
-            }
+            redirect: 'follow'
         }).then(function (response) {
             var contentType = String(response.headers.get('Content-Type') || '').toLowerCase();
             if (contentType && contentType.indexOf('text/html') === -1) {
@@ -655,13 +711,29 @@
                         showToast('success', 'Download started.');
                     });
                 }
-                throw new Error('HTTP ' + response.status);
+                if (window.console && console.error) {
+                    console.error('[no-load-save] Non-HTML error response:', response.status, response.url);
+                }
+                showToast('error', 'Server returned an error (HTTP ' + response.status + '). Please try again.');
+                return;
             }
 
             return response.text().then(function (html) {
                 var responseUrl = response.url || actionUrl.href;
                 var parsedDoc = new DOMParser().parseFromString(html, 'text/html');
                 var messages = parseAdminMessages(parsedDoc);
+
+                if (!response.ok) {
+                    if (window.console && console.error) {
+                        console.error('[no-load-save] HTTP error saving form:', response.status, responseUrl);
+                    }
+                    if (hasMessage(messages)) {
+                        showMessagesAsToasts(messages);
+                    } else {
+                        showToast('error', 'Server returned an error (HTTP ' + response.status + '). Please try again.');
+                    }
+                    return;
+                }
 
                 // If server redirected to login page (session expired), navigate there.
                 var destKey = extractRouteKey(responseUrl);
@@ -678,6 +750,14 @@
                     return;
                 }
 
+                // On Settings, if branding assets were uploaded, reload cleanly so <head> favicon/assets refresh.
+                if (currKey.module === 'settings' && filesSelected && messages.error.length === 0) {
+                    savePendingToasts(messages);
+                    var hash = getActiveTabHash();
+                    window.location.assign(responseUrl + (hash && responseUrl.indexOf('#') === -1 ? hash : ''));
+                    return;
+                }
+
                 // Keep live CKEditor 5 DOM intact when saving an existing record without errors or file uploads.
                 var sameUrlNoHash = responseUrl.split('#')[0] === window.location.href.split('#')[0];
                 if (hasCkEditor && !filesSelected && messages.error.length === 0 && sameUrlNoHash) {
@@ -691,10 +771,26 @@
                     return;
                 }
 
-                applySwap(parsedDoc, responseUrl, messages);
+                try {
+                    applySwap(parsedDoc, responseUrl, messages);
+                } catch (swapErr) {
+                    if (window.console && console.error) {
+                        console.error('[no-load-save] Swap failed, reloading page:', swapErr);
+                    }
+                    savePendingToasts(messages);
+                    window.location.assign(responseUrl);
+                }
             });
-        }).catch(function () {
-            showToast('error', 'Could not save changes. Please check your connection and try again.');
+        }).catch(function (err) {
+            if (window.console && console.error) {
+                console.error('[no-load-save] Request failed:', err);
+            }
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                showToast('error', 'You appear to be offline. Please check your internet connection and try again.');
+            } else {
+                var detail = (err && err.message) ? ' (' + err.message + ')' : '';
+                showToast('error', 'Could not save changes' + detail + '. Please try again.');
+            }
         }).finally(function () {
             delete form.dataset.gogoSaving;
             restoreButton(btnState);

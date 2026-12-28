@@ -1145,3 +1145,211 @@ a.mr-contact-item__value:hover {
         text-align: center;
     }
 }
+
+
+/* ============================================================================
+ * COMPACT ELEGANT PAGE TITLE BANNER (ALL PAGES)
+ * ============================================================================ */
+
+.page-banner-wrap {
+    position: relative;
+    overflow: hidden;
+    padding-top: 72px;
+    padding-bottom: 58px;
+    background-color: var(--main-color, #0b7a3e);
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Subtle dark-brand overlay when a background photo is set */
+.page-banner-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 1;
+    background:
+        linear-gradient(115deg, rgba(10, 22, 18, 0.72) 0%, rgba(10, 22, 18, 0.38) 58%, rgba(10, 22, 18, 0.56) 100%);
+    pointer-events: none;
+}
+
+/* Layered ambient glow & architectural accents when no banner photo is set */
+.page-banner-wrap.no-image {
+    background:
+        radial-gradient(ellipse 680px 300px at 88% 12%, rgba(255, 255, 255, 0.18), transparent 62%),
+        radial-gradient(ellipse 520px 280px at 8% 100%, rgba(0, 0, 0, 0.22), transparent 65%),
+        var(--main-color, #0b7a3e);
+}
+
+.page-banner-wrap.no-image::before {
+    background:
+        repeating-linear-gradient(
+            -35deg,
+            rgba(255, 255, 255, 0.03) 0px,
+            rgba(255, 255, 255, 0.03) 1px,
+            transparent 1px,
+            transparent 26px
+        );
+}
+
+.page-banner-wrap::after {
+    content: "";
+    position: absolute;
+    right: -85px;
+    top: -115px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 0 0 42px rgba(255, 255, 255, 0.045);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.page-banner-wrap > .container {
+    position: relative;
+    z-index: 2;
+}
+
+.page-banner-wrap .col-12.col-lg-12 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px 28px;
+}
+
+.page-banner-wrap .page-heading {
+    flex: 1 1 320px;
+    min-width: 0;
+}
+
+.page-banner-wrap .page-heading::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 3px;
+    margin-top: 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.page-banner-wrap .page-heading h1 {
+    font-family: Urbanist, sans-serif;
+    font-size: clamp(2rem, 3.6vw, 2.85rem);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: #ffffff !important;
+    margin: 0;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.16);
+}
+
+.page-banner-wrap .page-heading .lead {
+    margin-top: 10px;
+    margin-bottom: 0;
+    font-size: 0.98rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.86);
+    max-width: 580px;
+}
+
+/* Frosted glass pill breadcrumb */
+.page-banner-wrap .breadcrumb-wrap {
+    flex: 0 0 auto;
+    overflow: visible;
+}
+
+.page-banner-wrap .breadcrumb {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.page-banner-wrap .breadcrumb li {
+    display: inline-flex;
+    align-items: center;
+    font-family: Urbanist, sans-serif;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.96);
+    line-height: 1.2;
+}
+
+.page-banner-wrap .breadcrumb li a {
+    color: rgba(255, 255, 255, 0.78) !important;
+    font-weight: 600;
+    transition: color 160ms ease;
+}
+
+.page-banner-wrap .breadcrumb li a:hover {
+    color: #ffffff !important;
+}
+
+.page-banner-wrap .breadcrumb li + li::before {
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 11px;
+    margin-inline-end: 8px;
+    padding-inline-start: 2px;
+}
+
+.page-banner-wrap .breadcrumb-item + .breadcrumb-item {
+    padding-left: 8px;
+}
+
+@media (max-width: 991.98px) {
+    .page-banner-wrap {
+        padding-top: 52px;
+        padding-bottom: 44px;
+    }
+
+    .page-banner-wrap .page-heading h1 {
+        font-size: clamp(1.85rem, 4.6vw, 2.4rem);
+    }
+
+    .page-banner-wrap::after {
+        width: 240px;
+        height: 240px;
+        right: -70px;
+        top: -90px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .page-banner-wrap {
+        padding-top: 42px;
+        padding-bottom: 34px;
+    }
+
+    .page-banner-wrap .col-12.col-lg-12 {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .page-banner-wrap .page-heading {
+        flex: 0 0 auto;
+    }
+
+    .page-banner-wrap .page-heading h1 {
+        font-size: min(2rem, 9vw);
+    }
+
+    .page-banner-wrap .breadcrumb {
+        padding: 6px 14px;
+    }
+
+    .page-banner-wrap .breadcrumb li {
+        font-size: 0.7rem;
+    }
+}
