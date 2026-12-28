@@ -46,6 +46,19 @@ class DashboardController extends Controller
         $this->viewData['recentMessages'] = $dashboard['messages'];
         $this->viewData['messagesVisible'] = $dashboard['messages_visible'];
 
+        // Executive hotel dashboard snapshot (when multiresorts extension is active).
+        $this->viewData['hotelDashboard'] = null;
+        if (class_exists(\DevCarl\Extensions\Multiresorts\Admin\HotelDashboardData::class)) {
+            $reqYear = isset($_GET['year']) ? (int) $_GET['year'] : 0;
+            $hotelDash = (new \DevCarl\Extensions\Multiresorts\Admin\HotelDashboardData($this->pms_db, $this->adminContext))->build($reqYear);
+            if ($hotelDash !== null) {
+                $this->viewData['hotelDashboard'] = $hotelDash;
+                $hdCss = PMS_ADMIN_FOLDER . '/assets/css/hotel-dashboard.css';
+                $this->assets['assets_css'][] = DOCBASE . $hdCss
+                    . '?v=' . (int) @filemtime(SYSBASE . $hdCss);
+            }
+        }
+
         $dashboardJs = PMS_ADMIN_FOLDER . '/assets/js/dashboard.js';
         $this->assets['assets_js'][] = DOCBASE . $dashboardJs
             . '?v=' . (int) @filemtime(SYSBASE . $dashboardJs);
