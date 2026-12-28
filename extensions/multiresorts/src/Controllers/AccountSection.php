@@ -77,7 +77,12 @@ final class AccountSection
 
         $today = Stay::today();
         $catalog = new CatalogRepository($this->db, (int) PMS_LANG_ID);
-        $bookings = GuestBookings::split($repository->bookings($userId, $profile['email']), $today);
+        $opsService = new \DevCarl\Extensions\Multiresorts\Services\PmsOperationsService($this->db);
+        $visibleBookings = array_values(array_filter(
+            $repository->bookings($userId, $profile['email']),
+            static fn(array $row): bool => !$opsService->isArchived((int) ($row['id'] ?? 0))
+        ));
+        $bookings = GuestBookings::split($visibleBookings, $today);
         $account = [
             'profile' => $profile,
             'tab' => $tab,

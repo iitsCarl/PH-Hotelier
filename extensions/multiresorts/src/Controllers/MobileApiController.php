@@ -468,7 +468,7 @@ final class MobileApiController
         $stmt->execute([':ref' => $reference, ':email' => $email]);
         $id = (int) $stmt->fetchColumn();
         $booking = $id > 0 ? $repo->find($id) : null;
-        if ($booking === null) {
+        if ($booking === null || (new PmsOperationsService($this->db))->isArchived((int) $booking['id'])) {
             $this->json(['ok' => false, 'error' => 'No booking matched that reference and email.'], 404);
             return;
         }
@@ -636,9 +636,13 @@ final class MobileApiController
         $customer = $accountRepo->customer((int) $user['id']);
         $rows = $accountRepo->bookings((int) $user['id'], (string) $user['email'], 50);
 
+        $opsService = new PmsOperationsService($this->db);
         $hotelsCache = [];
         $bookings = [];
         foreach ($rows as $row) {
+            if ($opsService->isArchived((int) $row['id'])) {
+                continue;
+            }
             $full = $bookingRepo->find((int) $row['id']) ?? $row;
             $hId = (int) ($full['id_hotel'] ?? 0);
             if ($hId > 0 && !array_key_exists($hId, $hotelsCache)) {
@@ -1132,6 +1136,9 @@ final class MobileApiController
         $matchesUser = $user !== null && ((int) $row['id_user'] === (int) $user['id'] || strtolower((string) $row['email']) === strtolower((string) $user['email']));
         $matchesEmail = $email !== '' && strtolower((string) $row['email']) === strtolower($email);
         if (!$isStaff && !$matchesUser && !$matchesEmail) {
+            return null;
+        }
+        if (!$isStaff && (new PmsOperationsService($this->db))->isArchived((int) $row['id'])) {
             return null;
         }
         return $repo->find((int) $row['id']);
