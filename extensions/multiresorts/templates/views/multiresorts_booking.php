@@ -390,6 +390,7 @@ $steps = [
                                     <textarea class="form-control" id="mr-comments" name="comments" rows="3" maxlength="<?php echo CustomerDetails::FIELDS['comments']; ?>" placeholder="<?php echo $e($t('MR_COMMENTS_HINT', 'Check-in time, baby cot, dietary needs…')); ?>"><?php echo $e($details->values['comments']); ?></textarea>
                                 </div>
                             </div>
+                            <script src="<?php echo HtmlUtils::url(DevCarl\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'js/ph-locations.js')); ?>" defer></script>
                             <script src="<?php echo HtmlUtils::url(DevCarl\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'js/location-autofill.js')); ?>" defer></script>
 
                             <h2 class="h5 mt-4 mb-3"><?php echo $e($t('MR_PAYMENT', 'Payment')); ?></h2>

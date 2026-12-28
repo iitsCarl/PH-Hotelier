@@ -174,21 +174,31 @@ $card = static function (array $booking) use ($account, $states, $e, $t): void {
                 <input type="hidden" name="back" value="<?php echo $e($account['pagePath']); ?>">
                 <input type="hidden" name="lang" value="<?php echo (int) PMS_LANG_ID; ?>">
                 <p class="text-muted"><?php echo $e($t('MR_OWNER_INTRO', 'You run a hotel, a resort or guest rooms? Tell us about it.')); ?></p>
-                <div class="row g-3">
-                    <?php foreach ([
+                <div class="row g-3" data-mr-location-group>
+                    <?php
+                    $ownerCityRaw = trim((string) ($ownerForm->values['city'] ?? ''));
+                    $ownerCityVal = $ownerCityRaw;
+                    $ownerProvVal = '';
+                    if (strpos($ownerCityRaw, ',') !== false) {
+                        [$ownerCityVal, $ownerProvVal] = array_map('trim', explode(',', $ownerCityRaw, 2));
+                    }
+                    foreach ([
                         ['hotel_name', 'MR_OWNER_HOTEL_NAME', 'Name of the property', 'organization', 'text', 'col-12'],
-                        ['city', 'MR_CITY', 'City', 'address-level2', 'text', 'col-sm-6'],
                         ['country', 'MR_COUNTRY', 'Country', 'country-name', 'text', 'col-sm-6'],
+                        ['province', 'MR_PROVINCE', 'Province / State', 'address-level1', 'text', 'col-sm-6'],
+                        ['city', 'MR_CITY', 'City / Municipality', 'address-level2', 'text', 'col-sm-6'],
                         ['phone', 'MR_PHONE', 'Phone', 'tel', 'tel', 'col-sm-6'],
                         ['rooms', 'MR_OWNER_ROOMS', 'Number of rooms', 'off', 'number', 'col-sm-6'],
-                        ['website', 'MR_WEBSITE', 'Website', 'url', 'text', 'col-12']
+                        ['website', 'MR_WEBSITE', 'Website', 'url', 'text', 'col-sm-6']
                     ] as [$field, $labelKey, $labelFallback, $autocomplete, $type, $col]):
-                        $required = in_array($field, OwnerApplication::REQUIRED, true);
-                        $error = $ownerForm->errors[$field] ?? ''; ?>
-                        <div class="<?php echo $col; ?>">
+                        $isVirtual = $field === 'province';
+                        $required = !$isVirtual && in_array($field, OwnerApplication::REQUIRED, true);
+                        $error = $isVirtual ? '' : ($ownerForm->errors[$field] ?? '');
+                        $fieldVal = $field === 'province' ? $ownerProvVal : ($field === 'city' ? $ownerCityVal : ($ownerForm->values[$field] ?? '')); ?>
+                        <div class="<?php echo $col; ?>"<?php if (in_array($field, ['province', 'city'], true)) echo ' data-mr-loc-field="' . $field . '"'; ?>>
                             <label class="form-label" for="mr-owner-<?php echo $field; ?>"><?php echo $e($t($labelKey, $labelFallback)); ?><?php echo $required ? ' <span class="text-danger" aria-hidden="true">*</span>' : ''; ?></label>
                             <?php if ($field === 'country'):
-                                $selectedCountry = trim((string) $ownerForm->values[$field]) !== '' ? trim((string) $ownerForm->values[$field]) : 'Philippines';
+                                $selectedCountry = trim((string) $fieldVal) !== '' ? trim((string) $fieldVal) : 'Philippines';
                                 $countryList = ViewHelper::countries();
                                 if (!in_array($selectedCountry, $countryList, true)) {
                                     array_unshift($countryList, $selectedCountry);
@@ -198,9 +208,12 @@ $card = static function (array $booking) use ($account, $states, $e, $t): void {
                                         <option value="<?php echo $e($countryName); ?>"<?php echo strcasecmp($countryName, $selectedCountry) === 0 ? ' selected' : ''; ?>><?php echo $e($countryName); ?></option>
                                     <?php endforeach; ?>
                                 </select>
+                            <?php elseif (in_array($field, ['province', 'city'], true)): ?>
+                                <input type="text" class="form-control<?php echo $error !== '' ? ' is-invalid' : ''; ?>" id="mr-owner-<?php echo $field; ?>" name="<?php echo $field; ?>"
+                                       value="<?php echo $e($fieldVal); ?>" maxlength="<?php echo $isVirtual ? 80 : OwnerApplication::FIELDS[$field]; ?>" autocomplete="<?php echo $autocomplete; ?>" data-mr-loc-input<?php echo $required ? ' required' : ''; ?>>
                             <?php else: ?>
                                 <input type="<?php echo $type; ?>" class="form-control<?php echo $error !== '' ? ' is-invalid' : ''; ?>" id="mr-owner-<?php echo $field; ?>" name="<?php echo $field; ?>"
-                                       value="<?php echo $e($ownerForm->values[$field]); ?>" maxlength="<?php echo OwnerApplication::FIELDS[$field]; ?>" autocomplete="<?php echo $autocomplete; ?>"<?php echo $type === 'number' ? ' min="1" step="1"' : ''; ?><?php echo $required ? ' required' : ''; ?>>
+                                       value="<?php echo $e($fieldVal); ?>" maxlength="<?php echo OwnerApplication::FIELDS[$field]; ?>" autocomplete="<?php echo $autocomplete; ?>"<?php echo $type === 'number' ? ' min="1" step="1"' : ''; ?><?php echo $required ? ' required' : ''; ?>>
                             <?php endif; ?>
                             <?php if ($error !== ''): ?>
                                 <div class="invalid-feedback"><?php echo $e($t($error, $error)); ?></div>
@@ -212,6 +225,8 @@ $card = static function (array $booking) use ($account, $states, $e, $t): void {
                         <textarea class="form-control" id="mr-owner-message" name="message" rows="4" maxlength="<?php echo OwnerApplication::FIELDS['message']; ?>"><?php echo $e($ownerForm->values['message']); ?></textarea>
                     </div>
                 </div>
+                <script src="<?php echo HtmlUtils::url(DevCarl\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'js/ph-locations.js')); ?>" defer></script>
+                <script src="<?php echo HtmlUtils::url(DevCarl\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'js/location-autofill.js')); ?>" defer></script>
                 <button type="submit" class="btn btn-primary mt-4"><?php echo $e($t('MR_OWNER_SEND', 'Send my application')); ?></button>
             </form>
         <?php endif; ?>
@@ -266,6 +281,7 @@ $card = static function (array $booking) use ($account, $states, $e, $t): void {
                     <div id="mr-account-email-help" class="form-text"><?php echo $e($t('MR_EMAIL_LOCKED', 'Your e-mail address identifies your account and your bookings: it is not changed here.')); ?></div>
                 </div>
             </div>
+            <script src="<?php echo HtmlUtils::url(DevCarl\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'js/ph-locations.js')); ?>" defer></script>
             <script src="<?php echo HtmlUtils::url(DevCarl\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'js/location-autofill.js')); ?>" defer></script>
             <button type="submit" class="btn btn-primary mt-4"><?php echo $e($t('MR_SAVE', 'Save')); ?></button>
         </form>

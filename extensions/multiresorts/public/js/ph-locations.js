@@ -224,10 +224,42 @@
         return v === 'philippines' || v === 'ph' || v === 'philippine';
     }
 
+    function normName(s) {
+        return String(s || '')
+            .toLowerCase()
+            .replace(/\s*\([^)]*\)/g, '')
+            .replace(/^city of\s+/i, '')
+            .replace(/\s+city$/i, '')
+            .replace(/[^a-z0-9]/g, '');
+    }
+
+    function lookupZip(province, city) {
+        var cityNorm = normName(city);
+        if (!cityNorm) return '';
+        var provNorm = normName(province);
+        var keys = PROVINCE_LIST;
+        if (provNorm) {
+            var matchProv = PROVINCE_LIST.find(function (p) {
+                return normName(p) === provNorm || p.toLowerCase() === String(province || '').trim().toLowerCase();
+            });
+            if (matchProv) keys = [matchProv];
+        }
+        for (var i = 0; i < keys.length; i++) {
+            var list = PH_PROVINCES[keys[i]] || [];
+            for (var j = 0; j < list.length; j++) {
+                if (normName(list[j][0]) === cityNorm) {
+                    return list[j][1] || '';
+                }
+            }
+        }
+        return '';
+    }
+
     window.PHLocations = {
         provinces: PH_PROVINCES,
         provinceList: PROVINCE_LIST,
         isPhilippines: isPhilippines,
+        lookupZip: lookupZip,
         attach: function (opts) {
             var countryEl = opts.country;
             var provinceEl = opts.province;

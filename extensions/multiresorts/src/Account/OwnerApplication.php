@@ -43,6 +43,16 @@ final class OwnerApplication
             $application->values[$field] = mb_substr(trim((string) $value), 0, $length);
         }
 
+        // Persist optional province alongside city as "City, Province" without a DB migration.
+        $province = trim((string) preg_replace('/\s+/u', ' ', is_scalar($post['province'] ?? null) ? (string) $post['province'] : ''));
+        if ($province !== '') {
+            $parts = array_map(static fn(string $p): string => mb_strtolower(trim($p)), $application->values['city'] === '' ? [] : explode(',', $application->values['city']));
+            if (!in_array(mb_strtolower($province), $parts, true)) {
+                $combined = $application->values['city'] !== '' ? ($application->values['city'] . ', ' . $province) : $province;
+                $application->values['city'] = mb_substr($combined, 0, self::FIELDS['city']);
+            }
+        }
+
         return $application;
     }
 

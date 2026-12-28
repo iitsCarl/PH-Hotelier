@@ -106,6 +106,35 @@ final class MobileApiController
         ]);
     }
 
+    public function locations(): void
+    {
+        $this->preflight();
+        $countries = ViewHelper::countries();
+        $phIdx = array_search('Philippines', $countries, true);
+        if ($phIdx !== false && $phIdx > 0) {
+            unset($countries[$phIdx]);
+            array_unshift($countries, 'Philippines');
+            $countries = array_values($countries);
+        } elseif ($phIdx === false) {
+            array_unshift($countries, 'Philippines');
+        }
+
+        $locations = [];
+        $file = dirname(__DIR__, 2) . '/public/data/locations.json';
+        if (is_file($file)) {
+            $decoded = json_decode((string) file_get_contents($file), true);
+            if (is_array($decoded)) {
+                $locations = $decoded;
+            }
+        }
+
+        $this->json([
+            'ok' => true,
+            'countries' => $countries,
+            'locations' => $locations,
+        ]);
+    }
+
     public function hotels(): void
     {
         $this->preflight();

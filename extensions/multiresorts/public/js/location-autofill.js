@@ -293,6 +293,31 @@
         var cityInput = cityWrap.querySelector('input[data-mr-loc-input]');
         var provInput = provWrap.querySelector('input[data-mr-loc-input]');
         var brgyInput = brgyWrap ? brgyWrap.querySelector('input[data-mr-loc-input]') : null;
+        var zipInput = group.querySelector('input[name="postcode"]');
+        var lastAutoZip = '';
+
+        // If city came pre-filled as "City, Province" and province is blank, split them for the dropdowns.
+        if (cityInput && provInput && !provInput.value.trim() && cityInput.value.indexOf(',') !== -1) {
+            var splitParts = cityInput.value.split(',');
+            cityInput.value = (splitParts.shift() || '').trim();
+            provInput.value = splitParts.join(',').trim();
+        }
+
+        function maybeFillZip(countryName, provinceName, cityName) {
+            if (!zipInput || !window.PHLocations || !window.PHLocations.lookupZip) {
+                return;
+            }
+            if (String(countryName || '').toLowerCase() !== 'philippines') {
+                return;
+            }
+            var zip = window.PHLocations.lookupZip(provinceName, cityName);
+            if (zip && (!zipInput.value.trim() || zipInput.value.trim() === lastAutoZip)) {
+                zipInput.value = zip;
+                lastAutoZip = zip;
+                zipInput.dispatchEvent(new Event('input', { bubbles: true }));
+                zipInput.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
 
         [provInput, cityInput, brgyInput].forEach(function (inp) {
             if (inp && inp.name) {
@@ -410,8 +435,12 @@
 
             if (bundled && bundled.length) {
                 showAsSelect(cityWrap, bundled, isPH ? 'Select city / municipality' : 'Select city', initialCity, function () {
+                    maybeFillZip(countryName, provinceName, this.value);
                     handleBarangays(countryName, countryData, this.value, '');
                 });
+                if (initialCity) {
+                    maybeFillZip(countryName, provinceName, initialCity);
+                }
             } else {
                 showAsInput(cityWrap, 'City');
             }
@@ -428,9 +457,11 @@
                         });
                         var keepCity = initialCity || getActiveValue(cityWrap);
                         var citySelect = showAsSelect(cityWrap, liveCities, 'Select city / municipality', keepCity, function () {
+                            maybeFillZip(countryName, provinceName, this.value);
                             handleBarangays(countryName, countryData, this.value, '');
                         });
                         if (citySelect && citySelect.value) {
+                            maybeFillZip(countryName, provinceName, citySelect.value);
                             handleBarangays(countryName, countryData, citySelect.value, initialBrgy);
                         } else {
                             handleBarangays(countryName, countryData, '', '');

@@ -102,6 +102,7 @@ class Extension extends \DevCarl\Common\Core\Extensions\Extension
         // REST JSON API for the PH Hotelier Flutter mobile app.
         $api = MobileApiController::PREFIX;
         $registry->systemRoute($api . 'bootstrap', ['GET' => [MobileApiController::class, 'bootstrap'], 'OPTIONS' => [MobileApiController::class, 'bootstrap']]);
+        $registry->systemRoute($api . 'locations', ['GET' => [MobileApiController::class, 'locations'], 'OPTIONS' => [MobileApiController::class, 'locations']]);
         $registry->systemRoute($api . 'hotels', ['GET' => [MobileApiController::class, 'hotels'], 'OPTIONS' => [MobileApiController::class, 'hotels']]);
         $registry->systemRoute($api . 'hotels/detail', ['GET' => [MobileApiController::class, 'hotelDetail'], 'OPTIONS' => [MobileApiController::class, 'hotelDetail']]);
         $registry->systemRoute($api . 'rooms', ['GET' => [MobileApiController::class, 'rooms'], 'OPTIONS' => [MobileApiController::class, 'rooms']]);
