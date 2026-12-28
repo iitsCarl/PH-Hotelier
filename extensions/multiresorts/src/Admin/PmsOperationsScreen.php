@@ -5,6 +5,7 @@ namespace DevCarl\Extensions\Multiresorts\Admin;
 use DevCarl\Admin\Controllers\ModuleController;
 use DevCarl\Common\Services\Csrf;
 use DevCarl\Common\Services\OptionStore;
+use DevCarl\Common\Services\RolePermissions;
 use DevCarl\Extensions\Multiresorts\Admin\Rates\RatesAccess;
 use DevCarl\Extensions\Multiresorts\Admin\Rates\RatesFormat;
 use DevCarl\Extensions\Multiresorts\Booking\BookingMailer;
@@ -47,20 +48,23 @@ final class PmsOperationsScreen extends ModuleController
 
     private function isHousekeeping(): bool
     {
-        return $this->role() === 'housekeeping';
+        return !RolePermissions::allows($this->pms_db, 'booking.list') && RolePermissions::allows($this->pms_db, 'hk.board');
     }
 
     private function redirectHousekeeping(): void
     {
-        $_SESSION['msg_notice'][] = 'Housekeeping accounts can only access the Housekeeping Board to protect guest privacy.';
+        $_SESSION['msg_notice'][] = 'Your role does not have permission to open that section.';
         header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping');
         exit;
     }
 
     public function frontdesk($action = '', $display = ''): void
     {
-        if ($this->isHousekeeping()) {
-            $this->redirectHousekeeping();
+        if (!RolePermissions::allows($this->pms_db, 'booking.frontdesk')) {
+            if (RolePermissions::allows($this->pms_db, 'hk.board')) {
+                $this->redirectHousekeeping();
+            }
+            \DevCarl\Admin\Models\AdminContext::denyAccess();
         }
         $ops = new PmsOperationsService($this->pms_db);
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST' && Csrf::verifyToken('post')) {
@@ -112,8 +116,8 @@ final class PmsOperationsScreen extends ModuleController
             'fdSummary' => $ops->frontDeskSummary($this->hotelIds(), $date),
             'fdFormat' => new RatesFormat(),
             'csrf_token' => Csrf::generateToken(),
-            'canEdit' => $this->adminContext->can('booking', 'edit'),
-            'canViewReports' => in_array($this->role(), self::REPORT_ROLES, true),
+            'canEdit' => $this->adminContext->can('booking', 'edit') && RolePermissions::allows($this->pms_db, 'booking.checkin'),
+            'canViewReports' => RolePermissions::allows($this->pms_db, 'finance.reports'),
         ]);
         $this->render('frontdesk', 'module', $this->module->name);
     }
@@ -174,8 +178,16 @@ final class PmsOperationsScreen extends ModuleController
 
     public function housekeeping($action = '', $display = ''): void
     {
+        if (!RolePermissions::allows($this->pms_db, 'hk.board')) {
+            \DevCarl\Admin\Models\AdminContext::denyAccess();
+        }
         $ops = new PmsOperationsService($this->pms_db);
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST' && Csrf::verifyToken('post')) {
+            if (!RolePermissions::allows($this->pms_db, 'hk.update') && !RolePermissions::allows($this->pms_db, 'hk.todos')) {
+                $_SESSION['msg_error'][] = 'Your role has read-only access to the Housekeeping Board.';
+                header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping');
+                exit;
+            }
             $do = (string) ($_POST['do'] ?? 'save_unit');
             $roomId = (int) ($_POST['room_id'] ?? 0);
             $returnRoom = $roomId > 0 ? '&room=' . $roomId : '';
@@ -217,7 +229,7 @@ final class PmsOperationsScreen extends ModuleController
             exit;
         }
 
-        $isHk = $this->isHousekeeping();
+        $isHk = !RolePermissions::allows($this->pms_db, 'hk.guest_names');
         $units = $ops->housekeepingUnits($this->hotelIds());
         // Strip guest PII (name, reference, booking link) and refs in notes from Housekeeping role.
         if ($isHk) {
@@ -245,11 +257,11 @@ final class PmsOperationsScreen extends ModuleController
 
     public function reports($action = '', $display = ''): void
     {
-        if ($this->isHousekeeping()) {
-            $this->redirectHousekeeping();
-        }
-        if (!in_array($this->role(), self::REPORT_ROLES, true)) {
-            $_SESSION['msg_notice'][] = 'Revenue reports are restricted to managers and administrators.';
+        if (!RolePermissions::allows($this->pms_db, 'finance.reports')) {
+            if (RolePermissions::allows($this->pms_db, 'hk.board') && !RolePermissions::allows($this->pms_db, 'booking.frontdesk')) {
+                $this->redirectHousekeeping();
+            }
+            $_SESSION['msg_notice'][] = 'Revenue reports are restricted by your role permissions.';
             header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=frontdesk');
             exit;
         }
@@ -259,6 +271,11 @@ final class PmsOperationsScreen extends ModuleController
         $report = $ops->reports($this->hotelIds(), $from, $to);
 
         if (($_GET['format'] ?? '') === 'csv') {
+            if (!RolePermissions::allows($this->pms_db, 'finance.export_csv')) {
+                $_SESSION['msg_error'][] = 'Your role does not have permission to export CSV reports.';
+                header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=reports');
+                exit;
+            }
             header('Content-Type: text/csv; charset=utf-8');
             header('Content-Disposition: attachment; filename="ph-hotelier-report-' . $report['from'] . '-to-' . $report['to'] . '.csv"');
             $out = fopen('php://output', 'w');
@@ -296,8 +313,11 @@ final class PmsOperationsScreen extends ModuleController
 
     public function invoice($action = '', $display = ''): void
     {
-        if ($this->isHousekeeping()) {
-            $this->redirectHousekeeping();
+        if (!RolePermissions::allows($this->pms_db, 'booking.folio')) {
+            if (RolePermissions::allows($this->pms_db, 'hk.board')) {
+                $this->redirectHousekeeping();
+            }
+            \DevCarl\Admin\Models\AdminContext::denyAccess();
         }
         $id = (int) ($_GET['id'] ?? 0);
         $booking = $id > 0 && $this->adminContext->ownsItem($this->pms_db, 'pm_booking', $id)

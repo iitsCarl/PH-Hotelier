@@ -558,6 +558,12 @@ class AdminContext
                         && isset($_SESSION['user']['id'])
                         && is_numeric($_SESSION['user']['id'])
                     ) {
+                        $rights = \DevCarl\Common\Services\RolePermissions::moduleRights(
+                            $this->pms_db,
+                            (string) ($_SESSION['user']['type'] ?? ''),
+                            (string) $name,
+                            is_array($rights) ? $rights : null
+                        );
                         $userOverride = \DevCarl\Common\Services\UserPermissions::get($this->pms_db, (int) $_SESSION['user']['id']);
                         if (is_array($userOverride) && array_key_exists($name, $userOverride)) {
                             $rights = $userOverride[$name];

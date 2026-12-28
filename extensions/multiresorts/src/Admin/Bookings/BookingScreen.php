@@ -42,10 +42,13 @@ class BookingScreen extends ModuleController
 
     public function form($action = '', $display = '')
     {
-        if (($_SESSION['user']['type'] ?? '') === 'housekeeping') {
-            $_SESSION['msg_notice'][] = 'Housekeeping accounts can only access the Housekeeping Board to protect guest privacy.';
-            header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping');
-            exit;
+        if (!\DevCarl\Common\Services\RolePermissions::allows($this->pms_db, 'booking.detail')) {
+            if (\DevCarl\Common\Services\RolePermissions::allows($this->pms_db, 'hk.board')) {
+                $_SESSION['msg_notice'][] = 'Your role does not have permission to view guest booking details.';
+                header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping');
+                exit;
+            }
+            \DevCarl\Admin\Models\AdminContext::denyAccess();
         }
         $id = (int) ($_GET['id'] ?? 0);
         $repository = new BookingRepository($this->pms_db);

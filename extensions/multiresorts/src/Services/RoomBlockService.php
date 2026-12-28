@@ -3,6 +3,7 @@
 namespace DevCarl\Extensions\Multiresorts\Services;
 
 use DevCarl\Common\Services\OptionStore;
+use DevCarl\Common\Services\RolePermissions;
 use DevCarl\Common\Services\UserPermissions;
 use DevCarl\Extensions\Multiresorts\Booking\BookingStatus;
 use DevCarl\Extensions\Multiresorts\Pricing\Stay;
@@ -92,13 +93,8 @@ final class RoomBlockService
         if ($role === 'administrator') {
             return true;
         }
-        $userId = (int) ($u['id'] ?? 0);
-        if ($db instanceof PDO && $userId > 0) {
-            $overrides = UserPermissions::get($db, $userId);
-            if (is_array($overrides) && isset($overrides[self::PERMISSION_KEY])) {
-                $perms = $overrides[self::PERMISSION_KEY];
-                return in_array('edit', $perms, true) || in_array('add', $perms, true);
-            }
+        if ($db instanceof PDO) {
+            return RolePermissions::allows($db, 'booking.room_block', $u);
         }
         return in_array($role, self::DEFAULT_ROLES, true);
     }

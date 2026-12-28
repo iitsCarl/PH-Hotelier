@@ -25,9 +25,12 @@ class BookingListScreen extends ModuleController
 {
     public function list($action = '', $display = '')
     {
-        if (($_SESSION['user']['type'] ?? '') === 'housekeeping') {
-            header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping');
-            exit;
+        if (!\DevCarl\Common\Services\RolePermissions::allows($this->pms_db, 'booking.list')) {
+            if (\DevCarl\Common\Services\RolePermissions::allows($this->pms_db, 'hk.board')) {
+                header('Location: ' . DOCBASE . PMS_ADMIN_FOLDER . '/module=booking&view=housekeeping');
+                exit;
+            }
+            \DevCarl\Admin\Models\AdminContext::denyAccess();
         }
         $canEdit = $this->adminContext->can('booking', 'edit');
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
