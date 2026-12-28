@@ -418,27 +418,84 @@ $contentHeaderActions = $isNew
                                     <?php endforeach; ?>
 
                                     <div class="col-12">
+                                        <?php
+                                        $rawCity = trim((string) ($draft['guest']['city'] ?? ''));
+                                        $cityVal = $rawCity;
+                                        $provinceVal = '';
+                                        if (strpos($rawCity, ',') !== false) {
+                                            [$cityPart, $provPart] = array_map('trim', explode(',', $rawCity, 2));
+                                            $cityVal = $cityPart;
+                                            $provinceVal = $provPart;
+                                        }
+                                        $countryList = $editCountries ?? ['Philippines'];
+                                        $phLocUrl = \DevCarl\Common\Utils\UrlUtils::extensionAsset('multiresorts', 'js/ph-locations.js');
+                                        ?>
                                         <details class="mr-edit-optional"<?php echo $hasExtraGuestInfo ? ' open' : ''; ?>>
                                             <summary>
                                                 <span><i class="fa-light fa-location-dot me-2"></i>Company &amp; Billing Address <span class="fw-normal opacity-75">(Optional)</span></span>
                                                 <i class="fa-light fa-chevron-down small"></i>
                                             </summary>
                                             <div class="row g-3">
-                                                <?php foreach ([
-                                                    'company' => ['MR_COMPANY', 'Company', 'col-md-6', 'organization', 'text'],
-                                                    'address' => ['MR_ADDRESS', 'Address', 'col-md-6', 'street-address', 'text'],
-                                                    'postcode' => ['MR_POSTCODE', 'Postcode', 'col-sm-4 col-md-3', 'postal-code', 'text'],
-                                                    'city' => ['MR_CITY', 'City', 'col-sm-8 col-md-5', 'address-level2', 'text'],
-                                                    'country' => ['MR_COUNTRY', 'Country', 'col-md-4', 'country-name', 'text']
-                                                ] as $field => [$key, $fallback, $column, $autocomplete, $type]): ?>
-                                                    <div class="<?php echo $column; ?>">
-                                                        <label class="form-label" for="mr-edit-<?php echo $field; ?>"><?php echo $e($text($key, $fallback)); ?></label>
-                                                        <input type="<?php echo $type; ?>" id="mr-edit-<?php echo $field; ?>" name="<?php echo $field; ?>" class="form-control<?php echo $invalid($field); ?>" value="<?php echo $e($draft['guest'][$field] ?? ''); ?>" maxlength="<?php echo BookingEditor::GUEST_FIELDS[$field]; ?>" autocomplete="off">
-                                                        <?php echo $feedback($field); ?>
-                                                    </div>
-                                                <?php endforeach; ?>
+                                                <div class="col-md-6">
+                                                    <label class="form-label" for="mr-edit-company"><?php echo $e($text('MR_COMPANY', 'Company')); ?></label>
+                                                    <input type="text" id="mr-edit-company" name="company" class="form-control<?php echo $invalid('company'); ?>" value="<?php echo $e($draft['guest']['company'] ?? ''); ?>" maxlength="<?php echo BookingEditor::GUEST_FIELDS['company']; ?>" autocomplete="off">
+                                                    <?php echo $feedback('company'); ?>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label" for="mr-edit-address"><?php echo $e($text('MR_ADDRESS', 'Address')); ?></label>
+                                                    <input type="text" id="mr-edit-address" name="address" class="form-control<?php echo $invalid('address'); ?>" value="<?php echo $e($draft['guest']['address'] ?? ''); ?>" maxlength="<?php echo BookingEditor::GUEST_FIELDS['address']; ?>" autocomplete="off" placeholder="House / Unit, Street, Barangay">
+                                                    <?php echo $feedback('address'); ?>
+                                                </div>
+                                                <div class="col-sm-6 col-md-3">
+                                                    <label class="form-label" for="mr-edit-country"><?php echo $e($text('MR_COUNTRY', 'Country')); ?></label>
+                                                    <input type="text" id="mr-edit-country" name="country" class="form-control<?php echo $invalid('country'); ?>" value="<?php echo $e($draft['guest']['country'] ?? ''); ?>" maxlength="<?php echo BookingEditor::GUEST_FIELDS['country']; ?>" autocomplete="off" placeholder="Search country (e.g. Philippines)…">
+                                                    <?php echo $feedback('country'); ?>
+                                                </div>
+                                                <div class="col-sm-6 col-md-3">
+                                                    <label class="form-label" for="mr-edit-province">Province / State</label>
+                                                    <input type="text" id="mr-edit-province" class="form-control" value="<?php echo $e($provinceVal); ?>" maxlength="80" autocomplete="off" placeholder="Province / State">
+                                                </div>
+                                                <div class="col-sm-8 col-md-4">
+                                                    <label class="form-label" for="mr-edit-city"><?php echo $e($text('MR_CITY', 'City')); ?></label>
+                                                    <input type="text" id="mr-edit-city" name="city" class="form-control<?php echo $invalid('city'); ?>" value="<?php echo $e($cityVal); ?>" maxlength="<?php echo BookingEditor::GUEST_FIELDS['city']; ?>" autocomplete="off" placeholder="City / Municipality">
+                                                    <?php echo $feedback('city'); ?>
+                                                </div>
+                                                <div class="col-sm-4 col-md-2">
+                                                    <label class="form-label" for="mr-edit-postcode"><?php echo $e($text('MR_POSTCODE', 'Postcode')); ?></label>
+                                                    <input type="text" id="mr-edit-postcode" name="postcode" class="form-control<?php echo $invalid('postcode'); ?>" value="<?php echo $e($draft['guest']['postcode'] ?? ''); ?>" maxlength="<?php echo BookingEditor::GUEST_FIELDS['postcode']; ?>" autocomplete="off" placeholder="ZIP code">
+                                                    <?php echo $feedback('postcode'); ?>
+                                                </div>
                                             </div>
                                         </details>
+                                        <script src="<?php echo $e($phLocUrl); ?>"></script>
+                                        <script>
+                                        (function () {
+                                            if (!window.PHLocations) return;
+                                            var countryEl = document.getElementById('mr-edit-country');
+                                            var provinceEl = document.getElementById('mr-edit-province');
+                                            var cityEl = document.getElementById('mr-edit-city');
+                                            var zipEl = document.getElementById('mr-edit-postcode');
+                                            var form = countryEl && countryEl.closest('form');
+                                            window.PHLocations.attach({
+                                                country: countryEl,
+                                                province: provinceEl,
+                                                city: cityEl,
+                                                postcode: zipEl,
+                                                countries: <?php echo json_encode($countryList, JSON_UNESCAPED_UNICODE); ?>
+                                            });
+                                            // Persist "City, Province" cleanly inside pm_booking.city (zero DB migration).
+                                            if (form) {
+                                                form.addEventListener('submit', function () {
+                                                    var c = (cityEl.value || '').trim();
+                                                    var p = (provinceEl.value || '').trim();
+                                                    var parts = c === '' ? [] : c.split(',').map(function (s) { return s.trim().toLowerCase(); });
+                                                    if (p !== '' && parts.indexOf(p.toLowerCase()) === -1) {
+                                                        cityEl.value = c !== '' ? (c + ', ' + p) : p;
+                                                    }
+                                                });
+                                            }
+                                        })();
+                                        </script>
                                     </div>
 
                                     <?php if (count($editLanguages) > 1): ?>

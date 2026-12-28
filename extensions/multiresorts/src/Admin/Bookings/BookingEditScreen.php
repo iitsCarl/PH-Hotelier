@@ -98,6 +98,7 @@ final class BookingEditScreen extends ModuleController
             'editEvaluation' => $evaluation,
             'editErrors' => $errors,
             'editLanguages' => $this->languages(),
+            'editCountries' => $this->countries(),
             'editFormat' => new RatesFormat(),
             'editStandardTitle' => $standardTitle,
             'editXhr' => DOCBASE . PMS_ADMIN_FOLDER . '/xhr/' . BookingEditXhr::NAME,
@@ -362,6 +363,29 @@ final class BookingEditScreen extends ModuleController
         }
 
         return $languages;
+    }
+
+    /**
+     * @return array<int,string> Country names from pm_country with a sensible fallback.
+     */
+    private function countries(): array
+    {
+        $countries = [];
+        try {
+            $statement = $this->pms_db->query('SELECT name FROM pm_country ORDER BY name ASC');
+            if ($statement !== false) {
+                $countries = array_values(array_filter(
+                    array_map(static fn($name): string => trim((string) $name), $statement->fetchAll(\PDO::FETCH_COLUMN)),
+                    static fn(string $name): bool => $name !== ''
+                ));
+            }
+        } catch (\Throwable $ignore) {
+        }
+
+        return $countries !== [] ? $countries : [
+            'Philippines', 'United States', 'Japan', 'South Korea', 'Singapore',
+            'Australia', 'United Kingdom', 'Canada', 'Hong Kong', 'Taiwan'
+        ];
     }
 
     /**

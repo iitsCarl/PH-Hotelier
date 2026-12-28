@@ -4,6 +4,7 @@ namespace DevCarl\Extensions\Multiresorts\Admin\Rates;
 
 use PDO;
 use DevCarl\Common\Utils\DbUtils;
+use DevCarl\Extensions\Multiresorts\Edition;
 
 /**
  * Hotels whose prices the current administration user may read and change:
@@ -43,7 +44,9 @@ final class RatesAccess
             $params[':user_pattern'] = '(^|,)' . (int) ($_SESSION['user']['id'] ?? 0) . '(,|$)';
         }
         $trash = DbUtils::dbTrashExclusion($this->db, 'hotel', 'h');
-        $statement = $this->db->prepare($sql . ($trash !== '' ? ' AND ' . $trash : '') . ' ORDER BY h.`rank`, h.id');
+        $singleMode = Edition::isResort();
+        $order = $singleMode ? ' ORDER BY h.checked DESC, h.`rank`, h.id LIMIT 1' : ' ORDER BY h.`rank`, h.id';
+        $statement = $this->db->prepare($sql . ($trash !== '' ? ' AND ' . $trash : '') . $order);
 
         $this->hotels = [];
         if ($statement && $statement->execute($params)) {
