@@ -145,11 +145,15 @@
         cancelBtn.textContent = cancelLabel;
 
         modal.classList.toggle('is-danger', destructive);
-        iconEl.className = destructive
-            ? 'fa-light fa-trash-can'
-            : 'fa-light fa-circle-question';
-        if (/cancel|refuse|block|ban/i.test(title)) {
-            iconEl.className = 'fa-light fa-ban';
+        if (opts.icon) {
+            iconEl.className = opts.icon;
+        } else {
+            iconEl.className = destructive
+                ? 'fa-light fa-trash-can'
+                : 'fa-light fa-circle-question';
+            if (/cancel|refuse|block|ban/i.test(title)) {
+                iconEl.className = 'fa-light fa-ban';
+            }
         }
 
         lastFocused = document.activeElement;
@@ -166,7 +170,108 @@
 
     window.gogoConfirm = gogoConfirm;
 
-    // Intercept forms using data-gogo-confirm or data-mr-confirm
+    function cleanText(str) {
+        return String(str || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function pageLabel() {
+        var h1 = document.querySelector('main h1, .gogo-page-title, h1');
+        var txt = h1 ? cleanText(h1.textContent) : '';
+        return txt.length > 60 ? txt.slice(0, 60) + '…' : txt;
+    }
+
+    function shouldAutoConfirm(form, submitter) {
+        var method = String(form.getAttribute('method') || 'get').toLowerCase();
+        if (method !== 'post') {
+            return null;
+        }
+        var action = String(form.getAttribute('action') || '').toLowerCase();
+        var href = String(window.location.href || '').toLowerCase();
+        if (form.getAttribute('role') === 'search' || form.classList.contains('mr-search')) {
+            return null;
+        }
+        if (/\b(login|logout|signin|forgot|reset[_-]?pass)/i.test(action) || /[?&\/](login|logout|forgot)\b/i.test(href)) {
+            return null;
+        }
+        if (submitter && (submitter.hasAttribute('data-gogo-confirm') || submitter.hasAttribute('data-confirm') || submitter.hasAttribute('data-no-confirm'))) {
+            return null;
+        }
+        var sName = submitter ? String(submitter.getAttribute('name') || '').toLowerCase() : '';
+        var sText = submitter ? cleanText(submitter.textContent) : '';
+
+        // Skip search, filter, preview, export, and modal cancel/close actions.
+        if (/^(search|filter|reset|clear|export|download|print|preview|login|logout|delete_multi|apply)$/i.test(sName)) {
+            return null;
+        }
+        if (/^(search|filter|reset|cancel|close|back|export|print|sign in|log in|log out)$/i.test(sText)) {
+            return null;
+        }
+
+        // Settings update forms
+        if (sName === 'edit_settings' || /settings/i.test(href) || /update settings|save settings/i.test(sText)) {
+            return {
+                title: 'Update settings?',
+                message: 'Are you sure you want to save and apply these settings globally?',
+                confirmLabel: 'Update Settings',
+                destructive: false,
+                icon: 'fa-light fa-floppy-disk'
+            };
+        }
+
+        // Booking create / edit forms
+        if (/module=booking/i.test(href) && /view=edit/i.test(href)) {
+            var isNewBooking = /create/i.test(sText);
+            return {
+                title: isNewBooking ? 'Create new booking?' : 'Save booking changes?',
+                message: isNewBooking
+                    ? 'Please review the stay dates, rooms, guest details, and total amount before creating this booking.'
+                    : 'Save the updated stay details, rooms, guest information, and total amount for this booking?',
+                confirmLabel: isNewBooking ? 'Create Booking' : 'Save Changes',
+                destructive: false,
+                icon: 'fa-light fa-calendar-check'
+            };
+        }
+
+        // Standard module add / edit / save forms (hotels, rooms, rates, services, users, etc.)
+        if (/^(add|add_back|edit|edit_back|save|update|submit)$/i.test(sName) || /\b(save|create|update|add booking|confirm stay|confirm room transfer)\b/i.test(sText)) {
+            var heading = pageLabel();
+            var isCreate = /^(add|add_back)$/i.test(sName) || /\b(create|add new)\b/i.test(sText);
+            var label = sText !== '' ? sText : (isCreate ? 'Create' : 'Save');
+            return {
+                title: isCreate ? 'Confirm creation?' : 'Save changes?',
+                message: heading !== ''
+                    ? 'Proceed to "' + label + '" for ' + heading + '?'
+                    : 'Are you sure you want to proceed with "' + label + '"?',
+                confirmLabel: label.length <= 24 ? label : 'Confirm',
+                destructive: false,
+                icon: 'fa-light fa-floppy-disk'
+            };
+        }
+
+        return null;
+    }
+
+    function submitWithSubmitter(form, submitter) {
+        form.dataset.gogoConfirmed = '1';
+        if (typeof form.requestSubmit === 'function' && submitter) {
+            form.requestSubmit(submitter);
+            return;
+        }
+        var temp = null;
+        if (submitter && submitter.name) {
+            temp = document.createElement('input');
+            temp.type = 'hidden';
+            temp.name = submitter.name;
+            temp.value = submitter.value || '';
+            form.appendChild(temp);
+        }
+        form.submit();
+        if (temp && temp.parentNode) {
+            temp.parentNode.removeChild(temp);
+        }
+    }
+
+    // Intercept forms using data-gogo-confirm, data-mr-confirm, or global save/create/update/settings detection
     document.addEventListener('submit', function (event) {
         var form = event.target;
         if (!form || form.tagName !== 'FORM') {
@@ -176,25 +281,38 @@
             delete form.dataset.gogoConfirmed;
             return;
         }
-        var msg = form.getAttribute('data-gogo-confirm') || form.getAttribute('data-mr-confirm');
-        if (!msg) {
+        if (form.hasAttribute('data-no-confirm')) {
             return;
         }
+
+        var submitter = event.submitter || null;
+        var explicitMsg = form.getAttribute('data-gogo-confirm') || form.getAttribute('data-mr-confirm');
+        var meta = explicitMsg ? null : shouldAutoConfirm(form, submitter);
+        if (!explicitMsg && !meta) {
+            return;
+        }
+
+        // Let the browser display native validation errors before asking for confirmation.
+        if (!form.noValidate && typeof form.checkValidity === 'function' && !form.checkValidity()) {
+            if (typeof form.reportValidity === 'function') {
+                form.reportValidity();
+            }
+            return;
+        }
+
         event.preventDefault();
         event.stopPropagation();
         event.stopImmediatePropagation();
 
-        var submitter = event.submitter || null;
-        gogoConfirm(msg).then(function (ok) {
+        var promise = explicitMsg
+            ? gogoConfirm(explicitMsg)
+            : gogoConfirm(meta.message, meta);
+
+        promise.then(function (ok) {
             if (!ok) {
                 return;
             }
-            form.dataset.gogoConfirmed = '1';
-            if (typeof form.requestSubmit === 'function' && submitter) {
-                form.requestSubmit(submitter);
-            } else {
-                form.submit();
-            }
+            submitWithSubmitter(form, submitter);
         });
     }, true);
 
