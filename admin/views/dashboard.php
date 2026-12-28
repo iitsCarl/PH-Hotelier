@@ -651,6 +651,7 @@ $hdRadial = static function (int $pct, string $stroke): string {
 
             <?php DevCarl\Common\Core\Extensions\Hooks::dispatch('admin.dashboard', $adminContext); ?>
 
+            <?php if ($hd === null): ?>
             <?php if ($modules || $activity || $editorialDrafts || $showMessages): ?>
                 <section id="dashboard-modules" class="mt-4 mb-4" aria-labelledby="dashboard-modules-title">
                     <div class="d-flex align-items-center justify-content-between mb-3">
@@ -885,6 +886,7 @@ $hdRadial = static function (int $pct, string $stroke): string {
                     </div>
                 </div>
             </section>
+            <?php endif; ?>
         </main>
     </div>
 </div>
