@@ -1025,7 +1025,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
                                     <div class="small text-muted">Checked out: <?php echo $e(date('M j, Y · g:i A', (int) $opsData['checked_out_at'])); ?> <?php echo !empty($opsData['checked_out_by']) ? '(' . $e($opsData['checked_out_by']) . ')' : ''; ?></div>
                                 <?php endif; ?>
                                 <?php if (!empty($canExtendStay)): ?>
-                                    <button type="button" class="btn btn-outline-success btn-sm w-100 mt-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#mrExtendModal">
+                                    <button type="button" class="btn btn-success btn-sm w-100 mt-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#mrExtendModal">
                                         <i class="fa-light fa-calendar-plus me-1"></i>Extend Stay
                                     </button>
                                 <?php endif; ?>
@@ -1376,6 +1376,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
         previewEl.innerHTML = '<div class="small text-muted">Calculating extension quote…</div>';
         fetch(extendQuoteUrl, {
             method: 'POST',
+            mode: 'same-origin',
             credentials: 'same-origin',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
@@ -1591,6 +1592,7 @@ html.dark .mr-bk-detail .mr-bk-pay-metric--due {
         previewEl.innerHTML = '<div class="small text-muted">Calculating live transfer quote…</div>';
         fetch(transferQuoteUrl, {
             method: 'POST',
+            mode: 'same-origin',
             credentials: 'same-origin',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
