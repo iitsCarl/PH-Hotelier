@@ -471,7 +471,7 @@ $hdRadial = static function (int $pct, string $stroke): string {
                                                     <?php endif; ?>
                                                     <td><span class="hd-pill <?php echo $sCls; ?>"><?php echo $e($sLbl); ?></span></td>
                                                     <td class="text-end">
-                                                        <a href="module=booking&amp;view=detail&amp;id=<?php echo (int) $b['id']; ?>" class="btn btn-sm btn-outline-secondary py-1 px-2" style="border-radius:8px;">Open</a>
+                                                        <a href="module=booking&amp;view=form&amp;id=<?php echo (int) $b['id']; ?>" class="btn btn-sm btn-outline-secondary py-1 px-2" style="border-radius:8px;">Open</a>
                                                     </td>
                                                 </tr>
                                             <?php endforeach; ?>
@@ -512,7 +512,7 @@ $hdRadial = static function (int $pct, string $stroke): string {
                                         foreach ($def['items'] as $item):
                                             [$stLbl, $stCls] = $hdStatusBadge((string) $item['status'], (string) $item['stage']);
                                         ?>
-                                            <a href="module=booking&amp;view=detail&amp;id=<?php echo (int) $item['id']; ?>" class="hd-ops-row">
+                                            <a href="module=booking&amp;view=form&amp;id=<?php echo (int) $item['id']; ?>" class="hd-ops-row">
                                                 <span class="hd-avatar <?php echo $def['avatar']; ?>"><?php echo $e($hdInitials((string) $item['guest_name'])); ?></span>
                                                 <div class="flex-grow-1 min-w-0">
                                                     <div class="fw-bold text-truncate"><?php echo $e($item['guest_name']); ?></div>
