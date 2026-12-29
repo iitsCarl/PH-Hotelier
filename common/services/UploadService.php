@@ -7,7 +7,7 @@ use DevCarl\Common\Utils\StrUtils;
 
 class UploadService
 {
-    public const MAX_FILE_SIZE = 16777216;
+    public const MAX_FILE_SIZE = 67108864;
     private const MAX_IMAGE_PIXELS = 25000000;
 
     /**

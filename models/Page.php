@@ -179,13 +179,14 @@ class Page extends Content
                 s.url AS video,
                 f.id AS file_id,
                 f.file,
+                f.type AS file_type,
                 f.label AS file_label
             FROM pm_slide s
             LEFT JOIN pm_slide_file f
                 ON s.id = f.id_item
                 AND f.checked = 1
                 AND f.lang = :lang_f
-                AND f.type = \'image\'
+                AND f.type IN (\'image\', \'other\')
             WHERE
                 s.id_page = :id_page
                 AND s.checked = 1
@@ -201,34 +202,65 @@ class Page extends Content
         ]);
 
         if ($result_slide !== false) {
+            $grouped = [];
             foreach ($result_slide as $row) {
+                $slideId = (int) ($row['slide_id'] ?? 0);
+                if (!isset($grouped[$slideId])) {
+                    $grouped[$slideId] = [
+                        'file_id' => 0,
+                        'file' => '',
+                        'label' => '',
+                        'path' => '',
+                        'path_medium' => '',
+                        'path_small' => '',
+                        'legend' => HtmlUtils::sanitizeRichText($row['legend'] ?? ''),
+                        'video' => trim((string) ($row['video'] ?? ''))
+                    ];
+                }
+
+                $filename = basename(trim((string) ($row['file'] ?? '')));
+                $fileId = (int) ($row['file_id'] ?? 0);
+                $fileType = (string) ($row['file_type'] ?? '');
+                if ($fileId <= 0 || $filename === '') {
+                    continue;
+                }
+
+                if ($fileType === 'other') {
+                    $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+                    if (in_array($ext, ['mp4', 'webm', 'mov'], true)) {
+                        $videoPath = SYSBASE . 'public/medias/slide/other/' . $fileId . '/' . $filename;
+                        if (is_file($videoPath) && $grouped[$slideId]['video'] === '') {
+                            $grouped[$slideId]['video'] = FileUtils::publicFileUrl($videoPath);
+                        }
+                    }
+                    continue;
+                }
+
                 // Each size is exposed only if its file exists, so that the
                 // front falls back to the big image instead of a 404.
-                $sizes = ['big' => '', 'medium' => '', 'small' => ''];
-                $filename = basename(trim((string) ($row['file'] ?? '')));
-
-                if (!empty($row['file_id']) && $filename !== '') {
+                if ($grouped[$slideId]['path'] === '') {
+                    $sizes = ['big' => '', 'medium' => '', 'small' => ''];
                     foreach (array_keys($sizes) as $size) {
                         $preferredPath = FileUtils::preferredImagePath(
-                            SYSBASE . 'public/medias/slide/' . $size . '/' . (int) $row['file_id'] . '/' . $filename
+                            SYSBASE . 'public/medias/slide/' . $size . '/' . $fileId . '/' . $filename
                         );
                         if (is_file($preferredPath)) {
                             $sizes[$size] = FileUtils::publicFileUrl($preferredPath);
                         }
                     }
+                    if ($sizes['big'] !== '') {
+                        $grouped[$slideId]['file_id'] = $fileId;
+                        $grouped[$slideId]['file'] = $filename;
+                        $grouped[$slideId]['label'] = trim((string) ($row['file_label'] ?? ''));
+                        $grouped[$slideId]['path'] = $sizes['big'];
+                        $grouped[$slideId]['path_medium'] = $sizes['medium'];
+                        $grouped[$slideId]['path_small'] = $sizes['small'];
+                    }
                 }
-                $video = trim((string) ($row['video'] ?? ''));
-                if ($sizes['big'] !== '' || $video !== '') {
-                    $slides[] = [
-                        'file_id' => $sizes['big'] !== '' ? (int) $row['file_id'] : 0,
-                        'file' => $sizes['big'] !== '' ? $filename : '',
-                        'label' => trim((string) ($row['file_label'] ?? '')),
-                        'path'   => $sizes['big'],
-                        'path_medium' => $sizes['big'] !== '' ? $sizes['medium'] : '',
-                        'path_small' => $sizes['big'] !== '' ? $sizes['small'] : '',
-                        'legend' => HtmlUtils::sanitizeRichText($row['legend'] ?? ''),
-                        'video' => $video
-                    ];
+            }
+            foreach ($grouped as $slide) {
+                if ($slide['path'] !== '' || $slide['video'] !== '') {
+                    $slides[] = $slide;
                 }
             }
         }

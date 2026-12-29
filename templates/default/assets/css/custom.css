@@ -1353,3 +1353,44 @@ a.mr-contact-item__value:hover {
         font-size: 0.7rem;
     }
 }
+
+
+/* ============================================================================
+ * DIRECT HTML5 VIDEO SLIDESHOW (.webm / .mp4 / .mov)
+ * ============================================================================ */
+
+.hero-video.hero-video--direct {
+    padding-bottom: 0;
+    height: min(82vh, 760px);
+    min-height: 520px;
+    background: #0d1612;
+}
+
+.hero-video.hero-video--direct video,
+.hero-video.hero-video--direct .hero-video__el {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    border: 0;
+    margin: 0;
+}
+
+@media (max-width: 991.98px) {
+    .hero-video.hero-video--direct {
+        height: 68vh;
+        min-height: 440px;
+        padding-bottom: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .hero-video.hero-video--direct {
+        height: 62vh;
+        min-height: 400px;
+        padding-bottom: 0;
+    }
+}
