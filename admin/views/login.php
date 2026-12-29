@@ -31,7 +31,7 @@ $hasDemoCard = ($demoCreds !== []);
                     <input type="hidden" name="return_to" value="<?php echo htmlspecialchars($return_to, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>">
                     <div id="login" class="card pt-4 pb-4 ps-5 pe-5 shadow-sm">
                         <div id="logo" class="text-center mb-4">
-                            <img src="assets/images/logo-admin.png" alt="PH Hotelier" class="gogo-brand-logo">
+                            <img src="assets/images/logo-admin.png" alt="Greenleaf Hotel" class="gogo-brand-logo">
                         </div>
                         <div class="alert-container">
                             <div class="alert alert-success alert-dismissible fade show" role="alert"></div>
