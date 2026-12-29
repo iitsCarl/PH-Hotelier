@@ -6,8 +6,8 @@
 
 :root {
     /* Typography */
-    --font-body: "Mulish", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-heading: "Urbanist", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-body: "Lato", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-heading: "Lato", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
     /* Gogo Purple Preset */
     --primary: 306 58% 47%;
