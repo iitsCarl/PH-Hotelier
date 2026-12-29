@@ -467,23 +467,28 @@ header.header-1 .logo {
 header.header-1 .logo a {
     display: inline-flex;
     align-items: center;
-    transition: opacity 180ms ease, transform 180ms ease;
+    padding: 8px 22px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 12px 32px rgba(15, 37, 87, 0.14), 0 2px 6px rgba(15, 37, 87, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
 header.header-1 .logo a:hover {
-    opacity: 0.9;
+    background: #ffffff;
     transform: translateY(-1px);
+    box-shadow: 0 16px 36px rgba(15, 37, 87, 0.18), 0 4px 10px rgba(15, 37, 87, 0.08);
 }
 
 header.header-1 .logo img,
 header.header-1.sticky .logo img {
-    max-height: 54px;
+    max-height: 48px;
     width: auto;
     height: auto;
-    filter:
-        drop-shadow(0 1px 2px rgba(255, 255, 255, 0.92))
-        drop-shadow(0 2px 10px rgba(255, 255, 255, 0.78))
-        drop-shadow(0 6px 18px rgba(15, 37, 87, 0.28));
+    filter: none;
 }
 
 /* Pill container beside the logo */
@@ -655,9 +660,13 @@ header.header-1 .header-right-elements > a.side-menu-toggle:hover {
         padding: 12px 16px;
     }
 
+    header.header-1 .logo a {
+        padding: 6px 14px;
+    }
+
     header.header-1 .logo img,
     header.header-1.sticky .logo img {
-        max-height: 44px;
+        max-height: 36px;
     }
 
     header.header-1 .header-right-area {
@@ -1359,11 +1368,42 @@ a.mr-contact-item__value:hover {
  * DIRECT HTML5 VIDEO SLIDESHOW (.webm / .mp4 / .mov)
  * ============================================================================ */
 
+.hero-1 .single-slide.has-video {
+    position: relative;
+    overflow: hidden;
+    background-color: #0d1612;
+}
+
+.hero-1 .single-slide.has-video::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 1;
+    background: linear-gradient(90deg, rgba(8, 22, 16, 0.58) 0%, rgba(8, 22, 16, 0.3) 52%, rgba(8, 22, 16, 0.14) 100%);
+    pointer-events: none;
+}
+
+.hero-1 .single-slide.has-video > .container {
+    position: relative;
+    z-index: 3;
+}
+
 .hero-video.hero-video--direct {
-    padding-bottom: 0;
-    height: min(82vh, 760px);
-    min-height: 520px;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    z-index: 0;
     background: #0d1612;
+    pointer-events: none;
+}
+
+.hero-video.hero-video--direct::before {
+    display: none;
 }
 
 .hero-video.hero-video--direct video,
@@ -1381,16 +1421,14 @@ a.mr-contact-item__value:hover {
 
 @media (max-width: 991.98px) {
     .hero-video.hero-video--direct {
-        height: 68vh;
-        min-height: 440px;
-        padding-bottom: 0;
+        height: 100%;
+        padding: 0;
     }
 }
 
 @media (max-width: 575.98px) {
     .hero-video.hero-video--direct {
-        height: 62vh;
-        min-height: 400px;
-        padding-bottom: 0;
+        height: 100%;
+        padding: 0;
     }
 }

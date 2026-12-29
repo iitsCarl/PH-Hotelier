@@ -87,6 +87,7 @@ if (!empty($slides)) { ?>
                         <div class="hero-video hero-video--direct" aria-hidden="true">
                             <video
                                 class="hero-video__el"
+                                src="<?php echo HtmlUtils::url($directVideo['url']); ?>"
                                 autoplay
                                 muted
                                 loop
@@ -148,6 +149,29 @@ if (!empty($slides)) { ?>
         </div>
         <div class="slider-nav"></div>
     </section>
+    <script>
+        (function () {
+            function startHeroVideos() {
+                document.querySelectorAll('.hero-video__el').forEach(function (v) {
+                    v.muted = true;
+                    v.defaultMuted = true;
+                    v.playsInline = true;
+                    var p = v.play && v.play();
+                    if (p && typeof p.catch === 'function') {
+                        p.catch(function () {});
+                    }
+                });
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', startHeroVideos);
+            } else {
+                startHeroVideos();
+            }
+            if (window.jQuery) {
+                window.jQuery(document).on('initialized.owl.carousel translated.owl.carousel', startHeroVideos);
+            }
+        })();
+    </script>
 
     <?php
 } ?>
