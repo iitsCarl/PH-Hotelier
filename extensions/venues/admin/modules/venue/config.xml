@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module title="[VENUES_MODULE_TITLE]" name="venue" multi="0" library="0" dashboard="0" icon="champagne-glasses" ranking="1" home="0" main="0" validation="1" dates="0" release="0">
+	<medias max="10" resizing="1">
+		<big maxw="1920" maxh="1080"/>
+		<medium maxw="960" maxh="540"/>
+		<small maxw="480" maxh="270"/>
+	</medias>
+	<list order="rank">
+		<col label="[VENUE_TITLE]" name="title" type="none"/>
+		<col label="[VENUE_CATEGORY]" name="category" type="none"/>
+		<col label="[VENUE_CAPACITY_SEATED]" name="capacity_seated" type="none"/>
+		<col label="[VENUE_PRICE_FULL_DAY]" name="price_full_day" type="none"/>
+	</list>
+	<form>
+		<field multi="0" label="[VENUE_TITLE]" name="title" type="text" required="1" unique="0" validation="none"/>
+		<field multi="0" label="[VENUE_ALIAS]" name="alias" type="alias" required="1" unique="1" validation="none" comment="[ALIAS_NOTICE]"/>
+		<field multi="0" label="[VENUE_CATEGORY]" name="category" type="select" required="1" unique="0" validation="none">
+			<options>
+				<option value="Weddings">Weddings</option>
+				<option value="Conferences">Conferences</option>
+				<option value="Banquets">Banquets</option>
+				<option value="Garden / Outdoor">Garden / Outdoor</option>
+				<option value="Private Events">Private Events</option>
+			</options>
+		</field>
+		<field multi="0" label="[VENUE_CAPACITY_SEATED]" name="capacity_seated" type="text" required="1" unique="0" validation="numeric"/>
+		<field multi="0" label="[VENUE_CAPACITY_STANDING]" name="capacity_standing" type="text" required="0" unique="0" validation="numeric"/>
+		<field multi="0" label="[VENUE_AREA_SQM]" name="area_sqm" type="text" required="0" unique="0" validation="numeric"/>
+		<field multi="0" label="[VENUE_PRICE_FULL_DAY]" name="price_full_day" type="text" required="1" unique="0" validation="numeric"/>
+		<field multi="0" label="[VENUE_PRICE_HALF_DAY]" name="price_half_day" type="text" required="0" unique="0" validation="numeric"/>
+		<field multi="0" label="[VENUE_PRICE_HOURLY]" name="price_hourly" type="text" required="0" unique="0" validation="numeric"/>
+		<field multi="0" label="[VENUE_AMENITIES]" name="amenities" type="text" required="0" unique="0" validation="none" comment="[VENUE_AMENITIES_HINT]"/>
+		<field multi="0" label="[VENUE_IMAGE_URL]" name="image_url" type="text" required="0" unique="0" validation="none" comment="[VENUE_IMAGE_HINT]"/>
+		<field multi="0" label="[VENUE_DESCRIPTION]" name="description" type="textarea" editor="1" required="0" unique="0" validation="none"/>
+	</form>
+	<roles>
+		<user type="administrator" permissions="all"/>
+		<user type="manager" permissions="all"/>
+		<user type="editor" permissions="edit"/>
+		<user type="receptionist" permissions="view"/>
+	</roles>
+</module>

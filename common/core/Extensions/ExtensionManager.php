@@ -296,6 +296,20 @@ final class ExtensionManager
             throw new ExtensionException(ExtensionException::NOT_INSTALLED, "Extension {$name} is not installed.");
         }
 
+        // Notify the extension before marking it disabled so it can hide public menu items cleanly.
+        try {
+            $extension = $this->loaded[$name] ?? null;
+            if ($extension === null && is_dir($this->root . $name)) {
+                $manifest = $this->readManifest($name);
+                $extension = $this->load($manifest);
+            }
+            if ($extension !== null && method_exists($extension, 'onDisable')) {
+                $extension->onDisable($this->db);
+            }
+        } catch (\Throwable $exception) {
+            error_log("Extension {$name} onDisable() failed: " . $exception->getMessage());
+        }
+
         $this->writeState($name, $states[$name]['version'], false, true);
         unset($this->loaded[$name]);
 
@@ -336,6 +350,14 @@ final class ExtensionManager
         if ($isEnabled && !isset($this->loaded[$name])) {
             $this->activate($extension, $declarations);
             unset($this->bootIssues[$name]);
+        }
+
+        if ($enabled === true && method_exists($extension, 'onEnable')) {
+            try {
+                $extension->onEnable($this->db);
+            } catch (\Throwable $exception) {
+                error_log("Extension {$name} onEnable() failed: " . $exception->getMessage());
+            }
         }
     }
 

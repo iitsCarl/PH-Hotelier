@@ -1,0 +1,20 @@
+{
+    "name": "venues",
+    "title": "Events & Venues",
+    "description": "Book event venues such as weddings, conferences, banquets, and private gatherings. Automatically adds a Venues menu on the website when activated and hides it cleanly when deactivated.",
+    "version": "1.0.0",
+    "requires": {
+        "pandao": "^8.0",
+        "php": ">=8.2"
+    },
+    "multilingual": false,
+    "admin": {
+        "title": "Events & Venues",
+        "icon": "champagne-glasses",
+        "menu": [
+            "[VENUES_MENU_GROUP]",
+            "venue",
+            "venue_booking"
+        ]
+    }
+}

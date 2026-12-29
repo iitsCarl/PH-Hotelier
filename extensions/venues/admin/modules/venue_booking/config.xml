@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module title="[VENUE_BOOKINGS_TITLE]" name="venue_booking" multi="0" library="0" dashboard="0" icon="calendar-star" ranking="0" home="0" main="0" validation="0" dates="0" release="0">
+	<medias max="0" resizing="0"/>
+	<list order="id desc">
+		<col label="[VENUE_BK_REF]" name="reference" type="none"/>
+		<col label="[VENUE_BK_VENUE]" name="id_venue" table="pm_venue" fieldvalue="title" fieldref="id"/>
+		<col label="[VENUE_BK_EVENT_TYPE]" name="event_type" type="none"/>
+		<col label="[VENUE_BK_DATE]" name="event_date" type="none"/>
+		<col label="[VENUE_BK_SLOT]" name="time_slot" type="none"/>
+		<col label="[VENUE_BK_CLIENT]" name="client_name" type="none"/>
+		<col label="[VENUE_BK_TOTAL]" name="estimated_total" type="none"/>
+		<col label="[VENUE_BK_STATUS]" name="status" type="none"/>
+	</list>
+	<form>
+		<field multi="0" label="[VENUE_BK_REF]" name="reference" type="text" required="1" unique="1" validation="none"/>
+		<field multi="0" label="[VENUE_BK_VENUE]" name="id_venue" type="select" required="1" unique="0" validation="none">
+			<options table="pm_venue" fieldlabel="title" fieldvalue="id" order="title"/>
+		</field>
+		<field multi="0" label="[VENUE_BK_EVENT_TYPE]" name="event_type" type="select" required="1" unique="0" validation="none">
+			<options>
+				<option value="Wedding">Wedding</option>
+				<option value="Conference">Conference</option>
+				<option value="Corporate Seminar">Corporate Seminar</option>
+				<option value="Banquet / Gala">Banquet / Gala</option>
+				<option value="Birthday / Anniversary">Birthday / Anniversary</option>
+				<option value="Private Dinner">Private Dinner</option>
+				<option value="Other Event">Other Event</option>
+			</options>
+		</field>
+		<field multi="0" label="[VENUE_BK_DATE]" name="event_date" type="date" required="1" unique="0" validation="none"/>
+		<field multi="0" label="[VENUE_BK_SLOT]" name="time_slot" type="select" required="1" unique="0" validation="none">
+			<options>
+				<option value="full_day">Full Day (8 AM – 10 PM)</option>
+				<option value="morning">Morning (8 AM – 1 PM)</option>
+				<option value="afternoon">Afternoon (2 PM – 7 PM)</option>
+				<option value="evening">Evening (6 PM – 11 PM)</option>
+			</options>
+		</field>
+		<field multi="0" label="[VENUE_BK_GUESTS]" name="guests" type="text" required="1" unique="0" validation="numeric"/>
+		<field multi="0" label="[VENUE_BK_SETUP]" name="setup_style" type="select" required="0" unique="0" validation="none">
+			<options>
+				<option value="Banquet Rounds">Banquet Rounds</option>
+				<option value="Theater">Theater</option>
+				<option value="Classroom">Classroom</option>
+				<option value="U-Shape">U-Shape</option>
+				<option value="Cocktail Standing">Cocktail Standing</option>
+				<option value="Boardroom">Boardroom</option>
+			</options>
+		</field>
+		<field multi="0" label="[VENUE_BK_CLIENT]" name="client_name" type="text" required="1" unique="0" validation="none"/>
+		<field multi="0" label="[VENUE_BK_EMAIL]" name="client_email" type="text" required="1" unique="0" validation="email"/>
+		<field multi="0" label="[VENUE_BK_PHONE]" name="client_phone" type="text" required="1" unique="0" validation="none"/>
+		<field multi="0" label="[VENUE_BK_COMPANY]" name="company" type="text" required="0" unique="0" validation="none"/>
+		<field multi="0" label="[VENUE_BK_TOTAL]" name="estimated_total" type="text" required="0" unique="0" validation="numeric"/>
+		<field multi="0" label="[VENUE_BK_STATUS]" name="status" type="select" required="1" unique="0" validation="none">
+			<options>
+				<option value="pending">Pending Review</option>
+				<option value="confirmed">Confirmed</option>
+				<option value="completed">Completed</option>
+				<option value="cancelled">Cancelled</option>
+			</options>
+		</field>
+		<field multi="0" label="[VENUE_BK_NOTES]" name="notes" type="textarea" editor="0" required="0" unique="0" validation="none"/>
+	</form>
+	<roles>
+		<user type="administrator" permissions="all"/>
+		<user type="manager" permissions="all"/>
+		<user type="receptionist" permissions="edit"/>
+		<user type="editor" permissions="no_access"/>
+	</roles>
+</module>

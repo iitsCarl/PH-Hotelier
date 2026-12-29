@@ -28,4 +28,22 @@ abstract class Extension
     public function register(ExtensionRegistry $registry): void
     {
     }
+
+    /**
+     * Optional hook called once when an administrator enables (activates) the extension.
+     *
+     * @param \PDO|false $db
+     */
+    public function onEnable($db): void
+    {
+    }
+
+    /**
+     * Optional hook called once when an administrator disables (deactivates) the extension.
+     *
+     * @param \PDO|false $db
+     */
+    public function onDisable($db): void
+    {
+    }
 }
