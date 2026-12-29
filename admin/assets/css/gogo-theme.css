@@ -268,6 +268,23 @@ header.navbar.gogo-navbar .navbar-brand::before {
     box-shadow: 0 0 0 4px var(--gogo-primary-soft);
 }
 
+header.navbar.gogo-navbar .navbar-brand.gogo-navbar-brand::before {
+    display: none;
+    content: none;
+}
+
+.gogo-navbar-logo {
+    display: block;
+    height: 40px;
+    width: auto;
+    max-width: 190px;
+    object-fit: contain;
+}
+
+html.dark .gogo-navbar-logo {
+    filter: brightness(0) invert(1);
+}
+
 header.navbar.gogo-navbar,
 header.navbar.gogo-navbar a,
 header.navbar.gogo-navbar .nav-link,
@@ -1099,7 +1116,7 @@ html.dark body.bg-gray::before {
 }
 
 .gogo-brand-logo {
-    width: 155px;
+    width: 240px;
     max-width: 100%;
     height: auto;
     display: inline-block;

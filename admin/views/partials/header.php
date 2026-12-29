@@ -216,7 +216,9 @@ $_gogoInitialDrawerId = ($_gogoActiveGroupId !== '' && $_gogoActiveGroupId !== '
         <button class="gogo-mobile-menu-btn d-md-none" type="button" data-gogo-mobile-toggle aria-controls="sidebarMenu" aria-expanded="false" aria-label="<?php echo HtmlUtils::escape($adminContext->texts['MENU_TOGGLE'] ?? 'Toggle menu'); ?>">
             <i class="fa-light fa-fw fa-bars" aria-hidden="true"></i>
         </button>
-        <a class="navbar-brand me-0 px-3" href="<?php echo DOCBASE . PMS_ADMIN_FOLDER; ?>/"><?php echo HtmlUtils::escape(PMS_SITE_TITLE); ?></a>
+        <a class="navbar-brand gogo-navbar-brand me-0 px-3" href="<?php echo DOCBASE . PMS_ADMIN_FOLDER; ?>/" aria-label="<?php echo HtmlUtils::escape(PMS_SITE_TITLE); ?>">
+            <img src="<?php echo HtmlUtils::url(DOCBASE . PMS_ADMIN_FOLDER . '/assets/images/logo-admin.png?v=' . (int) @filemtime(SYSBASE . PMS_ADMIN_FOLDER . '/assets/images/logo-admin.png')); ?>" alt="<?php echo HtmlUtils::escape(PMS_SITE_TITLE); ?>" class="gogo-navbar-logo">
+        </a>
     </div>
     <div class="navbar-nav ms-auto position-relative">
         <div class="nav-item text-nowrap text-end">
