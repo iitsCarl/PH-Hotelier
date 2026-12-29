@@ -23,7 +23,7 @@
                 <option value="0">[NO_OPTION]</option>
             </options>
         </field>
-		<field multi="0" label="[TYPE]" name="type" type="filelist" required="1" unique="0" validation="none" roles="administrator" comment="[WIDGET_TYPE_NOTICE]">
+		<field multi="0" label="[TYPE]" name="type" type="filelist" required="0" unique="0" validation="none" roles="administrator" comment="[WIDGET_TYPE_NOTICE]">
 			<options directory="templates/{template}/widgets" catalog="widgets"/>
 		</field>
 		<field multi="0" label="[POSITION]" name="pos" type="select" required="1" unique="0" validation="none" roles="administrator" comment="[WIDGET_POSITION_NOTICE]">
