@@ -3628,6 +3628,19 @@ body.body-wrapper .vn-estimate-box {
     box-shadow: var(--gl-shadow-sm);
 }
 
+@media (min-width: 992px) {
+    .blog-wrapper .main-sidebar {
+        position: sticky;
+        top: 100px;
+    }
+
+    .blog-wrapper aside:has(> .main-sidebar) {
+        align-self: flex-start;
+        position: sticky;
+        top: 100px;
+    }
+}
+
 .main-sidebar .single-sidebar-widget .wid-title {
     color: var(--gl-ink);
     font-size: 0.95rem;
