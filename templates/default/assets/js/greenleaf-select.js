@@ -341,6 +341,7 @@
         });
 
         select.addEventListener('change', syncLabel);
+        select.addEventListener('gl:sync', syncLabel);
         select.addEventListener('invalid', function () {
             wrap.classList.add('is-invalid');
             btn.focus();

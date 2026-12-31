@@ -103,9 +103,27 @@
     function normName(s) {
         return String(s || '')
             .toLowerCase()
-            .replace(/^city of\s+/i, '')
-            .replace(/\s+city$/i, '')
+            .replace(/\([^)]*\)/g, ' ')
+            .replace(/\bcity of\s+/i, '')
+            .replace(/\s+city\b/i, '')
             .replace(/[^a-z0-9]/g, '');
+    }
+
+    function findBundledBarangays(countryData, cityName) {
+        if (!countryData || !countryData.barangays || !cityName) {
+            return null;
+        }
+        if (countryData.barangays[cityName]) {
+            return countryData.barangays[cityName];
+        }
+        var target = normName(cityName);
+        var keys = Object.keys(countryData.barangays);
+        for (var i = 0; i < keys.length; i++) {
+            if (normName(keys[i]) === target) {
+                return countryData.barangays[keys[i]];
+            }
+        }
+        return null;
     }
 
     function loadPsgcCities(provinceName) {
@@ -238,6 +256,7 @@
             }
             if (prevVal && (val.toLowerCase() === prevVal.toLowerCase() || normName(val) === normName(prevVal))) {
                 opt.selected = true;
+                opt.defaultSelected = true;
                 matched = true;
             }
             selectEl.appendChild(opt);
@@ -245,9 +264,15 @@
 
         if (!matched && prevVal) {
             emptyOpt.selected = true;
+            emptyOpt.defaultSelected = true;
         }
 
         selectEl.onchange = onChange || null;
+
+        // Explicitly notify custom dropdown enhancers (e.g. greenleaf-select.js) cleanly
+        try {
+            selectEl.dispatchEvent(new Event('gl:sync'));
+        } catch (e) {}
 
         if (window.mrSyncDropdowns) {
             window.mrSyncDropdowns(fieldWrap);
@@ -374,7 +399,7 @@
                 return;
             }
             var isPH = countryName.toLowerCase() === 'philippines';
-            var bundled = (countryData && countryData.barangays && countryData.barangays[cityName]) || null;
+            var bundled = findBundledBarangays(countryData, cityName);
             if (!cityName) {
                 if (isPH) {
                     showAsSelect(brgyWrap, [], 'Select city first', '', null);
@@ -435,11 +460,14 @@
             }
 
             if (bundled && bundled.length) {
-                showAsSelect(cityWrap, bundled, isPH ? 'Select city / municipality' : 'Select city', initialCity, function () {
+                var initialCitySel = showAsSelect(cityWrap, bundled, isPH ? 'Select city / municipality' : 'Select city', initialCity, function () {
                     maybeFillZip(countryName, provinceName, this.value);
                     handleBarangays(countryName, countryData, this.value, '');
                 });
-                if (initialCity) {
+                if (initialCitySel && initialCitySel.value) {
+                    maybeFillZip(countryName, provinceName, initialCitySel.value);
+                    handleBarangays(countryName, countryData, initialCitySel.value, initialBrgy);
+                } else if (initialCity) {
                     maybeFillZip(countryName, provinceName, initialCity);
                 }
             } else {
@@ -525,6 +553,51 @@
                         if (hasCity) {
                             initProv = pName;
                             break;
+                        }
+                    }
+                }
+
+                // Fallback: if city is empty while barangay / postcode / address are saved, infer city inside the province
+                if (initialLoad && !initCity && initProv && countryData && countryData.provinces) {
+                    var provCityList = countryData.provinces[initProv] || [];
+
+                    // 1. Match saved barangay against bundled barangays map (e.g. "Apopong" -> "General Santos City")
+                    if (!initCity && initBrgy && countryData.barangays) {
+                        var brgyTarget = normName(initBrgy);
+                        for (var bi2 = 0; bi2 < provCityList.length; bi2++) {
+                            var cCand = provCityList[bi2];
+                            var cName = typeof cCand === 'string' ? cCand : (cCand && cCand.name) || '';
+                            var cBrgys = findBundledBarangays(countryData, cName) || [];
+                            if (cBrgys.some(function (b) { return normName(b) === brgyTarget; })) {
+                                initCity = cName;
+                                break;
+                            }
+                        }
+                    }
+
+                    // 2. Match saved postcode (e.g. "9500" -> "General Santos City")
+                    if (!initCity && zipInput && zipInput.value.trim() && window.PHLocations && window.PHLocations.lookupZip) {
+                        var savedZip = zipInput.value.trim();
+                        for (var zi = 0; zi < provCityList.length; zi++) {
+                            var zCand = provCityList[zi];
+                            var zCity = typeof zCand === 'string' ? zCand : (zCand && zCand.name) || '';
+                            if (String(window.PHLocations.lookupZip(initProv, zCity) || '') === savedZip) {
+                                initCity = zCity;
+                                break;
+                            }
+                        }
+                    }
+
+                    // 3. Match any comma-separated segment of address against city list
+                    if (!initCity && addrInput && addrInput.value.trim()) {
+                        var aSegs = addrInput.value.split(',').map(function (s) { return normName(s); }).filter(Boolean);
+                        for (var ci = 0; ci < provCityList.length; ci++) {
+                            var aCand = provCityList[ci];
+                            var aCity = typeof aCand === 'string' ? aCand : (aCand && aCand.name) || '';
+                            if (aSegs.indexOf(normName(aCity)) !== -1) {
+                                initCity = aCity;
+                                break;
+                            }
                         }
                     }
                 }
