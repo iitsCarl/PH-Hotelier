@@ -5359,6 +5359,20 @@ body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__submit.btn:hover
         -webkit-backdrop-filter: blur(18px) saturate(160%);
         box-shadow: 0 14px 36px rgba(10, 34, 19, 0.16);
     }
+
+    /* Offset sticky quote/summary sidebar cards cleanly below the sticky search bar */
+    body.body-wrapper .mr-hotel .mr-summary-box,
+    body.body-wrapper .mr-hotel .mr-summary,
+    body.body-wrapper .mr-hotel .mr-infos,
+    body.body-wrapper .mr-hotels .mr-summary-box {
+        top: 186px !important;
+        z-index: 10;
+    }
+
+    body.body-wrapper #rooms,
+    body.body-wrapper .mr-room-card {
+        scroll-margin-top: 186px;
+    }
 }
 
 /* Keep child ages strip clean right beneath the segmented bar */
