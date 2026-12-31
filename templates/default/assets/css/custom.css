@@ -755,9 +755,9 @@ header.header-1 .header-right-elements > a.side-menu-toggle:hover {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 32px;
-    padding: 40px 36px;
+    justify-content: flex-start;
+    gap: 28px;
+    padding: 36px 34px;
     border-radius: 22px;
     color: #ffffff;
     background:
@@ -765,6 +765,16 @@ header.header-1 .header-right-elements > a.side-menu-toggle:hover {
         radial-gradient(circle at 8% 96%, rgba(0, 0, 0, 0.18), transparent 48%),
         var(--main-color, #0b7a3e);
     box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
+}
+
+.mr-contact-info__foot {
+    margin-top: auto;
+}
+
+.mr-contact-form select.mr-field__input {
+    appearance: auto;
+    padding-right: 16px;
+    cursor: pointer;
 }
 
 .mr-contact-info::after {

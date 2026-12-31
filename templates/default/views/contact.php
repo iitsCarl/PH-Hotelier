@@ -207,21 +207,60 @@ $fieldNotices = is_array($field_notice ?? null) ? $field_notice : [];
                                 </div>
                             </div>
 
+                            <?php
+                            $subjectOptions = [
+                                'Room Reservation & Availability',
+                                'Modify or Cancel a Booking',
+                                'Wedding, Conference or Event Venue',
+                                'Dining & Restaurant Inquiry',
+                                'Group or Corporate Rates',
+                                'Airport Transfer & Special Requests',
+                                'Feedback or Compliment',
+                            ];
+                            $currentSubject = trim((string) ($contactForm->subject ?? ''));
+                            $isOtherSubject = $currentSubject !== '' && !in_array($currentSubject, $subjectOptions, true);
+                            ?>
                             <div class="col-md-6">
                                 <div class="mr-field">
-                                    <label for="contact-subject" class="mr-field__label">
+                                    <label for="contact-subject-select" class="mr-field__label">
                                         <i class="fa-light fa-tag" aria-hidden="true"></i>
                                         <span><?php echo HtmlUtils::escape($siteContext->texts['SUBJECT'] ?? 'Subject'); ?></span>
                                     </label>
+                                    <select
+                                        id="contact-subject-select"
+                                        class="form-select mr-field__input<?php echo !empty($fieldNotices['subject']) ? ' is-invalid' : ''; ?>"
+                                    >
+                                        <option value=""><?php echo HtmlUtils::escape('Select an inquiry type...'); ?></option>
+                                        <?php foreach ($subjectOptions as $opt): ?>
+                                            <option value="<?php echo HtmlUtils::escape($opt); ?>"<?php echo $currentSubject === $opt ? ' selected' : ''; ?>><?php echo HtmlUtils::escape($opt); ?></option>
+                                        <?php endforeach; ?>
+                                        <option value="__other__"<?php echo $isOtherSubject ? ' selected' : ''; ?>>Other</option>
+                                    </select>
                                     <input
-                                        type="text"
+                                        type="hidden"
                                         id="contact-subject"
-                                        class="form-control mr-field__input<?php echo !empty($fieldNotices['subject']) ? ' is-invalid' : ''; ?>"
                                         name="subject"
-                                        value="<?php echo htmlspecialchars($contactForm->subject, ENT_QUOTES, 'UTF-8'); ?>"
-                                        placeholder="Room inquiry, event, feedback..."
+                                        value="<?php echo htmlspecialchars($currentSubject, ENT_QUOTES, 'UTF-8'); ?>"
                                     >
                                     <div class="field-notice" rel="subject"<?php echo !empty($fieldNotices['subject']) ? ' style="display:block;"' : ''; ?>><?php echo !empty($fieldNotices['subject']) ? HtmlUtils::escape($fieldNotices['subject']) : ''; ?></div>
+                                </div>
+                            </div>
+
+                            <div class="col-12" id="contact-subject-other-wrap"<?php echo $isOtherSubject ? '' : ' style="display:none;"'; ?>>
+                                <div class="mr-field">
+                                    <label for="contact-subject-other" class="mr-field__label">
+                                        <i class="fa-light fa-pen" aria-hidden="true"></i>
+                                        <span>Specify your inquiry <span class="mr-req">*</span></span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="contact-subject-other"
+                                        class="form-control mr-field__input"
+                                        value="<?php echo $isOtherSubject ? htmlspecialchars($currentSubject, ENT_QUOTES, 'UTF-8') : ''; ?>"
+                                        placeholder="Please tell us what kind of inquiry you have..."
+                                        maxlength="180"
+                                        <?php echo $isOtherSubject ? 'required' : ''; ?>
+                                    >
                                 </div>
                             </div>
 
@@ -311,4 +350,54 @@ $fieldNotices = is_array($field_notice ?? null) ? $field_notice : [];
 
 <script>
     const pms_locations = <?php echo json_encode($mapLocations, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+
+    (function () {
+        var selectEl = document.getElementById('contact-subject-select');
+        var otherWrap = document.getElementById('contact-subject-other-wrap');
+        var otherInput = document.getElementById('contact-subject-other');
+        var hiddenInput = document.getElementById('contact-subject');
+        if (!selectEl || !otherWrap || !otherInput || !hiddenInput) return;
+
+        var form = selectEl.closest('form');
+
+        function syncSubject() {
+            if (selectEl.value === '__other__') {
+                otherWrap.style.display = '';
+                otherInput.required = true;
+                hiddenInput.value = otherInput.value.trim();
+            } else {
+                otherWrap.style.display = 'none';
+                otherInput.required = false;
+                otherInput.setCustomValidity('');
+                hiddenInput.value = selectEl.value;
+            }
+        }
+
+        selectEl.addEventListener('change', function () {
+            syncSubject();
+            if (selectEl.value === '__other__') {
+                otherInput.focus();
+            }
+        });
+
+        otherInput.addEventListener('input', function () {
+            otherInput.setCustomValidity('');
+            if (selectEl.value === '__other__') {
+                hiddenInput.value = otherInput.value.trim();
+            }
+        });
+
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                syncSubject();
+                if (selectEl.value === '__other__' && otherInput.value.trim() === '') {
+                    otherInput.setCustomValidity('Please specify the type of inquiry.');
+                    otherInput.reportValidity();
+                    e.preventDefault();
+                }
+            });
+        }
+
+        syncSubject();
+    })();
 </script>
