@@ -20,7 +20,9 @@
         if (select.multiple || select.size > 1) return false;
         if (select.classList.contains('flatpickr-monthDropdown-months')) return false;
         if (select.classList.contains('select2-hidden-accessible')) return false;
-        if (select.closest('.mr-select, .gl-select, .flatpickr-calendar, .ck, .swal2-container')) return false;
+        if (select.classList.contains('mr-stepper__native')) return false;
+        if (select.closest('.mr-select, .mr-stepper, .mr-age-picker, .gl-select, .flatpickr-calendar, .ck, .swal2-container')) return false;
+        if (select.hasAttribute('data-mr-stepper') || select.hasAttribute('data-mr-age')) return false;
         if (select.getAttribute('aria-hidden') === 'true') return false;
         if (select.tabIndex === -1 && select.style.display === 'none') return false;
         return true;
@@ -390,7 +392,7 @@
     }, true);
 
     function boot() {
-        // Delay 1 tick so extension enhancers (MultiResorts .mr-select) run first
+        // Delay briefly so extension enhancers (MultiResorts .mr-select / .mr-stepper / .mr-age-picker) finish first
         setTimeout(function () {
             enhanceAll(document);
             if (typeof MutationObserver !== 'undefined' && document.body) {
@@ -406,7 +408,7 @@
                 });
                 bodyObs.observe(document.body, { childList: true, subtree: true });
             }
-        }, 40);
+        }, 160);
     }
 
     if (document.readyState === 'loading') {
