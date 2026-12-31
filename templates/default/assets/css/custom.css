@@ -3194,9 +3194,59 @@ body.body-wrapper .mr-booking .mr-stay-dates dd small {
 }
 
 body.body-wrapper .mr-booking .mr-stay-dates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px;
     background: var(--gl-sage);
     border: 1px solid var(--gl-border);
     border-radius: 16px;
+}
+
+body.body-wrapper .mr-booking .mr-stay-dates:has(> div:nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+body.body-wrapper .mr-booking .mr-stay-dates > div {
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid #d9e5dd;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(13, 46, 25, 0.04);
+}
+
+body.body-wrapper .mr-booking .mr-stay-dates dt {
+    font-family: var(--font-lato);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    color: var(--gl-muted);
+    margin-bottom: 5px;
+}
+
+body.body-wrapper .mr-booking .mr-stay-dates dd {
+    font-family: var(--font-lato);
+    font-size: 1.06rem;
+    font-weight: 800;
+    line-height: 1.28;
+    color: var(--gl-ink);
+    margin: 0;
+}
+
+body.body-wrapper .mr-booking .mr-stay-dates dd small {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--font-lato);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--gl-gold);
+}
+
+@media (max-width: 575.98px) {
+    body.body-wrapper .mr-booking .mr-stay-dates,
+    body.body-wrapper .mr-booking .mr-stay-dates:has(> div:nth-child(3)) {
+        grid-template-columns: 1fr;
+    }
 }
 
 body.body-wrapper .mr-booking .mr-lines li:hover {
