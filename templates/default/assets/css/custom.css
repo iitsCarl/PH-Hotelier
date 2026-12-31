@@ -3552,12 +3552,16 @@ body.body-wrapper .mr-activity-book__party .form-control {
 }
 
 body.body-wrapper .mr-activity-book__submit.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     height: 48px;
     border-radius: 12px;
     font-size: 0.88rem;
     font-weight: 800;
     letter-spacing: 0.08em;
+    line-height: 1;
     text-transform: uppercase;
     gap: 8px;
     margin: 0;
@@ -3571,6 +3575,9 @@ body.body-wrapper .mr-activity-page__stay {
 }
 
 body.body-wrapper .mr-activity-page__book.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     min-height: 46px;
     padding: 0 16px;
@@ -3578,6 +3585,7 @@ body.body-wrapper .mr-activity-page__book.btn {
     font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 0.06em;
+    line-height: 1;
     text-transform: uppercase;
     gap: 8px;
 }
@@ -3902,12 +3910,16 @@ body.body-wrapper .mr-account-booking__total {
 }
 
 body.body-wrapper .mr-account-booking__side .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     height: 42px;
     padding: 0 22px;
     border-radius: 11px;
     font-size: 0.78rem;
     font-weight: 800;
     letter-spacing: 0.06em;
+    line-height: 1;
     text-transform: uppercase;
     white-space: nowrap;
 }
@@ -4382,12 +4394,16 @@ body.body-wrapper .vn-estimate-box {
 }
 
 .blog-post-details form.ajax-form .sendAjaxForm.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     height: 44px;
     padding: 0 28px;
     border-radius: 12px;
     font-size: 0.84rem;
     font-weight: 800;
     letter-spacing: 0.08em;
+    line-height: 1;
     text-transform: uppercase;
 }
 
