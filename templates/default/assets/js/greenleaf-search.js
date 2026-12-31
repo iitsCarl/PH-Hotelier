@@ -153,11 +153,62 @@
             }
         }
 
+        function positionCalendar(fp) {
+            if (!fp || !fp.calendarContainer) return;
+            var cal = fp.calendarContainer;
+            var rect = splitBtn.getBoundingClientRect();
+            cal.style.setProperty('position', 'fixed', 'important');
+            cal.style.setProperty('z-index', '10070', 'important');
+            cal.style.setProperty('margin', '0', 'important');
+            cal.style.setProperty('right', 'auto', 'important');
+
+            var calW = cal.offsetWidth || 660;
+            var calH = cal.offsetHeight || 360;
+            var left = rect.left;
+            if (left + calW > window.innerWidth - 12) {
+                left = Math.max(12, window.innerWidth - calW - 12);
+            }
+            if (left < 12) left = 12;
+
+            var spaceBelow = window.innerHeight - rect.bottom - 14;
+            var spaceAbove = rect.top - 14;
+
+            if (spaceBelow >= calH || spaceBelow >= spaceAbove) {
+                cal.style.setProperty('top', Math.round(rect.bottom + 10) + 'px', 'important');
+                cal.style.setProperty('bottom', 'auto', 'important');
+            } else {
+                cal.style.setProperty('top', 'auto', 'important');
+                cal.style.setProperty('bottom', Math.round(window.innerHeight - rect.top + 10) + 'px', 'important');
+            }
+            cal.style.setProperty('left', Math.round(left) + 'px', 'important');
+        }
+
+        function attachCalendarHooks(fp) {
+            if (!fp || fp._glPositioned) return;
+            fp._glPositioned = true;
+            var reposition = function () {
+                if (fp.isOpen) {
+                    requestAnimationFrame(function () { positionCalendar(fp); });
+                }
+            };
+            fp.config.onOpen.push(function () {
+                setTimeout(function () { positionCalendar(fp); }, 0);
+            });
+            fp.config.onMonthChange.push(reposition);
+            fp.config.onYearChange.push(reposition);
+            window.addEventListener('resize', reposition);
+            window.addEventListener('scroll', reposition, { passive: true });
+        }
+
         splitBtn.addEventListener('click', function () {
             closeActive();
             var rangeInput = datesWrap.querySelector('.mr-field__range');
             if (rangeInput && rangeInput._flatpickr) {
-                rangeInput._flatpickr.open();
+                var fp = rangeInput._flatpickr;
+                attachCalendarHooks(fp);
+                fp.open();
+                setTimeout(function () { positionCalendar(fp); }, 0);
+                setTimeout(function () { positionCalendar(fp); }, 40);
             } else if (rangeInput) {
                 rangeInput.focus();
                 rangeInput.click();

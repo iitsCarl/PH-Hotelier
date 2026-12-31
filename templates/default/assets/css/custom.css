@@ -2363,8 +2363,24 @@ body.body-wrapper {
 body.body-wrapper .flatpickr-calendar {
     border: 1px solid var(--gl-border);
     border-radius: 1.35rem;
-    box-shadow: 0 26px 64px rgba(13, 46, 25, 0.18), 0 6px 18px rgba(13, 46, 25, 0.07);
+    box-shadow: 0 26px 64px rgba(13, 46, 25, 0.2), 0 6px 18px rgba(13, 46, 25, 0.08);
     font-family: var(--font-lato);
+    z-index: 10070 !important;
+    padding: 1.15rem 1.35rem 1.25rem;
+}
+
+body.body-wrapper .flatpickr-months {
+    position: relative;
+}
+
+body.body-wrapper .flatpickr-months .flatpickr-prev-month {
+    left: 10px !important;
+    top: 4px !important;
+}
+
+body.body-wrapper .flatpickr-months .flatpickr-next-month {
+    right: 10px !important;
+    top: 4px !important;
 }
 
 body.body-wrapper .flatpickr-months .flatpickr-month,
