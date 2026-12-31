@@ -741,7 +741,7 @@ header.header-1 .header-right-elements > a.side-menu-toggle:hover {
     display: grid;
     grid-template-columns: minmax(300px, 410px) minmax(0, 1fr);
     gap: 28px;
-    align-items: stretch;
+    align-items: start;
 }
 
 .mr-contact-shell.is-single {
@@ -751,12 +751,13 @@ header.header-1 .header-right-elements > a.side-menu-toggle:hover {
 
 /* Left concierge & property card */
 .mr-contact-info {
-    position: relative;
+    position: sticky;
+    top: 100px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    gap: 28px;
+    gap: 24px;
     padding: 36px 34px;
     border-radius: 22px;
     color: #ffffff;
@@ -768,7 +769,7 @@ header.header-1 .header-right-elements > a.side-menu-toggle:hover {
 }
 
 .mr-contact-info__foot {
-    margin-top: auto;
+    margin-top: 4px;
 }
 
 .mr-contact-form select.mr-field__input {
@@ -1168,6 +1169,8 @@ a.mr-contact-item__value:hover {
     }
 
     .mr-contact-info {
+        position: relative;
+        top: auto;
         padding: 32px 26px;
     }
 
