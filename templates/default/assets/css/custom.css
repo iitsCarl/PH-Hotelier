@@ -2609,34 +2609,33 @@ body.body-wrapper .mr-time-badge strong {
     color: var(--gl-ink);
 }
 
-/* Horizontal Luxury Card-Stack Room List (easy to scan, zero orphan card) */
+/* Horizontal Luxury Card-Stack Room List (normal scroll on browse mode) */
 body.body-wrapper .mr-rooms-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 24px;
-    padding-bottom: 24px;
+    gap: 18px;
 }
 
-/* Sticky Stacking Cards ("Deck of Cards") scroll effect on desktop Rooms browse list */
+/* Sticky Stacking Cards ("Deck of Cards") scroll effect ONLY when dates are selected (.mr-selection) */
 @media (min-width: 992px) {
-    body.body-wrapper .mr-rooms-grid > .mr-room-card {
+    body.body-wrapper .mr-selection .mr-room-card {
         position: sticky;
         top: 186px;
         z-index: 1;
         box-shadow:
             0 -6px 24px rgba(13, 46, 25, 0.08),
-            0 12px 32px rgba(13, 46, 25, 0.08);
+            0 14px 36px rgba(13, 46, 25, 0.1);
     }
 
-    body.body-wrapper .mr-rooms-grid > .mr-room-card:nth-child(2)  { top: 202px; z-index: 2; }
-    body.body-wrapper .mr-rooms-grid > .mr-room-card:nth-child(3)  { top: 218px; z-index: 3; }
-    body.body-wrapper .mr-rooms-grid > .mr-room-card:nth-child(4)  { top: 234px; z-index: 4; }
-    body.body-wrapper .mr-rooms-grid > .mr-room-card:nth-child(5)  { top: 250px; z-index: 5; }
-    body.body-wrapper .mr-rooms-grid > .mr-room-card:nth-child(6)  { top: 266px; z-index: 6; }
-    body.body-wrapper .mr-rooms-grid > .mr-room-card:nth-child(7)  { top: 282px; z-index: 7; }
-    body.body-wrapper .mr-rooms-grid > .mr-room-card:nth-child(8)  { top: 298px; z-index: 8; }
-    body.body-wrapper .mr-rooms-grid > .mr-room-card:nth-child(9)  { top: 314px; z-index: 9; }
-    body.body-wrapper .mr-rooms-grid > .mr-room-card:nth-child(n+10) { top: 330px; z-index: 10; }
+    body.body-wrapper .mr-selection .mr-room-card:nth-child(2)  { top: 204px; z-index: 2; }
+    body.body-wrapper .mr-selection .mr-room-card:nth-child(3)  { top: 222px; z-index: 3; }
+    body.body-wrapper .mr-selection .mr-room-card:nth-child(4)  { top: 240px; z-index: 4; }
+    body.body-wrapper .mr-selection .mr-room-card:nth-child(5)  { top: 258px; z-index: 5; }
+    body.body-wrapper .mr-selection .mr-room-card:nth-child(6)  { top: 276px; z-index: 6; }
+    body.body-wrapper .mr-selection .mr-room-card:nth-child(7)  { top: 294px; z-index: 7; }
+    body.body-wrapper .mr-selection .mr-room-card:nth-child(8)  { top: 312px; z-index: 8; }
+    body.body-wrapper .mr-selection .mr-room-card:nth-child(9)  { top: 330px; z-index: 9; }
+    body.body-wrapper .mr-selection .mr-room-card:nth-child(n+10) { top: 348px; z-index: 10; }
 }
 
 body.body-wrapper .mr-rooms-grid > .mr-room-card {
