@@ -3599,44 +3599,326 @@ body.body-wrapper .mr-activity__image {
 }
 
 /* --- 7. Guest Account, Bookings & Profile Pages --- */
+body.body-wrapper .mr-account {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
 body.body-wrapper .mr-account__head {
-    background: linear-gradient(135deg, #0f381e 0%, var(--gl-green) 60%, #216e3d 100%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    background:
+        radial-gradient(ellipse 460px 180px at 88% 50%, rgba(200, 155, 60, 0.18), transparent 68%),
+        linear-gradient(115deg, #0f381e 0%, var(--gl-green) 58%, #216e3d 100%);
     border-bottom: 3px solid var(--gl-gold);
     border-radius: 20px;
-    padding: 26px 30px;
+    padding: 26px 32px;
     color: #ffffff;
     box-shadow: var(--gl-shadow-md);
 }
 
-body.body-wrapper .mr-account__head .mr-account__title,
 body.body-wrapper .mr-account__head .mr-account__hello {
-    color: #ffffff;
+    color: #ffffff !important;
+    font-family: var(--font-lato);
+    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+    font-weight: 900;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    margin: 0;
+    width: auto;
 }
 
-body.body-wrapper .mr-account__tabs {
+/* Crisp visible frosted pill button for "Manage my properties" */
+body.body-wrapper .mr-account__head .mr-account__admin {
+    display: inline-flex;
+    align-items: center;
     gap: 8px;
+    padding: 9px 18px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #f4d898 !important;
+    font-family: var(--font-lato);
+    font-size: 0.84rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    white-space: nowrap;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: background-color 170ms ease, color 170ms ease, transform 160ms ease, border-color 170ms ease;
+}
+
+body.body-wrapper .mr-account__head .mr-account__admin i {
+    color: #f4d898;
+}
+
+body.body-wrapper .mr-account__head .mr-account__admin:hover {
+    background: var(--gl-gold);
+    border-color: var(--gl-gold);
+    color: #13281b !important;
+    transform: translateY(-1px);
+}
+
+body.body-wrapper .mr-account__head .mr-account__admin:hover i {
+    color: #13281b;
+}
+
+/* Sleek segmented pill tabs */
+body.body-wrapper .mr-account__tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    padding: 5px;
+    margin: 0;
+    border: 1px solid var(--gl-border);
+    border-radius: 9999px;
+    background: #ebf2ed;
 }
 
 body.body-wrapper .mr-account__tabs a,
 body.body-wrapper .mr-account__tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border: 0 !important;
     border-radius: 9999px;
+    background: transparent;
+    color: var(--gl-muted);
+    font-family: var(--font-lato);
+    font-size: 0.88rem;
     font-weight: 700;
+    text-decoration: none;
+    margin: 0;
+    transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 
-body.body-wrapper .mr-account-booking,
+body.body-wrapper .mr-account__tabs a:hover,
+body.body-wrapper .mr-account__tabs button:hover {
+    color: var(--gl-green);
+}
+
+body.body-wrapper .mr-account__tabs a.is-active,
+body.body-wrapper .mr-account__tabs button.is-active {
+    background: #ffffff;
+    color: var(--gl-green);
+    box-shadow: 0 3px 10px rgba(13, 46, 25, 0.1);
+}
+
+body.body-wrapper .mr-account__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    background: var(--gl-green);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+/* Generous, unclipped section cards */
 body.body-wrapper .mr-account__section,
 body.body-wrapper .mr-account__empty {
     background: #ffffff;
     border: 1px solid var(--gl-border);
     border-radius: 20px;
+    padding: 26px 28px;
+    margin: 0;
     box-shadow: var(--gl-shadow-sm);
-    transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+body.body-wrapper .mr-account__section .mr-account__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    font-family: var(--font-lato);
+    font-size: 0.96rem !important;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gl-ink) !important;
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--gl-line);
+}
+
+body.body-wrapper .mr-account__section .mr-account__title::before {
+    content: "";
+    display: inline-block;
+    width: 3.5px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--gl-gold);
+    flex-shrink: 0;
+}
+
+/* Crisp empty state for Upcoming Stays */
+body.body-wrapper .mr-account__none {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: #f5f9f6;
+    border: 1px dashed #c8d8ce;
+    color: var(--gl-muted);
+    font-size: 0.94rem;
+}
+
+body.body-wrapper .mr-account__none a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    background: var(--gl-green);
+    color: #ffffff !important;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    transition: transform 160ms ease, filter 160ms ease;
+}
+
+body.body-wrapper .mr-account__none a:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+/* Polished Booking Card inside Past / Upcoming sections */
+body.body-wrapper .mr-account-booking {
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+    background: #fcfefd;
+    border: 1px solid var(--gl-border);
+    border-radius: 16px;
+    box-shadow: 0 3px 10px rgba(13, 46, 25, 0.04);
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+body.body-wrapper .mr-account-booking:last-child {
+    margin-bottom: 0;
 }
 
 body.body-wrapper .mr-account-booking:hover {
     transform: translateY(-2px);
-    border-color: rgba(21, 74, 40, 0.3);
-    box-shadow: var(--gl-shadow-md);
+    background: #ffffff;
+    border-color: rgba(21, 74, 40, 0.32);
+    box-shadow: 0 12px 26px rgba(13, 46, 25, 0.09);
+}
+
+body.body-wrapper .mr-account-booking__media {
+    width: 112px;
+    height: 84px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--gl-sage);
+}
+
+body.body-wrapper .mr-account-booking__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+body.body-wrapper .mr-account-booking__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+}
+
+body.body-wrapper .mr-account-booking__reference {
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: var(--gl-sage);
+    color: var(--gl-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+body.body-wrapper .mr-account-booking__title {
+    font-size: 1.05rem !important;
+    font-weight: 800;
+    margin: 0 0 4px;
+}
+
+body.body-wrapper .mr-account-booking__title a {
+    color: var(--gl-ink);
+    text-decoration: none;
+}
+
+body.body-wrapper .mr-account-booking__title a:hover {
+    color: var(--gl-green);
+}
+
+body.body-wrapper .mr-account-booking__dates,
+body.body-wrapper .mr-account-booking__stay {
+    font-size: 0.86rem;
+    color: var(--gl-muted);
+    margin: 0;
+    line-height: 1.5;
+}
+
+body.body-wrapper .mr-account-booking__dates i {
+    color: var(--gl-gold);
+    margin-inline-end: 5px;
+}
+
+body.body-wrapper .mr-account-booking__side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+body.body-wrapper .mr-account-booking__total {
+    font-family: var(--font-lato);
+    font-size: 1.32rem;
+    font-weight: 900;
+    color: var(--gl-ink);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+body.body-wrapper .mr-account-booking__side .btn {
+    height: 42px;
+    padding: 0 22px;
+    border-radius: 11px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* My Details form card padding */
+body.body-wrapper .mr-account__form {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 20px;
+    padding: 30px 32px;
+    box-shadow: var(--gl-shadow-sm);
 }
 
 body.body-wrapper .mr-account__form .form-control,
@@ -3661,6 +3943,31 @@ body.body-wrapper .mr-account__form .form-label,
 body.body-wrapper .mr-fields .form-label {
     color: var(--gl-ink);
     font-weight: 700;
+}
+
+@media (max-width: 767.98px) {
+    body.body-wrapper .mr-account__section,
+    body.body-wrapper .mr-account__form {
+        padding: 20px 18px;
+    }
+
+    body.body-wrapper .mr-account-booking {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    body.body-wrapper .mr-account-booking__media {
+        width: 100%;
+        height: 150px;
+    }
+
+    body.body-wrapper .mr-account-booking__side {
+        align-items: flex-start;
+    }
+
+    body.body-wrapper .mr-account-booking__side .btn {
+        width: 100%;
+    }
 }
 
 /* --- 8. Events & Venues Page (harmonize inline styles to Greenleaf) --- */
