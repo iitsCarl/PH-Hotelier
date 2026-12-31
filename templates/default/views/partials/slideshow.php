@@ -58,6 +58,7 @@ if ($firstSlide && !empty($firstSlide['path']) && !$youtubeIdFromUrl($firstSlide
     AssetsManager::preloadImage($firstSlide['path'], '(min-width: 1601px)');
 }
 
+$hasManySlides = count($slides) > 1;
 if (!empty($slides)) { ?>
 	
     <section class="hero-wrapper hero-1 band">
@@ -90,7 +91,7 @@ if (!empty($slides)) { ?>
                                 src="<?php echo HtmlUtils::url($directVideo['url']); ?>"
                                 autoplay
                                 muted
-                                loop
+                                <?php if (!$hasManySlides): ?>loop<?php endif; ?>
                                 playsinline
                                 preload="<?php echo $i === 0 ? 'auto' : 'metadata'; ?>"
                                 <?php if ($posterUrl !== ''): ?>poster="<?php echo HtmlUtils::url($posterUrl); ?>"<?php endif; ?>
@@ -151,24 +152,132 @@ if (!empty($slides)) { ?>
     </section>
     <script>
         (function () {
-            function startHeroVideos() {
-                document.querySelectorAll('.hero-video__el').forEach(function (v) {
-                    v.muted = true;
-                    v.defaultMuted = true;
-                    v.playsInline = true;
-                    var p = v.play && v.play();
-                    if (p && typeof p.catch === 'function') {
-                        p.catch(function () {});
+            var activeCleanup = null;
+            var fallbackTimer = null;
+            var DEFAULT_DELAY = 8000;
+
+            function clearPending() {
+                if (fallbackTimer) {
+                    clearTimeout(fallbackTimer);
+                    fallbackTimer = null;
+                }
+                if (typeof activeCleanup === 'function') {
+                    activeCleanup();
+                    activeCleanup = null;
+                }
+            }
+
+            function prepVideo(v, shouldLoop) {
+                v.muted = true;
+                v.defaultMuted = true;
+                v.playsInline = true;
+                if (shouldLoop) {
+                    v.loop = true;
+                    v.setAttribute('loop', '');
+                } else {
+                    v.loop = false;
+                    v.removeAttribute('loop');
+                }
+            }
+
+            function safePlay(v) {
+                var p = v.play && v.play();
+                if (p && typeof p.catch === 'function') {
+                    p.catch(function () {});
+                }
+            }
+
+            function syncHeroSlider() {
+                var sliderEl = document.querySelector('.hero-1 .hero-slider-active');
+                if (!sliderEl) return;
+
+                var $ = window.jQuery;
+                var $slider = $ ? $(sliderEl) : null;
+                var allItems = sliderEl.querySelectorAll('.owl-item');
+                var isCarousel = allItems.length > 0;
+                var realSlideCount = 0;
+
+                if (isCarousel) {
+                    realSlideCount = sliderEl.querySelectorAll('.owl-item:not(.cloned)').length;
+                } else {
+                    realSlideCount = sliderEl.querySelectorAll('.single-slide').length;
+                }
+
+                var hasMany = realSlideCount > 1;
+                clearPending();
+
+                // Pause any inactive videos so they never compete or fire ended off-screen
+                var activeItem = isCarousel ? sliderEl.querySelector('.owl-item.active') : sliderEl;
+                var activeVideo = activeItem ? activeItem.querySelector('.hero-video__el') : null;
+
+                sliderEl.querySelectorAll('.hero-video__el').forEach(function (v) {
+                    if (v !== activeVideo) {
+                        prepVideo(v, false);
+                        try { v.pause(); } catch (e) {}
                     }
                 });
+
+                if (activeVideo) {
+                    prepVideo(activeVideo, !hasMany);
+
+                    if ($slider && hasMany) {
+                        // Hold Owl Carousel autoplay until this video finishes playing
+                        $slider.trigger('stop.owl.autoplay');
+
+                        var advanceOnce = (function () {
+                            var done = false;
+                            return function () {
+                                if (done) return;
+                                done = true;
+                                clearPending();
+                                $slider.trigger('next.owl.carousel');
+                            };
+                        })();
+
+                        var onEnded = function () { advanceOnce(); };
+                        var onError = function () {
+                            clearPending();
+                            fallbackTimer = setTimeout(advanceOnce, 4000);
+                        };
+
+                        activeVideo.addEventListener('ended', onEnded, { once: true });
+                        activeVideo.addEventListener('error', onError, { once: true });
+                        activeCleanup = function () {
+                            activeVideo.removeEventListener('ended', onEnded);
+                            activeVideo.removeEventListener('error', onError);
+                        };
+                    }
+
+                    // Always restart from beginning when arriving on the slide
+                    try {
+                        if (hasMany && activeVideo.currentTime > 0.25 && activeVideo.readyState >= 1) {
+                            activeVideo.currentTime = 0;
+                        }
+                    } catch (e) {}
+                    safePlay(activeVideo);
+                } else if ($slider && hasMany) {
+                    // Non-video slide: resume standard timed autoplay
+                    $slider.trigger('stop.owl.autoplay');
+                    $slider.trigger('play.owl.autoplay', [DEFAULT_DELAY]);
+                }
             }
+
             if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', startHeroVideos);
+                document.addEventListener('DOMContentLoaded', function () {
+                    setTimeout(syncHeroSlider, 90);
+                });
             } else {
-                startHeroVideos();
+                setTimeout(syncHeroSlider, 90);
             }
+
             if (window.jQuery) {
-                window.jQuery(document).on('initialized.owl.carousel translated.owl.carousel', startHeroVideos);
+                window.jQuery(document).on(
+                    'initialized.owl.carousel changed.owl.carousel translated.owl.carousel',
+                    '.hero-1 .hero-slider-active',
+                    function () {
+                        setTimeout(syncHeroSlider, 90);
+                    }
+                );
             }
         })();
     </script>

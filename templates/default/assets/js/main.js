@@ -762,6 +762,9 @@ function loadBackgroundImage($obj) {
                     loop: heroMany,
                     autoplayTimeout: $sliderDelay,
                     autoplay: heroMany,
+                    animateOut: 'hero-fade-out',
+                    animateIn: 'hero-fade-in',
+                    smartSpeed: 950,
                     nav: heroMany,
                     mouseDrag: heroMany,
                     touchDrag: heroMany,
@@ -781,21 +784,26 @@ function loadBackgroundImage($obj) {
                     loadBackgroundImage($currentSlide);
                     if (heroMany) {
                         $heroSlider.trigger('stop.owl.autoplay');
-                        $heroSlider.trigger('play.owl.autoplay', [$sliderDelay]);
+                        if (!$currentSlide.find('.hero-video__el').length) {
+                            $heroSlider.trigger('play.owl.autoplay', [$sliderDelay]);
+                        }
                     }
                 });
 
                 $heroSlider.on("initialized.owl.carousel", () => {
                     setTimeout(() => {
-                        $heroSlider.find(".owl-item.active .animated-text").addClass("is-initial is-transitioned");
+                        const $firstOwlItem = $heroSlider.find(".owl-item.active").first();
+                        $firstOwlItem.find(".animated-text").addClass("is-initial is-transitioned");
 
                         if (heroMany) {
                             $heroSlider.trigger('stop.owl.autoplay');
-                            $heroSlider.trigger('play.owl.autoplay', [$sliderDelay]);
+                            if (!$firstOwlItem.find('.hero-video__el').length) {
+                                $heroSlider.trigger('play.owl.autoplay', [$sliderDelay]);
+                            }
                         }
 
                         if(!isMobile || $(window).width() > 768) {
-                            const $firstSlide = $heroSlider.find('.owl-item.active .single-slide');
+                            const $firstSlide = $firstOwlItem.find('.single-slide');
                             loadBackgroundImage($firstSlide);
                         }
                     }, 50);
