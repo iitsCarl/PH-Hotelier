@@ -2825,6 +2825,93 @@ body.body-wrapper .mr-selection .mr-unit__label {
     font-weight: 800;
 }
 
+/* Live Itemized Rooms & Services Breakdown inside YOUR SELECTION quote card */
+.gl-quote-items {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--gl-line);
+    border-bottom: 1px solid var(--gl-line);
+    max-height: 210px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.gl-quote-items[hidden] {
+    display: none;
+}
+
+.gl-quote-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: #f4f9f6;
+    border: 1px solid #d9e8de;
+}
+
+.gl-quote-item--service {
+    background: #fbf8ef;
+    border-color: #eadbb5;
+}
+
+.gl-quote-item__body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.gl-quote-item__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-lato);
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--gl-ink);
+    line-height: 1.25;
+}
+
+.gl-quote-item__title i {
+    color: var(--gl-green);
+    font-size: 0.78rem;
+    flex-shrink: 0;
+}
+
+.gl-quote-item--service .gl-quote-item__title i {
+    color: var(--gl-gold);
+}
+
+.gl-quote-item__sub {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--gl-muted);
+    line-height: 1.3;
+    padding-inline-start: 19px;
+}
+
+.gl-quote-item__price {
+    flex: 0 0 auto;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--gl-green);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Remove extra top line inside summary total when itemized list already drew one */
+.mr-summary-box:has(.gl-quote-items:not([hidden])) .mr-summary-box__total {
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 0;
+}
+
 body.body-wrapper .mr-rooms-grid > .mr-room-card {
     background: #ffffff;
     border: 1px solid var(--gl-border);

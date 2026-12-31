@@ -436,9 +436,137 @@
     });
     window.addEventListener('resize', closeActive);
 
+    function enhanceQuoteSummary(selectionForm) {
+        if (!selectionForm || selectionForm.hasAttribute('data-gl-quote-ready')) return;
+        var summaryBox = selectionForm.querySelector('[data-mr-summary]');
+        var roomsLine = summaryBox ? summaryBox.querySelector('[data-mr-summary-rooms]') : null;
+        var totalLine = summaryBox ? summaryBox.querySelector('.mr-summary-box__total') : null;
+        if (!summaryBox || !roomsLine || !totalLine) return;
+
+        selectionForm.setAttribute('data-gl-quote-ready', '1');
+
+        var listWrap = document.createElement('ul');
+        listWrap.className = 'gl-quote-items nostyle';
+        listWrap.setAttribute('aria-label', 'Selected rooms and services');
+        listWrap.hidden = true;
+        summaryBox.insertBefore(listWrap, totalLine);
+
+        function esc(s) {
+            return String(s || '').replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        function syncQuote() {
+            var rows = [];
+
+            selectionForm.querySelectorAll('[data-mr-room]').forEach(function (card) {
+                var titleEl = card.querySelector('.mr-room-card__title');
+                var roomTitle = titleEl ? titleEl.textContent.trim() : 'Room';
+
+                card.querySelectorAll('.mr-offer').forEach(function (offer) {
+                    var offerTitleEl = offer.querySelector('.mr-offer__title');
+                    var offerTitle = offerTitleEl ? offerTitleEl.textContent.trim() : '';
+
+                    offer.querySelectorAll('.mr-unit').forEach(function (unit) {
+                        var adultsSel = unit.querySelector('[data-mr-adults]');
+                        var childrenSel = unit.querySelector('[data-mr-children]');
+                        var priceEl = unit.querySelector('[data-mr-price]');
+                        var labelEl = unit.querySelector('.mr-unit__label');
+
+                        var adults = adultsSel ? (parseInt(adultsSel.value, 10) || 1) : 1;
+                        var children = childrenSel ? (parseInt(childrenSel.value, 10) || 0) : 0;
+                        var guests = plural(adults, 'adult', 'adults') + (children > 0 ? ', ' + plural(children, 'child', 'children') : '');
+                        var price = priceEl ? priceEl.textContent.trim() : '';
+                        var unitLabel = labelEl ? labelEl.textContent.trim() : '';
+
+                        rows.push({
+                            kind: 'room',
+                            title: roomTitle,
+                            sub: [offerTitle, guests].filter(Boolean).join(' · '),
+                            tag: unitLabel,
+                            price: price
+                        });
+                    });
+                });
+            });
+
+            // Include any checked/selected optional services or extras if present on the page
+            selectionForm.querySelectorAll('.mr-extra').forEach(function (extra) {
+                var qtySel = extra.querySelector('select');
+                var cb = extra.querySelector('input[type="checkbox"]');
+                var isSelected = (cb && cb.checked) || (qtySel && (parseInt(qtySel.value, 10) || 0) > 0);
+                if (!isSelected) return;
+                var nameEl = extra.querySelector('.mr-extra__body strong, .mr-extra__title, strong');
+                var priceEl = extra.querySelector('.mr-extra__price strong, .mr-extra__price');
+                var qty = qtySel ? (parseInt(qtySel.value, 10) || 1) : 1;
+                rows.push({
+                    kind: 'service',
+                    title: (nameEl ? nameEl.textContent.trim() : 'Service') + (qty > 1 ? ' × ' + qty : ''),
+                    sub: 'Add-on service',
+                    tag: '',
+                    price: priceEl ? priceEl.textContent.trim() : ''
+                });
+            });
+
+            if (rows.length === 0) {
+                if (listWrap.innerHTML !== '') listWrap.innerHTML = '';
+                listWrap.hidden = true;
+                return;
+            }
+
+            listWrap.hidden = false;
+            var html = rows.map(function (r) {
+                var icon = r.kind === 'service' ? 'fa-bell-concierge' : 'fa-bed';
+                return '<li class="gl-quote-item gl-quote-item--' + r.kind + '">' +
+                    '<div class="gl-quote-item__body">' +
+                        '<span class="gl-quote-item__title"><i class="fa-light ' + icon + '" aria-hidden="true"></i> ' + esc(r.title) + '</span>' +
+                        (r.sub ? '<small class="gl-quote-item__sub">' + esc(r.sub) + '</small>' : '') +
+                    '</div>' +
+                    (r.price ? '<strong class="gl-quote-item__price">' + esc(r.price) + '</strong>' : '') +
+                '</li>';
+            }).join('');
+            if (listWrap.innerHTML !== html) {
+                listWrap.innerHTML = html;
+            }
+        }
+
+        var rafPending = false;
+        function scheduleSync() {
+            if (rafPending) return;
+            rafPending = true;
+            requestAnimationFrame(function () {
+                rafPending = false;
+                syncQuote();
+            });
+        }
+
+        selectionForm.addEventListener('change', function () {
+            setTimeout(scheduleSync, 120);
+            setTimeout(scheduleSync, 500);
+        });
+        selectionForm.addEventListener('click', function () {
+            setTimeout(scheduleSync, 120);
+            setTimeout(scheduleSync, 550);
+        });
+
+        if (typeof MutationObserver !== 'undefined') {
+            var mo = new MutationObserver(function (mutations) {
+                var relevant = mutations.some(function (m) {
+                    return !listWrap.contains(m.target) && m.target !== listWrap;
+                });
+                if (relevant) scheduleSync();
+            });
+            mo.observe(selectionForm, { childList: true, subtree: true, characterData: true });
+        }
+
+        syncQuote();
+    }
+
     function boot() {
         setTimeout(function () {
             document.querySelectorAll('form.mr-search').forEach(enhanceSearch);
+            document.querySelectorAll('form[data-mr-selection]').forEach(enhanceQuoteSummary);
         }, 120);
     }
 
