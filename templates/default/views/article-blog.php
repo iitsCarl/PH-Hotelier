@@ -125,8 +125,8 @@ AssetsManager::addJs(DOCBASE . 'assets/js/plugins/c-share/jquery.c-share.js'); ?
                             <?php
                             //-----------------------------------
                             // Related articles
-                            $grid = 2;
-                            $limit = 4;
+                            $grid = 3;
+                            $limit = 3;
                             $isotope = false;
                             require UrlUtils::getFromTemplate('widgets/articles_grid.php', false); ?>
                         </div>

@@ -3260,33 +3260,264 @@ body.body-wrapper .vn-estimate-box {
     border-radius: 14px;
 }
 
-/* --- 9. Blog Article Detail, Sidebar & Comments --- */
+/* --- 9. Blog Article Detail, Related Grid, Sidebar & Comments --- */
 .blog-post-details.border-wrap {
     background: #ffffff;
     border: 1px solid var(--gl-border);
     border-radius: 22px;
-    padding: 32px;
+    padding: 36px 40px;
     box-shadow: var(--gl-shadow-sm);
 }
 
-.blog-post-details .single-blog-post.post-details img {
+/* Balanced editorial title & calm section headings inside blog articles */
+.blog-post-details .single-blog-post.post-details .post-content > h2 {
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem) !important;
+    font-weight: 900;
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    text-transform: none !important;
+    color: var(--gl-ink) !important;
+    margin-bottom: 10px;
+}
+
+.blog-post-details .single-blog-post.post-details [itemprop="articleBody"] h2 {
+    font-size: 1.18rem !important;
+    font-weight: 800;
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+    text-transform: none !important;
+    color: var(--gl-green) !important;
+    margin-top: 1.75rem !important;
+    margin-bottom: 0.55rem;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--gl-line);
+}
+
+.blog-post-details .single-blog-post.post-details [itemprop="articleBody"] h3 {
+    font-size: 1.02rem !important;
+    font-weight: 700;
+    text-transform: none !important;
+    color: var(--gl-ink) !important;
+    margin-top: 1.3rem;
+    margin-bottom: 0.4rem;
+}
+
+.blog-post-details .single-blog-post.post-details .post-content p,
+.blog-post-details .single-blog-post.post-details [itemprop="articleBody"] li {
+    font-size: 0.96rem;
+    line-height: 1.76;
+    color: #3a4a41;
+}
+
+/* Constrain oversized portrait featured photos cleanly */
+.blog-post-details .single-blog-post.post-details figure {
+    margin: 20px 0 24px;
+    overflow: hidden;
     border-radius: 16px;
+    background: var(--gl-sage);
+}
+
+.blog-post-details .single-blog-post.post-details figure img {
+    display: block;
+    width: 100%;
+    max-height: 400px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 16px;
+}
+
+.blog-post-details .single-blog-post.post-details .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--gl-line);
 }
 
 .blog-post-details .post-meta span {
     color: var(--gl-muted);
-    font-size: 0.88rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin-inline-end: 10px;
 }
 
 .blog-post-details .post-meta i {
     color: var(--gl-gold);
+    font-size: 0.82rem;
 }
 
-.blog-post-details .share-block {
+/* Clean compact Share + Prev/Next bar */
+.blog-post-details > .row {
+    align-items: center;
     padding: 16px 20px;
+    margin: 28px 0 0;
     border-radius: 14px;
     background: var(--gl-sage);
     border: 1px solid var(--gl-border);
+}
+
+.blog-post-details > .row h4 {
+    display: inline-block;
+    width: auto;
+    font-size: 0.78rem !important;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gl-muted) !important;
+    margin: 0 14px 0 0;
+    vertical-align: middle;
+}
+
+.blog-post-details .share-block {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    border: 0;
+    vertical-align: middle;
+}
+
+.blog-post-details > .row .text-end a {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--gl-green);
+    white-space: nowrap;
+}
+
+.blog-post-details > .row .text-end a:hover {
+    color: var(--gl-gold);
+}
+
+/* Refined Discover Also heading & balanced 3-up cards */
+.blog-post-details .pt20.mt20.border-top {
+    border-top-color: var(--gl-line) !important;
+    margin-top: 28px !important;
+    padding-top: 24px !important;
+}
+
+.blog-post-details .pt20.mt20.border-top h2,
+.blog-post-details .pt20.mt20.border-top h3,
+.blog-post-details .pt20.mt20.border-top .h3 {
+    font-size: 1.05rem !important;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase !important;
+    color: var(--gl-ink) !important;
+    margin-bottom: 16px;
+}
+
+.blog-post-details .pt20.mt20.border-top img {
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 14px;
+    transition: transform 280ms ease;
+}
+
+.blog-post-details .pt20.mt20.border-top a:hover img {
+    transform: scale(1.03);
+}
+
+/* Clean polished Comments heading & form */
+.blog-post-details h2.h3.commentNumbers,
+.blog-post-details h2.h3.mb10.mt30 {
+    font-size: 1.08rem !important;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase !important;
+    color: var(--gl-ink) !important;
+    margin-top: 28px !important;
+    margin-bottom: 16px !important;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--gl-line);
+}
+
+.blog-post-details form.ajax-form .input-group {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px solid var(--gl-border);
+    background: #f5f9f6;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.blog-post-details form.ajax-form .input-group:focus-within {
+    background: #ffffff;
+    border-color: var(--gl-green-mid);
+    box-shadow: 0 0 0 4px rgba(31, 106, 59, 0.13);
+}
+
+.blog-post-details form.ajax-form .input-group-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--gl-green) !important;
+}
+
+.blog-post-details form.ajax-form .input-group:has(textarea) .input-group-text {
+    align-items: flex-start;
+    padding-top: 13px;
+}
+
+.blog-post-details form.ajax-form .form-control {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 11px 14px 11px 2px;
+    font-size: 0.92rem;
+    color: var(--gl-ink);
+}
+
+.blog-post-details form.ajax-form textarea.form-control {
+    min-height: 116px;
+    height: auto;
+    resize: vertical;
+}
+
+.blog-post-details form.ajax-form .form-group.row > span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 4px;
+}
+
+.blog-post-details form.ajax-form .sendAjaxForm.btn {
+    height: 44px;
+    padding: 0 28px;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.blog-post-details form.ajax-form .form-group.row i {
+    font-size: 0.82rem;
+    color: var(--gl-muted);
+    font-style: normal;
+}
+
+@media (max-width: 767.98px) {
+    .blog-post-details .single-blog-post.post-details figure img {
+        max-height: 260px;
+    }
+
+    .blog-post-details > .row {
+        gap: 12px;
+    }
+
+    .blog-post-details > .row .text-end {
+        text-align: start !important;
+    }
 }
 
 .main-sidebar .single-sidebar-widget {
