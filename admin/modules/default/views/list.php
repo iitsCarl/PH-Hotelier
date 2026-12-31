@@ -543,7 +543,8 @@ if (NB_FILES > 0 && !empty($items)) {
                 </div>
 
                 <?php
-                if (MULTILINGUAL && !empty($languages)) { ?>
+                // Hidden globally from admin listing views.
+                if (false && MULTILINGUAL && !empty($languages)) { ?>
                     <section class="card mt-4 module-listing-translation" aria-labelledby="module-listing-translation-title">
                         <div class="card-header module-listing-translation-header">
                             <span class="module-listing-translation-icon" aria-hidden="true">
