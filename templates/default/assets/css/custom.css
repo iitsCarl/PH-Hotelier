@@ -4874,3 +4874,479 @@ body.body-wrapper .input-group > .form-control:not(:last-child) {
     color: var(--gl-muted);
     font-size: 0.88rem;
 }
+
+/* --- 19. Agoda-Inspired Greenleaf Segmented Booking Search Bar & Occupancy Popover --- */
+body.body-wrapper form.mr-search.gl-search-enhanced {
+    padding: 8px;
+    border-radius: 18px;
+    background: #eef3ef;
+    border: 1px solid #d7e3da;
+    box-shadow: 0 20px 50px rgba(10, 34, 19, 0.14);
+}
+
+/* Frosted glass rail when overlapping the hero slideshow */
+.widget-hero form.mr-search.gl-search-enhanced,
+.hero-1 ~ * .mr-search--widget.gl-search-enhanced,
+body:has(.widget-hero) .mr-search--widget.gl-search-enhanced {
+    background: rgba(255, 255, 255, 0.28);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    box-shadow: 0 24px 60px rgba(10, 34, 19, 0.26);
+}
+
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__bar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 8px;
+    margin: 0;
+}
+
+body.body-wrapper form.mr-search.gl-search-enhanced .gl-search-hidden-field {
+    display: none !important;
+}
+
+/* Hide old stacked labels inside enhanced bar (segments are self-labeling!) */
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--dates > label,
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--destination > label {
+    display: none;
+}
+
+/* Destination segment (when present) */
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--destination {
+    flex: 1.15 1 200px;
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 0 14px;
+    min-height: 64px;
+    box-shadow: 0 2px 8px rgba(10, 34, 19, 0.06);
+}
+
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--destination .mr-select__btn,
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--destination .gl-select__btn,
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--destination select {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    height: 64px;
+    padding: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--gl-ink);
+}
+
+/* Split Check-in | Check-out Dates segment */
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--dates {
+    position: relative;
+    flex: 1.55 1 320px;
+    min-height: 64px;
+    margin: 0;
+}
+
+/* Keep Flatpickr input silently anchored behind split trigger so calendar pops cleanly */
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--dates .mr-field__pair {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--dates .mr-field__range {
+    height: 64px !important;
+    width: 100% !important;
+}
+
+.gl-search-dates {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    min-height: 64px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(10, 34, 19, 0.06);
+    text-align: left;
+    cursor: pointer;
+    transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.gl-search-dates:hover,
+.gl-search-dates:focus-visible {
+    box-shadow: 0 0 0 2.5px rgba(21, 74, 40, 0.3), 0 6px 18px rgba(10, 34, 19, 0.08);
+    outline: none;
+}
+
+.gl-search-date {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 4px;
+}
+
+.gl-search-date__ico,
+.gl-search-guests__ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    color: var(--gl-green);
+}
+
+.gl-search-date__ico svg,
+.gl-search-guests__ico svg {
+    width: 22px;
+    height: 22px;
+}
+
+.gl-search-date__txt,
+.gl-search-guests__txt {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.gl-search-date__txt strong,
+.gl-search-guests__txt strong {
+    font-family: var(--font-lato);
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: var(--gl-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gl-search-date__txt strong.is-empty {
+    color: #5b6d62;
+    font-weight: 700;
+}
+
+.gl-search-date__txt small,
+.gl-search-guests__txt small {
+    font-family: var(--font-lato);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--gl-muted);
+    white-space: nowrap;
+}
+
+.gl-search-dates__div {
+    flex: 0 0 1px;
+    height: 36px;
+    margin: 0 16px;
+    background: #e2ebe5;
+}
+
+/* Unified Guests trigger segment */
+.gl-search-guests {
+    position: relative;
+    flex: 1 1 220px;
+    min-height: 64px;
+}
+
+.gl-search-guests__btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+    min-height: 64px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 2px 8px rgba(10, 34, 19, 0.06);
+    text-align: left;
+    cursor: pointer;
+    transition: box-shadow 160ms ease;
+}
+
+.gl-search-guests__btn:hover,
+.gl-search-guests.is-open .gl-search-guests__btn,
+.gl-search-guests__btn:focus-visible {
+    box-shadow: 0 0 0 2.5px rgba(21, 74, 40, 0.35), 0 6px 18px rgba(10, 34, 19, 0.1);
+    outline: none;
+}
+
+.gl-search-guests__txt {
+    flex: 1 1 auto;
+}
+
+.gl-search-guests__chev {
+    display: inline-flex;
+    color: var(--gl-muted);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease;
+}
+
+.gl-search-guests__chev svg {
+    width: 18px;
+    height: 18px;
+}
+
+.gl-search-guests.is-open .gl-search-guests__chev {
+    transform: rotate(180deg);
+    color: var(--gl-green);
+}
+
+/* Bold Forest-Green SEARCH Action Button */
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__submit.btn {
+    flex: 0 0 auto;
+    min-width: 156px;
+    height: 64px !important;
+    padding: 0 28px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, var(--gl-green) 0%, var(--gl-green-mid) 100%) !important;
+    color: #ffffff !important;
+    font-family: var(--font-lato);
+    font-size: 0.96rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    box-shadow: 0 8px 20px rgba(21, 74, 40, 0.28);
+    white-space: nowrap;
+}
+
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__submit.btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    box-shadow: 0 12px 26px rgba(21, 74, 40, 0.36);
+}
+
+/* Iconic 2-Column Traveler Presets + Steppers Popover (Greenleaf Theme) */
+.gl-occ-popover {
+    position: fixed;
+    z-index: 10060;
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 16px;
+    box-shadow:
+        0 26px 64px rgba(10, 34, 19, 0.22),
+        0 6px 18px rgba(10, 34, 19, 0.08);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+    transition: opacity 150ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    font-family: var(--font-lato);
+}
+
+.gl-occ-popover.is-above {
+    transform: translateY(6px) scale(0.985);
+}
+
+.gl-occ-popover.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.gl-occ-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+}
+
+.gl-occ-presets {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border-inline-end: 1px solid var(--gl-line);
+    padding: 6px 0;
+}
+
+.gl-occ-preset {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 15px 18px;
+    border: 0;
+    border-bottom: 1px solid #f1f5f2;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+.gl-occ-preset:last-child {
+    border-bottom: 0;
+}
+
+.gl-occ-preset__name {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--gl-ink);
+}
+
+.gl-occ-preset__meta {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--gl-muted);
+    white-space: nowrap;
+}
+
+.gl-occ-preset:hover {
+    background: #f5f9f6;
+}
+
+.gl-occ-preset.is-active {
+    background: #eef6f1;
+}
+
+.gl-occ-preset.is-active .gl-occ-preset__name,
+.gl-occ-preset.is-active .gl-occ-preset__meta {
+    color: var(--gl-green);
+}
+
+.gl-occ-controls {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px 22px 16px;
+    background: #fcfdfc;
+}
+
+.gl-occ-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--gl-line);
+}
+
+.gl-occ-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid #cfe0d5;
+    background: #ffffff;
+    color: var(--gl-green);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+
+.gl-occ-step:hover:not(:disabled) {
+    background: var(--gl-green);
+    border-color: var(--gl-green);
+    color: #ffffff;
+    transform: scale(1.06);
+}
+
+.gl-occ-step:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.gl-occ-val {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--gl-muted);
+    white-space: nowrap;
+}
+
+.gl-occ-val strong {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--gl-green);
+    margin-right: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.gl-occ-tip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 16px;
+}
+
+.gl-occ-tip__txt {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--gl-muted);
+}
+
+.gl-occ-tip__txt strong {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--gl-ink);
+}
+
+.gl-occ-tip__ico {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    color: var(--gl-green);
+}
+
+.gl-occ-tip__ico svg {
+    width: 38px;
+    height: 38px;
+}
+
+/* Keep child ages strip clean right beneath the segmented bar */
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__ages {
+    margin-top: 8px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+}
+
+/* Responsive stacking on tablet & mobile */
+@media (max-width: 991.98px) {
+    body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__bar {
+        flex-wrap: wrap;
+    }
+
+    body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--destination,
+    body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--dates,
+    body.body-wrapper form.mr-search.gl-search-enhanced .gl-search-guests {
+        flex: 1 1 100%;
+    }
+
+    body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__submit.btn {
+        flex: 1 1 100%;
+        width: 100%;
+        min-height: 54px;
+        height: 54px !important;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .gl-occ-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .gl-occ-presets {
+        border-inline-end: 0;
+        border-bottom: 1px solid var(--gl-line);
+    }
+
+    .gl-search-dates {
+        padding: 0 12px;
+    }
+
+    .gl-search-dates__div {
+        margin: 0 8px;
+    }
+}
