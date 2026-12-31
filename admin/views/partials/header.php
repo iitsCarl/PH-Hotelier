@@ -201,6 +201,40 @@ if ($_gogoSystemItems !== []) {
     }
 }
 
+// Order admin rail groups intuitively for hotel operations (preserving relative order for extras/extensions).
+$_gogoGroupPriority = [
+    'bookings' => 10,
+    'catalogue' => 20,
+    'catalog' => 20,
+    'property' => 20,
+    'venues' => 25,
+    'pricing' => 30,
+    'extras' => 40,
+    'inbox' => 60,
+    'communication' => 60,
+    'content' => 70,
+    'core' => 70,
+    'config' => 80,
+    'configuration' => 80,
+    'tools' => 85,
+    'admin' => 90,
+    'system' => 90,
+];
+foreach ($_gogoRailGroups as $_gogoIdx => &$_gogoGroupRef) {
+    $_gogoLabelKey = strtolower(trim((string) ($_gogoGroupRef['label'] ?? '')));
+    $_gogoTitleKey = strtolower(trim((string) ($_gogoGroupRef['title'] ?? '')));
+    $_gogoIdKey = strtolower(trim((string) ($_gogoGroupRef['id'] ?? '')));
+    $_gogoGroupRef['_order'] = $_gogoGroupPriority[$_gogoLabelKey]
+        ?? $_gogoGroupPriority[$_gogoTitleKey]
+        ?? $_gogoGroupPriority[$_gogoIdKey]
+        ?? 50;
+    $_gogoGroupRef['_orig'] = $_gogoIdx;
+}
+unset($_gogoGroupRef);
+usort($_gogoRailGroups, static function (array $a, array $b): int {
+    return ($a['_order'] <=> $b['_order']) ?: ($a['_orig'] <=> $b['_orig']);
+});
+
 // Default drawer group when on Dashboard so the panel feels inviting and populated.
 $_gogoInitialDrawerId = ($_gogoActiveGroupId !== '' && $_gogoActiveGroupId !== 'overview')
     ? $_gogoActiveGroupId
