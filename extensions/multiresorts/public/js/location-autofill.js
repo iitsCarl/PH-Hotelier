@@ -214,7 +214,7 @@
         selectEl.hidden = false;
         selectEl.disabled = false;
 
-        var customWrap = selectEl.closest('.mr-select');
+        var customWrap = selectEl.closest('.mr-select, .gl-select');
         if (customWrap) {
             customWrap.hidden = false;
         }
@@ -264,7 +264,7 @@
             selectEl.removeAttribute('name');
             selectEl.hidden = true;
             selectEl.disabled = true;
-            var customWrap = selectEl.closest('.mr-select');
+            var customWrap = selectEl.closest('.mr-select, .gl-select');
             if (customWrap) {
                 customWrap.hidden = true;
             }
@@ -294,6 +294,7 @@
         var provInput = provWrap.querySelector('input[data-mr-loc-input]');
         var brgyInput = brgyWrap ? brgyWrap.querySelector('input[data-mr-loc-input]') : null;
         var zipInput = group.querySelector('input[name="postcode"]');
+        var addrInput = group.querySelector('input[name="address"], textarea[name="address"]');
         var lastAutoZip = '';
 
         // If city came pre-filled as "City, Province" and province is blank, split them for the dropdowns.
@@ -484,6 +485,49 @@
                 var initProv = initialLoad ? getActiveValue(provWrap) : '';
                 var initCity = initialLoad ? getActiveValue(cityWrap) : '';
                 var initBrgy = (initialLoad && brgyWrap) ? getActiveValue(brgyWrap) : '';
+
+                // Recover saved province & barangay merged into the address field (e.g. "..., Brgy. Apopong, South Cotabato")
+                if (initialLoad && countryData && countryData.provinces && addrInput && addrInput.value.trim()) {
+                    var addrParts = addrInput.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+                    var provKeys = Object.keys(countryData.provinces);
+                    if (!initProv) {
+                        for (var pi = addrParts.length - 1; pi >= 0; pi--) {
+                            var segNorm = normName(addrParts[pi]);
+                            var matchedProv = provKeys.find(function (pk) { return normName(pk) === segNorm; });
+                            if (matchedProv) {
+                                initProv = matchedProv;
+                                break;
+                            }
+                        }
+                    }
+                    if (!initBrgy) {
+                        for (var bi = addrParts.length - 1; bi >= 0; bi--) {
+                            var brgyMatch = /^(?:brgy\.?|barangay)\s+(.+)$/i.exec(addrParts[bi]);
+                            if (brgyMatch && brgyMatch[1]) {
+                                initBrgy = brgyMatch[1].trim();
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                // Fallback: if city is saved (e.g. "General Santos City") and province is still empty, infer province from bundled map
+                if (initialLoad && !initProv && initCity && countryData && countryData.provinces) {
+                    var targetCityNorm = normName(initCity);
+                    var allProvs = Object.keys(countryData.provinces);
+                    for (var k = 0; k < allProvs.length; k++) {
+                        var pName = allProvs[k];
+                        var pCities = countryData.provinces[pName] || [];
+                        var hasCity = pCities.some(function (cn) {
+                            var cStr = typeof cn === 'string' ? cn : (cn && cn.name) || '';
+                            return normName(cStr) === targetCityNorm;
+                        });
+                        if (hasCity) {
+                            initProv = pName;
+                            break;
+                        }
+                    }
+                }
 
                 if (countryData && countryData.provinces) {
                     var provinces = Object.keys(countryData.provinces).sort(function (a, b) {
