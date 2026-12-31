@@ -5346,6 +5346,21 @@ body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__submit.btn:hover
     height: 38px;
 }
 
+/* Keep booking search bar smoothly sticky below header on Rooms / Hotels pages */
+@media (min-width: 992px) {
+    body.body-wrapper .mr-hotel form.mr-search.gl-search-enhanced,
+    body.body-wrapper .mr-hotels form.mr-search.gl-search-enhanced,
+    body.body-wrapper #page:not(:has(.widget-hero)) form.mr-search.gl-search-enhanced {
+        position: sticky;
+        top: 88px;
+        z-index: 900;
+        background: rgba(238, 243, 239, 0.9);
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+        box-shadow: 0 14px 36px rgba(10, 34, 19, 0.16);
+    }
+}
+
 /* Keep child ages strip clean right beneath the segmented bar */
 body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__ages {
     margin-top: 8px;
