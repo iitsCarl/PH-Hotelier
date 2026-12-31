@@ -6,10 +6,20 @@ use DevCarl\Common\Utils\FileUtils;
 use DevCarl\Common\Utils\HtmlUtils;
 use DevCarl\Common\Utils\UrlUtils;
 
+// Detect standalone legal/policy pages so they share the exact same layout as Privacy Policy.
+$isLegalPage = in_array(
+    strtolower((string) ($myPage->alias ?? '')),
+    ['terms-and-conditions', 'terms-conditions', 'terms', 'legal-notice', 'legal', 'mentions-legales', 'booking-conditions', 'privacy-policy'],
+    true
+) || in_array(
+    strtolower((string) ($myPage->page_model ?? '')),
+    ['legal', 'legal_notice', 'multiresorts_terms', 'privacy'],
+    true
+);
 //-----------------------------------
 // Page model ?>
 
-<section id="page">
+<section id="page"<?php if ($isLegalPage) echo ' class="privacy-policy"'; ?>>
     
     <?php
     require_once UrlUtils::getFromTemplate('views/partials/page_header.php', false);
@@ -25,7 +35,18 @@ use DevCarl\Common\Utils\UrlUtils;
         <?php
         //-----------------------------------
         // Main content
-        echo $myPage->text; ?>
+        if ($isLegalPage && trim((string) $myPage->text) !== '') { ?>
+            <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-12 col-lg-10 col-xl-9 privacy-policy__text">
+                        <?php echo $myPage->text; ?>
+                    </div>
+                </div>
+            </div>
+            <?php
+        } else {
+            echo $myPage->text;
+        } ?>
 
         <section class="container">
             <div class="row">

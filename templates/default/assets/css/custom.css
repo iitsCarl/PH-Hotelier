@@ -3095,8 +3095,7 @@ form:has(> input[name="form_type"][value="reset_password"]) .input-group-text {
 }
 
 /* --- 12. Privacy Policy, Booking Conditions, Legal Notice & Terms Pages --- */
-.privacy-policy .privacy-policy__text,
-.mr-terms .content .container {
+.privacy-policy .privacy-policy__text {
     max-width: 920px;
     background: #ffffff;
     border: 1px solid var(--gl-border);
