@@ -1990,11 +1990,32 @@ footer.footer-2 .footer-widgets-wrapper {
     color: var(--gl-text) !important;
 }
 
+footer.footer-2 .footer-widgets-wrapper.text-white,
+footer.footer-2 .footer-widgets-wrapper.text-white p,
+footer.footer-2 .footer-widgets-wrapper.text-white span,
+footer.footer-2 .footer-widgets-wrapper.text-white div,
+footer.footer-2 .footer-widgets-wrapper.text-white li,
+footer.footer-2 .footer-widgets-wrapper.text-white strong,
+footer.footer-2 .footer-widgets-wrapper.text-white em,
+footer.footer-2 .footer-widgets-wrapper.text-white a,
 footer.footer-2 .footer-widgets-wrapper .text-white,
 footer.footer-2 .footer-widgets-wrapper p,
 footer.footer-2 .footer-widgets-wrapper li,
-footer.footer-2 .footer-widgets-wrapper span {
-    color: var(--gl-text);
+footer.footer-2 .footer-widgets-wrapper span,
+footer.footer-2 .footer-widgets-wrapper div,
+footer.footer-2 .footer-widgets-wrapper strong,
+footer.footer-2 .footer-widgets-wrapper em,
+footer.footer-2 .footer-widgets-wrapper [style*="color: #fff"],
+footer.footer-2 .footer-widgets-wrapper [style*="color:#fff"],
+footer.footer-2 .footer-widgets-wrapper [style*="color: white"],
+footer.footer-2 .footer-widgets-wrapper [style*="color:white"],
+footer.footer-2 .footer-widgets-wrapper [style*="rgb(255, 255, 255)"] {
+    color: var(--gl-text) !important;
+}
+
+footer.footer-2 .footer-widgets-wrapper.text-white a:hover,
+footer.footer-2 .footer-widgets-wrapper a:hover {
+    color: var(--gl-green) !important;
 }
 
 footer.footer-2 .footer-widgets-wrapper h1,
@@ -2002,6 +2023,13 @@ footer.footer-2 .footer-widgets-wrapper h2,
 footer.footer-2 .footer-widgets-wrapper h3,
 footer.footer-2 .footer-widgets-wrapper h4,
 footer.footer-2 .footer-widgets-wrapper h5,
+footer.footer-2 .footer-widgets-wrapper h6,
+footer.footer-2 .footer-widgets-wrapper.text-white h1,
+footer.footer-2 .footer-widgets-wrapper.text-white h2,
+footer.footer-2 .footer-widgets-wrapper.text-white h3,
+footer.footer-2 .footer-widgets-wrapper.text-white h4,
+footer.footer-2 .footer-widgets-wrapper.text-white h5,
+footer.footer-2 .footer-widgets-wrapper.text-white h6,
 footer.footer-2 .footer-widgets-wrapper .wid-title {
     color: var(--gl-ink) !important;
     font-weight: 800;
@@ -3147,5 +3175,77 @@ body.body-wrapper .mr-cart-reminder {
     body.body-wrapper .mr-account__head {
         padding: 20px;
         border-radius: 16px;
+    }
+}
+
+/* --- 15. Centered Logo with Split Navigation (3 Left | Logo | 3 Right) --- */
+@media (min-width: 1200px) {
+    header.header-1 > .container-fluid {
+        position: relative;
+        justify-content: center !important;
+        min-height: 84px;
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    header.header-1 .logo {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 6;
+    }
+
+    header.header-1 .logo a {
+        padding: 10px 24px;
+        background: #ffffff;
+        border: 1px solid rgba(21, 74, 40, 0.12);
+        box-shadow:
+            0 14px 36px rgba(13, 46, 25, 0.16),
+            0 2px 8px rgba(13, 46, 25, 0.07);
+    }
+
+    header.header-1 .logo img,
+    header.header-1.sticky .logo img {
+        max-height: clamp(38px, 3vw, 46px);
+    }
+
+    header.header-1 .header-right-area {
+        justify-content: center;
+        padding: 7px 10px;
+        position: relative;
+        z-index: 4;
+    }
+
+    header.header-1 .main-menu ul {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+    }
+
+    /* Equal min-width on each item guarantees the logo sits mathematically at 50% */
+    header.header-1 .main-menu ul > li > a {
+        min-width: clamp(106px, 9.2vw, 132px);
+        justify-content: center;
+        text-align: center;
+        padding: 11px 14px;
+    }
+
+    /* Reserve centered gap between item 3 (ACTIVITIES) and item 4 (BLOG) */
+    header.header-1 .main-menu ul > li:nth-child(3) {
+        margin-inline-end: clamp(208px, 16.5vw, 248px);
+    }
+
+    /* Only pin optional currency/language switchers neatly beside the centered nav pill */
+    header.header-1 .header-right-area > .header-right-elements.d-flex:not(.d-xl-none) {
+        position: absolute;
+        right: -76px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    header.header-1 .header-right-area > .header-right-elements.d-flex:not(.d-xl-none) ~ .header-right-elements.d-flex:not(.d-xl-none) {
+        right: -140px;
     }
 }
