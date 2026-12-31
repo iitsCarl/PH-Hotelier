@@ -3077,22 +3077,116 @@ form:has(> input[name="form_type"][value="reset_password"]) .input-group-text {
     color: var(--gl-green);
 }
 
-/* --- 12. Privacy Policy, Legal & Generic Editorial Pages --- */
-.privacy-policy .privacy-policy__text {
+/* --- 12. Privacy Policy, Booking Conditions, Legal Notice & Terms Pages --- */
+.privacy-policy .privacy-policy__text,
+.mr-terms .content .container {
+    max-width: 920px;
     background: #ffffff;
     border: 1px solid var(--gl-border);
-    border-radius: 22px;
-    padding: 42px 46px;
+    border-radius: 20px;
+    padding: 36px 42px;
     box-shadow: var(--gl-shadow-sm);
-    line-height: 1.8;
+}
+
+/* Readable centered measure for direct editorial HTML in generic page.php (e.g. Legal Notice, Terms & Conditions) */
+#page > .content > h2,
+#page > .content > h3,
+#page > .content > h4,
+#page > .content > p,
+#page > .content > ul,
+#page > .content > ol {
+    max-width: 920px;
+    margin-inline: auto;
+    padding-inline: 24px;
+}
+
+#page > .content > ul,
+#page > .content > ol {
+    padding-inline-start: 46px;
+}
+
+/* Calm, compact, professional legal/editorial typography */
+.privacy-policy .privacy-policy__text p.lead,
+.mr-terms .content p.lead,
+#page > .content > p.lead {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--gl-muted);
+    background: #f2f7f4;
+    border-inline-start: 3.5px solid var(--gl-gold);
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    margin-bottom: 1.5rem;
 }
 
 .privacy-policy .privacy-policy__text h2,
-.privacy-policy .privacy-policy__text h3 {
-    color: var(--gl-ink);
+.mr-terms .content h2,
+#page > .content > h2 {
+    font-size: 1.12rem !important;
     font-weight: 800;
-    margin-top: 1.8em;
-    margin-bottom: 0.65em;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    text-transform: none !important;
+    color: var(--gl-green) !important;
+    margin-top: 1.6rem !important;
+    margin-bottom: 0.55rem;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--gl-line);
+}
+
+.privacy-policy .privacy-policy__text h3,
+.mr-terms .content h3,
+#page > .content > h3 {
+    font-size: 0.98rem !important;
+    font-weight: 700;
+    text-transform: none !important;
+    color: var(--gl-ink) !important;
+    margin-top: 1.2rem;
+    margin-bottom: 0.4rem;
+}
+
+.privacy-policy .privacy-policy__text p:not(.lead),
+.privacy-policy .privacy-policy__text li,
+.mr-terms .content p:not(.lead),
+.mr-terms .content li,
+#page > .content > p:not(.lead),
+#page > .content > ul li,
+#page > .content > ol li {
+    font-size: 0.93rem;
+    line-height: 1.68;
+    color: #3a4a41;
+}
+
+.privacy-policy .privacy-policy__text p,
+.mr-terms .content p,
+#page > .content > p {
+    margin-bottom: 0.65rem;
+}
+
+.privacy-policy .privacy-policy__text li,
+.mr-terms .content li,
+#page > .content > ul li,
+#page > .content > ol li {
+    margin-bottom: 0.35rem;
+}
+
+.privacy-policy .privacy-policy__text a,
+.mr-terms .content a,
+#page > .content > p a,
+#page > .content > ul a {
+    color: var(--gl-green);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(21, 74, 40, 0.32);
+    text-underline-offset: 2px;
+}
+
+.privacy-policy .privacy-policy__text a:hover,
+.mr-terms .content a:hover,
+#page > .content > p a:hover,
+#page > .content > ul a:hover {
+    color: var(--gl-gold);
+    text-decoration-color: var(--gl-gold);
 }
 
 #page .content .container table {
