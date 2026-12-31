@@ -184,6 +184,7 @@ foreach ([
 
 <script src="<?php echo HtmlUtils::url(UrlUtils::withTemplateAssetVersion(DOCBASE . 'common/js/utils.min.js')); ?>"></script>
 <script src="<?php echo HtmlUtils::url(UrlUtils::withTemplateAssetVersion(DOCBASE . 'assets/js/main.min.js')); ?>"></script>
+<script src="<?php echo HtmlUtils::url(UrlUtils::withTemplateAssetVersion(DOCBASE . 'assets/js/greenleaf-select.js')); ?>"></script>
 
 <script>
     $(function() {
