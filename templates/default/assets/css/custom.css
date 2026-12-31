@@ -2724,19 +2724,366 @@ body.body-wrapper .mr-extra__icon {
     border-radius: 12px;
 }
 
-/* --- 6. Activities Listing & Detail Pages --- */
-body.body-wrapper .mr-activity-book,
+/* --- 6. Activities Listing & Detail Pages (Luxury Editorial Layout + Fixed Session Picker) --- */
+body.body-wrapper .mr-activity-page > .content {
+    background:
+        radial-gradient(ellipse 720px 300px at 94% 0%, rgba(21, 74, 40, 0.045), transparent 62%),
+        radial-gradient(ellipse 580px 260px at 4% 96%, rgba(200, 155, 60, 0.05), transparent 64%),
+        #f7f9f8;
+    padding-top: 38px;
+    padding-bottom: 68px;
+    margin: 0 !important;
+}
+
+body.body-wrapper .mr-activity-page .mr-hotel__top {
+    padding-top: 0;
+}
+
+/* Balanced editorial hero photo */
+body.body-wrapper .mr-activity-page .mr-gallery-hero {
+    margin-bottom: 2rem;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 18px 46px rgba(13, 46, 25, 0.14);
+}
+
+body.body-wrapper .mr-activity-page .mr-gallery-hero--1 .mr-gallery-hero__item:first-child {
+    max-height: 440px;
+}
+
+/* Compact inline facts pills (no empty full-width white strip) */
 body.body-wrapper .mr-activity-page__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+body.body-wrapper .mr-activity-page__facts .mr-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 9999px;
     background: #ffffff;
     border: 1px solid var(--gl-border);
-    border-radius: 20px;
-    box-shadow: var(--gl-shadow-md);
+    color: var(--gl-ink);
+    font-size: 0.86rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(13, 46, 25, 0.04);
+}
+
+body.body-wrapper .mr-activity-page__facts .mr-chip i {
+    color: var(--gl-gold);
+    font-size: 0.92rem;
+}
+
+body.body-wrapper .mr-activity-page .mr-text {
+    font-size: 1rem;
+    line-height: 1.75;
+    color: var(--gl-text);
+    padding: 20px 24px;
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 16px;
+    box-shadow: var(--gl-shadow-sm);
+    margin-bottom: 1.75rem;
+}
+
+/* Elegant Next Sessions card list */
+body.body-wrapper .mr-sessions {
+    margin-top: 0;
+}
+
+body.body-wrapper .mr-sessions .mr-section-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.15rem !important;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--gl-ink) !important;
+    margin-bottom: 1rem;
+}
+
+body.body-wrapper .mr-sessions .mr-section-title::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--gl-gold);
+}
+
+body.body-wrapper .mr-sessions__days {
+    display: grid;
+    gap: 10px;
+}
+
+body.body-wrapper .mr-sessions__days > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 14px 18px;
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(13, 46, 25, 0.035);
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+body.body-wrapper .mr-sessions__days > li:hover {
+    transform: translateY(-2px);
+    border-color: rgba(21, 74, 40, 0.28);
+    box-shadow: 0 10px 24px rgba(13, 46, 25, 0.08);
+}
+
+body.body-wrapper .mr-sessions__date {
+    flex: 1 1 12rem;
+    color: var(--gl-ink);
+    font-size: 0.96rem;
+    font-weight: 700;
+}
+
+body.body-wrapper .mr-session {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    background: #f2f7f4;
+    border: 1px solid #d7e6dc;
+    border-radius: 9999px;
+    color: var(--gl-green);
+    font-size: 0.86rem;
+}
+
+body.body-wrapper .mr-session strong {
+    font-weight: 800;
+    color: var(--gl-ink);
+}
+
+body.body-wrapper .mr-session small {
+    color: #166534;
+    font-weight: 700;
+    font-size: 0.78rem;
+}
+
+body.body-wrapper .mr-session.is-full {
+    background: #f4f4f5;
+    border-color: #e4e4e7;
+    color: var(--gl-muted);
+}
+
+/* Single sleek unified sticky booking sidebar card (removes ugly double nested box) */
+body.body-wrapper .mr-activity-page .mr-infos {
+    position: sticky;
+    top: 104px;
+    padding: 28px 26px 24px;
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-top: 3.5px solid var(--gl-gold);
+    border-radius: 22px;
+    box-shadow: 0 20px 50px rgba(13, 46, 25, 0.1);
+}
+
+body.body-wrapper .mr-activity-page .mr-price--large {
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--gl-line);
+}
+
+body.body-wrapper .mr-activity-page .mr-price--large small:first-child {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gl-gold);
+    margin-bottom: 2px;
+}
+
+body.body-wrapper .mr-activity-page .mr-price--large strong {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--gl-ink);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+body.body-wrapper .mr-activity-page .mr-price--large small:last-child {
+    font-size: 0.86rem;
+    color: var(--gl-muted);
+    font-weight: 600;
+}
+
+/* Clean inner booking form (NO nested border/box-shadow!) */
+body.body-wrapper .mr-activity-book {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--gl-line);
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0 0 18px;
+    margin-bottom: 16px;
+}
+
+body.body-wrapper .mr-activity-book__title {
+    font-size: 0.78rem !important;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gl-green) !important;
+    margin-bottom: 14px;
+}
+
+body.body-wrapper .mr-activity-book .form-label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gl-muted);
+    margin: 0 0 6px;
+}
+
+/* Polished Session picker & Adults/Children inputs (native & custom popover) */
+body.body-wrapper .mr-activity-book .mr-select {
+    display: block;
+    width: 100%;
+    margin-bottom: 0;
+}
+
+body.body-wrapper .mr-activity-book .form-select,
+body.body-wrapper .mr-activity-book .mr-select__btn,
+body.body-wrapper .mr-activity-book .form-control {
+    height: 48px;
+    padding: 0 14px;
+    border: 1.5px solid var(--gl-border);
+    border-radius: 12px;
+    background-color: #f4f8f5;
+    color: var(--gl-ink);
+    font-family: var(--font-lato);
+    font-size: 0.94rem;
+    font-weight: 700;
+    margin-bottom: 0;
+    box-shadow: none;
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+body.body-wrapper .mr-activity-book .form-select,
+body.body-wrapper .mr-activity-book .mr-select__btn {
+    padding-right: 40px;
+    cursor: pointer;
+}
+
+body.body-wrapper .mr-activity-book .form-select:hover,
+body.body-wrapper .mr-activity-book .mr-select__btn:hover,
+body.body-wrapper .mr-activity-book .form-control:hover {
+    background-color: #ffffff;
+    border-color: rgba(21, 74, 40, 0.42);
+}
+
+body.body-wrapper .mr-activity-book .form-select:focus,
+body.body-wrapper .mr-activity-book .mr-select.is-open .mr-select__btn,
+body.body-wrapper .mr-activity-book .mr-select__btn:focus-visible,
+body.body-wrapper .mr-activity-book .form-control:focus {
+    background-color: #ffffff;
+    border-color: var(--gl-green-mid);
+    box-shadow: 0 0 0 4px rgba(31, 106, 59, 0.14);
+}
+
+/* FIX overlapping "12 places left" — crisp emerald pill neatly BELOW the select! */
+body.body-wrapper .mr-activity-book__left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0 16px;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    background: #eaf5ee;
+    border: 1px solid #cce5d5;
+    color: #14532d;
+    font-size: 0.78rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+body.body-wrapper .mr-activity-book__left::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #16a34a;
+    flex-shrink: 0;
+}
+
+body.body-wrapper .mr-activity-book__left:empty {
+    display: none;
+}
+
+body.body-wrapper .mr-activity-book__party {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+body.body-wrapper .mr-activity-book__party .form-control {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+body.body-wrapper .mr-activity-book__submit.btn {
+    width: 100%;
+    height: 48px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    gap: 8px;
+    margin: 0;
+}
+
+body.body-wrapper .mr-activity-page__stay {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--gl-muted);
+    margin: 0 0 14px;
+}
+
+body.body-wrapper .mr-activity-page__book.btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    gap: 8px;
 }
 
 body.body-wrapper .mr-activity__image {
     border-radius: 20px;
     overflow: hidden;
     box-shadow: var(--gl-shadow-md);
+}
+
+@media (max-width: 991.98px) {
+    body.body-wrapper .mr-activity-page .mr-infos {
+        position: static;
+    }
+
+    body.body-wrapper .mr-activity-page .mr-gallery-hero--1 .mr-gallery-hero__item:first-child {
+        max-height: 300px;
+    }
 }
 
 /* --- 7. Guest Account, Bookings & Profile Pages --- */
