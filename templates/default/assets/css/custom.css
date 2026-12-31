@@ -1188,61 +1188,65 @@ a.mr-contact-item__value:hover {
 
 
 /* ============================================================================
- * COMPACT ELEGANT PAGE TITLE BANNER (ALL PAGES)
+ * SLEEK COMPACT PAGE TITLE & BREADCRUMB BAR (ALL INNER PAGES)
  * ============================================================================ */
 
 .page-banner-wrap {
     position: relative;
     overflow: hidden;
-    padding-top: 72px;
-    padding-bottom: 58px;
-    background-color: var(--main-color, #0b7a3e);
-    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+    padding-top: 32px;
+    padding-bottom: 30px;
+    background:
+        radial-gradient(ellipse 520px 180px at 88% 50%, rgba(200, 155, 60, 0.16), transparent 68%),
+        radial-gradient(ellipse 460px 200px at 8% 100%, rgba(6, 26, 14, 0.32), transparent 70%),
+        linear-gradient(108deg, #0e341c 0%, var(--gl-green, #154A28) 56%, #1c5f35 100%);
+    box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* Subtle dark-brand overlay when a background photo is set */
+/* Subtle dark veil when a background photo is set */
 .page-banner-wrap::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: 0;
     opacity: 1;
-    background:
-        linear-gradient(115deg, rgba(10, 22, 18, 0.72) 0%, rgba(10, 22, 18, 0.38) 58%, rgba(10, 22, 18, 0.56) 100%);
+    background: linear-gradient(96deg, rgba(8, 28, 16, 0.78) 0%, rgba(12, 38, 22, 0.56) 55%, rgba(8, 28, 16, 0.68) 100%);
     pointer-events: none;
 }
 
-/* Layered ambient glow & architectural accents when no banner photo is set */
 .page-banner-wrap.no-image {
     background:
-        radial-gradient(ellipse 680px 300px at 88% 12%, rgba(255, 255, 255, 0.18), transparent 62%),
-        radial-gradient(ellipse 520px 280px at 8% 100%, rgba(0, 0, 0, 0.22), transparent 65%),
-        var(--main-color, #0b7a3e);
+        radial-gradient(ellipse 520px 180px at 88% 50%, rgba(200, 155, 60, 0.18), transparent 68%),
+        radial-gradient(ellipse 460px 200px at 8% 100%, rgba(6, 26, 14, 0.34), transparent 70%),
+        linear-gradient(108deg, #0e341c 0%, var(--gl-green, #154A28) 56%, #1c5f35 100%);
 }
 
 .page-banner-wrap.no-image::before {
-    background:
-        repeating-linear-gradient(
-            -35deg,
-            rgba(255, 255, 255, 0.03) 0px,
-            rgba(255, 255, 255, 0.03) 1px,
-            transparent 1px,
-            transparent 26px
-        );
+    display: none;
 }
 
+/* Refined gold hairline bottom accent (replaces bulky decorative circle) */
 .page-banner-wrap::after {
     content: "";
     position: absolute;
-    right: -85px;
-    top: -115px;
-    width: 340px;
-    height: 340px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 0 0 42px rgba(255, 255, 255, 0.045);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: 2px;
+    top: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: linear-gradient(
+        90deg,
+        rgba(200, 155, 60, 0.08) 0%,
+        rgba(200, 155, 60, 0.78) 22%,
+        rgba(200, 155, 60, 0.36) 72%,
+        rgba(200, 155, 60, 0.06) 100%
+    );
     pointer-events: none;
-    z-index: 1;
+    z-index: 2;
 }
 
 .page-banner-wrap > .container {
@@ -1253,48 +1257,56 @@ a.mr-contact-item__value:hover {
 .page-banner-wrap .col-12.col-lg-12 {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 18px 28px;
+    gap: 12px 24px;
 }
 
 .page-banner-wrap .page-heading {
-    flex: 1 1 320px;
+    flex: 1 1 260px;
     min-width: 0;
+    position: relative;
+    padding-inline-start: 16px;
+}
+
+/* Sleek vertical gold accent bar beside the title */
+.page-banner-wrap .page-heading::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 4px;
+    bottom: 4px;
+    width: 3.5px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #e2ba63 0%, var(--gl-gold, #C89B3C) 100%);
 }
 
 .page-banner-wrap .page-heading::after {
-    content: "";
-    display: block;
-    width: 48px;
-    height: 3px;
-    margin-top: 12px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.85);
+    display: none;
 }
 
 .page-banner-wrap .page-heading h1 {
-    font-family: Lato, sans-serif;
-    font-size: clamp(2rem, 3.6vw, 2.85rem);
+    font-family: "Lato", sans-serif;
+    font-size: clamp(1.45rem, 2.2vw, 1.95rem);
     font-weight: 800;
-    line-height: 1.08;
-    letter-spacing: -0.02em;
+    line-height: 1.15;
+    letter-spacing: 0.015em;
     color: #ffffff !important;
     margin: 0;
-    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.16);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
 }
 
 .page-banner-wrap .page-heading .lead {
-    margin-top: 10px;
+    margin-top: 4px;
     margin-bottom: 0;
-    font-size: 0.98rem;
+    font-size: 0.9rem;
     font-weight: 400;
-    line-height: 1.5;
-    color: rgba(255, 255, 255, 0.86);
-    max-width: 580px;
+    line-height: 1.45;
+    color: rgba(236, 243, 238, 0.82);
+    max-width: 600px;
 }
 
-/* Frosted glass pill breadcrumb */
+/* Compact frosted glass pill breadcrumb */
 .page-banner-wrap .breadcrumb-wrap {
     flex: 0 0 auto;
     overflow: visible;
@@ -1305,29 +1317,29 @@ a.mr-contact-item__value:hover {
     flex-wrap: wrap;
     align-items: center;
     margin: 0;
-    padding: 8px 18px;
+    padding: 6px 14px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 
 .page-banner-wrap .breadcrumb li {
     display: inline-flex;
     align-items: center;
-    font-family: Lato, sans-serif;
-    font-size: 0.76rem;
-    font-weight: 600;
+    font-family: "Lato", sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.96);
+    color: #f4d898;
     line-height: 1.2;
 }
 
 .page-banner-wrap .breadcrumb li a {
-    color: rgba(255, 255, 255, 0.78) !important;
+    color: rgba(255, 255, 255, 0.8) !important;
     font-weight: 600;
     transition: color 160ms ease;
 }
@@ -1337,60 +1349,54 @@ a.mr-contact-item__value:hover {
 }
 
 .page-banner-wrap .breadcrumb li + li::before {
-    color: rgba(255, 255, 255, 0.55);
-    font-size: 11px;
-    margin-inline-end: 8px;
-    padding-inline-start: 2px;
+    color: rgba(244, 216, 152, 0.58);
+    font-size: 10px;
+    margin-inline-end: 7px;
+    padding-inline-start: 1px;
 }
 
 .page-banner-wrap .breadcrumb-item + .breadcrumb-item {
-    padding-left: 8px;
+    padding-left: 7px;
 }
 
 @media (max-width: 991.98px) {
     .page-banner-wrap {
-        padding-top: 52px;
-        padding-bottom: 44px;
+        padding-top: 26px;
+        padding-bottom: 24px;
     }
 
     .page-banner-wrap .page-heading h1 {
-        font-size: clamp(1.85rem, 4.6vw, 2.4rem);
-    }
-
-    .page-banner-wrap::after {
-        width: 240px;
-        height: 240px;
-        right: -70px;
-        top: -90px;
+        font-size: clamp(1.35rem, 3.2vw, 1.7rem);
     }
 }
 
 @media (max-width: 767.98px) {
     .page-banner-wrap {
-        padding-top: 42px;
-        padding-bottom: 34px;
+        padding-top: 22px;
+        padding-bottom: 20px;
     }
 
     .page-banner-wrap .col-12.col-lg-12 {
         flex-direction: column;
         align-items: flex-start;
-        gap: 14px;
+        gap: 10px;
     }
 
     .page-banner-wrap .page-heading {
         flex: 0 0 auto;
+        padding-inline-start: 13px;
     }
 
     .page-banner-wrap .page-heading h1 {
-        font-size: min(2rem, 9vw);
+        font-size: min(1.45rem, 7vw);
     }
 
     .page-banner-wrap .breadcrumb {
-        padding: 6px 14px;
+        padding: 5px 12px;
     }
 
     .page-banner-wrap .breadcrumb li {
-        font-size: 0.7rem;
+        font-size: 0.68rem;
     }
 }
 
