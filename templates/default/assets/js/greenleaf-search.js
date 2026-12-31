@@ -136,6 +136,21 @@
             outMain.textContent = outFmt.main;
             outSub.textContent = outFmt.sub;
             outMain.classList.toggle('is-empty', outFmt.empty);
+
+            // Show subtle nights badge cleanly on the center divider when both dates are picked
+            var divEl = splitBtn.querySelector('.gl-search-dates__div');
+            var dIn = parseIso(arrVal);
+            var dOut = parseIso(depVal);
+            if (divEl && dIn && dOut && dOut > dIn) {
+                var nights = Math.round((dOut - dIn) / 86400000);
+                var nightsText = plural(nights, 'night', 'nights');
+                divEl.setAttribute('data-nights', nightsText);
+                divEl.setAttribute('title', nightsText);
+                divEl.classList.add('has-nights');
+            } else if (divEl) {
+                divEl.removeAttribute('data-nights');
+                divEl.classList.remove('has-nights');
+            }
         }
 
         splitBtn.addEventListener('click', function () {
@@ -260,7 +275,8 @@
                 '</div>';
 
             popover.querySelectorAll('[data-preset]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
                     selectedPresetId = btn.getAttribute('data-preset');
                     setValue(adultsSel, parseInt(btn.getAttribute('data-adults'), 10));
                     if (childrenSel) setValue(childrenSel, parseInt(btn.getAttribute('data-children'), 10));
@@ -270,7 +286,8 @@
             });
 
             popover.querySelectorAll('[data-step]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
                     var type = btn.getAttribute('data-step');
                     var delta = parseInt(btn.getAttribute('data-delta'), 10);
                     selectedPresetId = null;
@@ -299,9 +316,9 @@
 
             popover.style.left = Math.round(left) + 'px';
 
-            var popH = popover.offsetHeight || 290;
+            var popH = popover.offsetHeight || 280;
             var spaceBelow = window.innerHeight - rect.bottom - 14;
-            if (spaceBelow < popH && rect.top > spaceBelow + 60) {
+            if (spaceBelow < 210 && rect.top > spaceBelow + 80) {
                 popover.classList.add('is-above');
                 popover.style.top = 'auto';
                 popover.style.bottom = Math.round(window.innerHeight - rect.top + 10) + 'px';
@@ -318,6 +335,7 @@
             popover.className = 'gl-occ-popover';
             popover.setAttribute('role', 'dialog');
             popover.setAttribute('aria-label', 'Guests and rooms');
+            popover.addEventListener('click', function (e) { e.stopPropagation(); });
             renderPopoverContent();
             document.body.appendChild(popover);
             positionPopover();
