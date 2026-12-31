@@ -2234,3 +2234,899 @@ footer.footer-2 .footer-bottom p a:hover {
         font-size: 18px;
     }
 }
+
+
+/* ============================================================================
+ * ALL INNER PAGES & INTERACTIVE COMPONENTS — GREENLEAF DESIGN SYSTEM
+ * Covers: Flatpickr, Pickers/Steppers, Hotels, Rooms, Offers, Booking/Checkout,
+ * Activities, Guest Account, Venues, Blog Detail, Sidebar, Comments, Search,
+ * Auth/Signup, Privacy/Legal, Generic Pages, 404, Alerts, Pagination & Popups.
+ * ============================================================================ */
+
+/* --- 1. Soft global page canvas for inner content bands --- */
+#page > .content.section-padding,
+.content.section-padding.blog-wrapper {
+    background:
+        radial-gradient(ellipse 760px 320px at 94% 0%, rgba(21, 74, 40, 0.04), transparent 62%),
+        radial-gradient(ellipse 640px 280px at 4% 96%, rgba(200, 155, 60, 0.045), transparent 64%),
+        #f7f9f8;
+    padding-top: 56px;
+    padding-bottom: 84px;
+}
+
+/* --- 2. Flatpickr Date Picker Calendar (replaces navy/blue/Urbanist) --- */
+body.body-wrapper .flatpickr-calendar {
+    border: 1px solid var(--gl-border);
+    border-radius: 1.35rem;
+    box-shadow: 0 26px 64px rgba(13, 46, 25, 0.18), 0 6px 18px rgba(13, 46, 25, 0.07);
+    font-family: var(--font-lato);
+}
+
+body.body-wrapper .flatpickr-months .flatpickr-month,
+body.body-wrapper .flatpickr-current-month,
+body.body-wrapper .flatpickr-current-month .flatpickr-monthDropdown-months {
+    font-family: var(--font-lato);
+    color: var(--gl-ink);
+}
+
+body.body-wrapper .flatpickr-current-month input.cur-year {
+    color: var(--gl-muted);
+}
+
+body.body-wrapper .flatpickr-months .flatpickr-prev-month,
+body.body-wrapper .flatpickr-months .flatpickr-next-month {
+    background: var(--gl-sage);
+    color: var(--gl-green);
+    fill: var(--gl-green);
+}
+
+body.body-wrapper .flatpickr-months .flatpickr-prev-month:hover,
+body.body-wrapper .flatpickr-months .flatpickr-next-month:hover {
+    background: var(--gl-green);
+    color: #ffffff;
+    fill: #ffffff;
+}
+
+body.body-wrapper span.flatpickr-weekday {
+    font-family: var(--font-lato);
+    color: var(--gl-muted);
+}
+
+body.body-wrapper .dayContainer + .dayContainer {
+    border-left-color: var(--gl-line);
+}
+
+body.body-wrapper .flatpickr-day {
+    color: var(--gl-ink);
+    border-radius: 10px;
+}
+
+body.body-wrapper .flatpickr-day:hover:not(.flatpickr-disabled) {
+    background: var(--gl-sage);
+    border-color: transparent;
+    color: var(--gl-green);
+}
+
+body.body-wrapper .flatpickr-day.today:not(.selected):not(.startRange):not(.endRange) {
+    border-color: var(--gl-gold);
+    color: var(--gl-ink);
+    font-weight: 800;
+}
+
+body.body-wrapper .flatpickr-day.selected,
+body.body-wrapper .flatpickr-day.startRange,
+body.body-wrapper .flatpickr-day.endRange,
+body.body-wrapper .flatpickr-day.selected:hover,
+body.body-wrapper .flatpickr-day.startRange:hover,
+body.body-wrapper .flatpickr-day.endRange:hover {
+    background: linear-gradient(135deg, var(--gl-green) 0%, var(--gl-green-mid) 100%);
+    border-color: var(--gl-green);
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(21, 74, 40, 0.28);
+}
+
+body.body-wrapper .flatpickr-day.inRange,
+body.body-wrapper .flatpickr-day.inRange:hover {
+    background: #e8f2eb;
+    border-color: #e8f2eb;
+    color: var(--gl-green);
+    box-shadow: -5px 0 0 #e8f2eb, 5px 0 0 #e8f2eb;
+}
+
+/* --- 3. MultiResorts Steppers, Age Pickers & Custom Select Popovers --- */
+body.body-wrapper .mr-stepper,
+body.body-wrapper .mr-age-picker--search .mr-age-picker__btn,
+body.body-wrapper .mr-select--search .mr-select__btn {
+    border-color: var(--gl-border);
+    border-radius: 14px;
+    background-color: #f4f8f5;
+    color: var(--gl-ink);
+    font-family: var(--font-lato);
+}
+
+body.body-wrapper .mr-stepper:hover,
+body.body-wrapper .mr-stepper:focus-within,
+body.body-wrapper .mr-age-picker--search .mr-age-picker__btn:hover,
+body.body-wrapper .mr-age-picker--search.is-open .mr-age-picker__btn,
+body.body-wrapper .mr-age-picker--search .mr-age-picker__btn:focus-visible,
+body.body-wrapper .mr-select--search .mr-select__btn:hover:not(:disabled),
+body.body-wrapper .mr-select--search.is-open .mr-select__btn,
+body.body-wrapper .mr-select--search .mr-select__btn:focus-visible {
+    background-color: #ffffff;
+    border-color: var(--gl-green-mid);
+    box-shadow: 0 0 0 4px rgba(31, 106, 59, 0.13);
+}
+
+body.body-wrapper .mr-stepper__btn {
+    color: var(--gl-green);
+}
+
+body.body-wrapper .mr-stepper__btn:hover:not(:disabled) {
+    background: var(--gl-green);
+    border-color: var(--gl-green);
+    color: #ffffff;
+}
+
+body.body-wrapper .mr-stepper__value,
+body.body-wrapper .mr-age-popover__title,
+body.body-wrapper .mr-age-popover__close,
+body.body-wrapper .mr-age-popover__opt,
+body.body-wrapper .mr-select-popover__opt,
+body.body-wrapper .mr-select-popover__search-input {
+    color: var(--gl-ink);
+    font-family: var(--font-lato);
+}
+
+body.body-wrapper .mr-age-popover,
+body.body-wrapper .mr-select-popover {
+    border: 1px solid var(--gl-border);
+    border-radius: 16px;
+    box-shadow: 0 22px 54px rgba(13, 46, 25, 0.16);
+}
+
+body.body-wrapper .mr-age-popover__opt:hover:not(:disabled),
+body.body-wrapper .mr-age-popover[data-theme="search"] .mr-age-popover__opt:hover:not(:disabled),
+body.body-wrapper .mr-select-popover__opt:hover:not(:disabled),
+body.body-wrapper .mr-select-popover__opt:focus-visible {
+    background: var(--gl-sage);
+    border-color: var(--gl-green-mid);
+    color: var(--gl-green);
+}
+
+body.body-wrapper .mr-age-popover__opt.is-selected,
+body.body-wrapper .mr-age-popover[data-theme="search"] .mr-age-popover__opt.is-selected,
+body.body-wrapper .mr-select-popover__opt.is-selected,
+body.body-wrapper .mr-select-popover[data-theme="search"] .mr-select-popover__opt.is-selected {
+    background: var(--gl-green);
+    border-color: var(--gl-green);
+    color: #ffffff;
+}
+
+body.body-wrapper .mr-age-picker.is-invalid .mr-age-picker__btn,
+body.body-wrapper .mr-age-picker.is-invalid.is-open .mr-age-picker__btn {
+    border-color: var(--gl-gold);
+}
+
+/* --- 4. Hotel Detail, Gallery, Facilities, Rooms & Offers --- */
+body.body-wrapper .mr-gallery-hero {
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--gl-shadow-md);
+}
+
+body.body-wrapper .mr-gallery-hero__more {
+    border-radius: 9999px;
+    background: rgba(13, 46, 25, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+body.body-wrapper .mr-hotel__facilities .mr-section-title {
+    color: var(--gl-ink);
+    font-family: var(--font-lato);
+    font-weight: 800;
+}
+
+body.body-wrapper .mr-hotel__facilities .mr-section-title::before {
+    background: var(--gl-gold);
+}
+
+body.body-wrapper .mr-hotel__facilities .mr-facility-card {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 16px;
+    box-shadow: var(--gl-shadow-sm);
+    transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+body.body-wrapper .mr-hotel__facilities .mr-facility-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(21, 74, 40, 0.3);
+    box-shadow: var(--gl-shadow-md);
+}
+
+body.body-wrapper .mr-facility-card__icon {
+    background: var(--gl-sage);
+    color: var(--gl-green);
+    border-radius: 12px;
+}
+
+body.body-wrapper .mr-hotel__facilities .mr-facility-card:hover .mr-facility-card__icon {
+    background: var(--gl-green);
+    color: #ffffff;
+}
+
+body.body-wrapper .mr-facility-card__label,
+body.body-wrapper .mr-hotel .mr-facility-icons li {
+    color: var(--gl-ink);
+}
+
+body.body-wrapper .mr-hotel .mr-facility-icons li {
+    background: #ffffff;
+    border-color: var(--gl-border);
+    border-radius: 9999px;
+}
+
+body.body-wrapper .mr-hotel .mr-facility-icons li:hover {
+    background: var(--gl-green);
+    border-color: var(--gl-green);
+    color: #ffffff;
+}
+
+body.body-wrapper .mr-time-badge {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 14px;
+    box-shadow: var(--gl-shadow-sm);
+}
+
+body.body-wrapper .mr-time-badge i {
+    color: var(--gl-gold) !important;
+}
+
+body.body-wrapper .mr-time-badge strong {
+    color: var(--gl-ink);
+}
+
+body.body-wrapper .mr-rooms-grid > .mr-room-card {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 20px;
+    box-shadow: var(--gl-shadow-sm);
+}
+
+body.body-wrapper .mr-rooms-grid > .mr-room-card:hover {
+    border-color: rgba(21, 74, 40, 0.3);
+    box-shadow: var(--gl-shadow-lg);
+}
+
+body.body-wrapper .mr-rooms-grid > .mr-room-card .mr-room-card__title {
+    color: var(--gl-ink);
+    font-family: var(--font-lato);
+    font-weight: 800;
+}
+
+body.body-wrapper .mr-room-card__specs .mr-spec-meta i {
+    color: var(--gl-gold);
+}
+
+body.body-wrapper .mr-room-card__specs .mr-spec-icon {
+    background: var(--gl-sage);
+    color: var(--gl-green);
+    border-color: var(--gl-border);
+}
+
+body.body-wrapper .mr-room-card__specs .mr-spec-icon:hover,
+body.body-wrapper .mr-room-card__specs .mr-spec-icon:focus-visible {
+    background: var(--gl-green);
+    border-color: var(--gl-green);
+    color: #ffffff;
+}
+
+body.body-wrapper .mr-room-card__specs .mr-spec-icon::after {
+    background: var(--gl-green);
+}
+
+body.body-wrapper .mr-room-card__specs .mr-spec-icon::before {
+    border-top-color: var(--gl-green);
+}
+
+body.body-wrapper .mr-offer {
+    border-color: var(--gl-line);
+}
+
+body.body-wrapper .mr-summary-box,
+body.body-wrapper .mr-selection .mr-panel,
+body.body-wrapper .mr-empty,
+body.body-wrapper .mr-empty-cart {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 20px;
+    box-shadow: var(--gl-shadow-md);
+}
+
+body.body-wrapper .mr-summary-box__stay i {
+    color: var(--gl-gold);
+}
+
+/* --- 5. Booking, Checkout, Payment & Confirmation Pages --- */
+body.body-wrapper .mr-steps {
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+body.body-wrapper .mr-steps li {
+    border-radius: 9999px;
+}
+
+body.body-wrapper .mr-steps li.is-active .mr-steps__number,
+body.body-wrapper .mr-steps li.is-done .mr-steps__number {
+    background: var(--gl-green);
+    border-color: var(--gl-green);
+    color: #ffffff;
+}
+
+body.body-wrapper .mr-booking .mr-panel {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 22px;
+    box-shadow: var(--gl-shadow-md);
+    overflow: hidden;
+}
+
+body.body-wrapper .mr-booking .col-lg-8 > .mr-panel > .mr-panel__head {
+    background: linear-gradient(135deg, #0f381e 0%, var(--gl-green) 58%, #216e3d 100%);
+    border-bottom: 3px solid var(--gl-gold);
+    color: #ffffff;
+}
+
+body.body-wrapper .mr-booking .mr-panel__head .mr-reference {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 9999px;
+    color: #ffffff;
+}
+
+body.body-wrapper .mr-booking .col-lg-8 > .mr-panel > h2,
+body.body-wrapper .mr-booking .col-lg-8 > .mr-panel > h2 a,
+body.body-wrapper .mr-booking .mr-stay-dates dd,
+body.body-wrapper .mr-booking .mr-lines li strong,
+body.body-wrapper .mr-booking .mr-lines li > span {
+    color: var(--gl-ink);
+}
+
+body.body-wrapper .mr-booking .col-lg-8 > .mr-panel > h2 a:hover {
+    color: var(--gl-green-mid);
+}
+
+body.body-wrapper .mr-booking .col-lg-8 > .mr-panel > p.text-muted i.fa-location-dot,
+body.body-wrapper .mr-booking .mr-stay-dates dd small {
+    color: var(--gl-gold);
+}
+
+body.body-wrapper .mr-booking .mr-stay-dates {
+    background: var(--gl-sage);
+    border: 1px solid var(--gl-border);
+    border-radius: 16px;
+}
+
+body.body-wrapper .mr-booking .mr-lines li:hover {
+    background: #f5f9f6;
+}
+
+body.body-wrapper .mr-booking .mr-totals .mr-totals__total {
+    border-top: 2px solid var(--gl-green);
+    color: var(--gl-ink);
+}
+
+body.body-wrapper .mr-booking .mr-payment-state {
+    border-radius: 16px;
+    border-color: var(--gl-border);
+}
+
+body.body-wrapper .mr-booking .mr-payment-state.is-due {
+    background: #fcf8ee;
+    border-color: rgba(200, 155, 60, 0.45);
+}
+
+body.body-wrapper .mr-extra {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 16px;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+body.body-wrapper .mr-extra:hover {
+    border-color: rgba(21, 74, 40, 0.3);
+    box-shadow: var(--gl-shadow-sm);
+}
+
+body.body-wrapper .mr-extra__icon {
+    background: var(--gl-sage);
+    color: var(--gl-green);
+    border-radius: 12px;
+}
+
+/* --- 6. Activities Listing & Detail Pages --- */
+body.body-wrapper .mr-activity-book,
+body.body-wrapper .mr-activity-page__facts {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 20px;
+    box-shadow: var(--gl-shadow-md);
+}
+
+body.body-wrapper .mr-activity__image {
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--gl-shadow-md);
+}
+
+/* --- 7. Guest Account, Bookings & Profile Pages --- */
+body.body-wrapper .mr-account__head {
+    background: linear-gradient(135deg, #0f381e 0%, var(--gl-green) 60%, #216e3d 100%);
+    border-bottom: 3px solid var(--gl-gold);
+    border-radius: 20px;
+    padding: 26px 30px;
+    color: #ffffff;
+    box-shadow: var(--gl-shadow-md);
+}
+
+body.body-wrapper .mr-account__head .mr-account__title,
+body.body-wrapper .mr-account__head .mr-account__hello {
+    color: #ffffff;
+}
+
+body.body-wrapper .mr-account__tabs {
+    gap: 8px;
+}
+
+body.body-wrapper .mr-account__tabs a,
+body.body-wrapper .mr-account__tabs button {
+    border-radius: 9999px;
+    font-weight: 700;
+}
+
+body.body-wrapper .mr-account-booking,
+body.body-wrapper .mr-account__section,
+body.body-wrapper .mr-account__empty {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 20px;
+    box-shadow: var(--gl-shadow-sm);
+    transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+body.body-wrapper .mr-account-booking:hover {
+    transform: translateY(-2px);
+    border-color: rgba(21, 74, 40, 0.3);
+    box-shadow: var(--gl-shadow-md);
+}
+
+body.body-wrapper .mr-account__form .form-control,
+body.body-wrapper .mr-account__form .mr-select__btn,
+body.body-wrapper .mr-fields .form-control,
+body.body-wrapper .mr-fields .mr-select__btn {
+    border-color: var(--gl-border);
+    border-radius: 12px;
+    background-color: #f6faf7;
+    color: var(--gl-ink);
+    font-family: var(--font-lato);
+}
+
+body.body-wrapper .mr-account__form .form-control:focus,
+body.body-wrapper .mr-fields .form-control:focus {
+    background-color: #ffffff;
+    border-color: var(--gl-green-mid);
+    box-shadow: 0 0 0 4px rgba(31, 106, 59, 0.13);
+}
+
+body.body-wrapper .mr-account__form .form-label,
+body.body-wrapper .mr-fields .form-label {
+    color: var(--gl-ink);
+    font-weight: 700;
+}
+
+/* --- 8. Events & Venues Page (harmonize inline styles to Greenleaf) --- */
+body.body-wrapper .vn-section {
+    background:
+        radial-gradient(ellipse 680px 300px at 90% 4%, rgba(21, 74, 40, 0.05), transparent 60%),
+        radial-gradient(ellipse 560px 260px at 8% 92%, rgba(200, 155, 60, 0.055), transparent 62%),
+        #f6f8f7;
+}
+
+body.body-wrapper .vn-filter-card,
+body.body-wrapper .vn-card,
+body.body-wrapper .vn-book-panel {
+    border-color: var(--gl-border);
+    border-radius: 20px;
+    box-shadow: var(--gl-shadow-sm);
+}
+
+body.body-wrapper .vn-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(21, 74, 40, 0.28);
+    box-shadow: var(--gl-shadow-lg);
+}
+
+body.body-wrapper .vn-card__media {
+    background:
+        radial-gradient(circle at 80% 20%, rgba(200, 155, 60, 0.2), transparent 46%),
+        linear-gradient(135deg, var(--gl-green) 0%, #0f381e 100%);
+}
+
+body.body-wrapper .vn-cat-pill {
+    border-color: var(--gl-border);
+    color: var(--gl-text);
+    font-weight: 700;
+}
+
+body.body-wrapper .vn-cat-pill:hover {
+    border-color: var(--gl-green);
+    color: var(--gl-green);
+    background: var(--gl-sage);
+}
+
+body.body-wrapper .vn-cat-pill.is-active {
+    background: linear-gradient(135deg, var(--gl-green) 0%, var(--gl-green-mid) 100%);
+    border-color: var(--gl-green);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(21, 74, 40, 0.22);
+}
+
+body.body-wrapper .vn-filter-card .form-control,
+body.body-wrapper .vn-filter-card .form-select,
+body.body-wrapper .vn-book-panel .form-control,
+body.body-wrapper .vn-book-panel .form-select {
+    border-color: var(--gl-border);
+    background-color: #f4f8f5;
+    border-radius: 12px;
+}
+
+body.body-wrapper .vn-btn-book {
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--gl-green) 0%, var(--gl-green-mid) 100%);
+    box-shadow: 0 8px 20px rgba(21, 74, 40, 0.22);
+}
+
+body.body-wrapper .vn-btn-book:hover {
+    filter: brightness(1.06);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(21, 74, 40, 0.3);
+}
+
+body.body-wrapper .vn-amenity {
+    background: var(--gl-sage);
+    color: var(--gl-green);
+    border: 1px solid var(--gl-border);
+    border-radius: 9999px;
+}
+
+body.body-wrapper .vn-estimate-box {
+    background: var(--gl-sage);
+    border: 1px solid var(--gl-border);
+    border-radius: 14px;
+}
+
+/* --- 9. Blog Article Detail, Sidebar & Comments --- */
+.blog-post-details.border-wrap {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 22px;
+    padding: 32px;
+    box-shadow: var(--gl-shadow-sm);
+}
+
+.blog-post-details .single-blog-post.post-details img {
+    border-radius: 16px;
+}
+
+.blog-post-details .post-meta span {
+    color: var(--gl-muted);
+    font-size: 0.88rem;
+}
+
+.blog-post-details .post-meta i {
+    color: var(--gl-gold);
+}
+
+.blog-post-details .share-block {
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: var(--gl-sage);
+    border: 1px solid var(--gl-border);
+}
+
+.main-sidebar .single-sidebar-widget {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 20px;
+    padding: 26px;
+    box-shadow: var(--gl-shadow-sm);
+}
+
+.main-sidebar .single-sidebar-widget .wid-title {
+    color: var(--gl-ink);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+.main-sidebar .single-sidebar-widget .wid-title::before,
+.main-sidebar .single-sidebar-widget .wid-title::after {
+    background: var(--gl-gold);
+}
+
+.main-sidebar .single-sidebar-widget .social-link a {
+    border-radius: 10px;
+    border-color: var(--gl-border);
+    color: var(--gl-green);
+}
+
+.main-sidebar .single-sidebar-widget .social-link a:hover {
+    background: var(--gl-green);
+    border-color: var(--gl-green);
+    color: #ffffff;
+}
+
+.comments-item-list .single-comment-item {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 18px;
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--gl-shadow-sm);
+}
+
+.comments-item-list .single-comment-item .author-img img {
+    border-radius: 50%;
+    border: 2px solid var(--gl-sage);
+}
+
+.rating .fa-solid.fa-star {
+    color: var(--gl-gold);
+}
+
+/* --- 10. Search Results Page & Search Popup Overlay --- */
+.search-form {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: var(--gl-shadow-md);
+    margin-bottom: 28px;
+}
+
+.search-form .form-control {
+    border: 0;
+    background: transparent;
+    box-shadow: none !important;
+    font-size: 1.02rem;
+    padding: 12px 16px;
+}
+
+.search-form .btn.btn-primary {
+    border-radius: 12px;
+    padding: 12px 24px;
+}
+
+.search-count {
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gl-muted);
+    margin-bottom: 18px;
+}
+
+.search-results {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 16px;
+}
+
+.search-result {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 18px;
+    padding: 22px 26px;
+    box-shadow: var(--gl-shadow-sm);
+    transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.search-result:hover {
+    transform: translateY(-2px);
+    border-color: rgba(21, 74, 40, 0.3);
+    box-shadow: var(--gl-shadow-md);
+}
+
+.search-result h2 a {
+    color: var(--gl-ink);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.search-result h2 a:hover {
+    color: var(--gl-green-mid);
+}
+
+.search-empty {
+    background: #ffffff;
+    border: 1px dashed var(--gl-border);
+    border-radius: 18px;
+    padding: 40px 24px;
+    text-align: center;
+    color: var(--gl-muted);
+}
+
+.search__popup {
+    background: rgba(12, 34, 21, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+/* --- 11. Auth / Login / Signup / Password Reset Cards --- */
+#login-block,
+#signup-block,
+#reset-password-block,
+#forgot-password-block,
+form:has(> input[name="form_type"][value="signup"]),
+form:has(> input[name="form_type"][value="reset_password"]) {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 22px;
+    padding: 36px 34px;
+    box-shadow: var(--gl-shadow-md);
+}
+
+form:has(> input[name="form_type"][value="signup"]) {
+    margin-top: 24px;
+}
+
+#login-block h4,
+#signup-block h4,
+#reset-password-block h4,
+#forgot-password-block h4,
+form:has(> input[name="form_type"][value="signup"]) h4,
+form:has(> input[name="form_type"][value="reset_password"]) h4 {
+    color: var(--gl-ink);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+}
+
+#login-block .form-control,
+#signup-block .form-control,
+#reset-password-block .form-control,
+#forgot-password-block .form-control,
+form:has(> input[name="form_type"][value="signup"]) .form-control,
+form:has(> input[name="form_type"][value="reset_password"]) .form-control {
+    min-height: 48px;
+    border-radius: 12px;
+    border-color: var(--gl-border);
+    background-color: #f6faf7;
+}
+
+#login-block .input-group-text,
+#signup-block .input-group-text,
+form:has(> input[name="form_type"][value="signup"]) .input-group-text,
+form:has(> input[name="form_type"][value="reset_password"]) .input-group-text {
+    border-radius: 0 12px 12px 0;
+    border-color: var(--gl-border);
+    background: var(--gl-sage);
+    color: var(--gl-green);
+}
+
+/* --- 12. Privacy Policy, Legal & Generic Editorial Pages --- */
+.privacy-policy .privacy-policy__text {
+    background: #ffffff;
+    border: 1px solid var(--gl-border);
+    border-radius: 22px;
+    padding: 42px 46px;
+    box-shadow: var(--gl-shadow-sm);
+    line-height: 1.8;
+}
+
+.privacy-policy .privacy-policy__text h2,
+.privacy-policy .privacy-policy__text h3 {
+    color: var(--gl-ink);
+    font-weight: 800;
+    margin-top: 1.8em;
+    margin-bottom: 0.65em;
+}
+
+#page .content .container table {
+    border-radius: 14px;
+    overflow: hidden;
+    border-color: var(--gl-border);
+}
+
+/* --- 13. Unified Alerts, Pagination, Cart Reminder & Mobile Nav --- */
+body.body-wrapper .alert {
+    border-radius: 14px;
+    border-width: 1px;
+    padding: 14px 18px;
+}
+
+body.body-wrapper .alert-success {
+    background: #eef7f1;
+    border-color: rgba(21, 74, 40, 0.25);
+    color: #134625;
+}
+
+body.body-wrapper .alert-info {
+    background: #f5f2e8;
+    border-color: rgba(200, 155, 60, 0.35);
+    color: #5d4512;
+}
+
+body.body-wrapper .alert-danger {
+    background: #fdf2f2;
+    border-color: rgba(180, 35, 24, 0.22);
+    color: #7a1c14;
+}
+
+body.body-wrapper .pagination {
+    gap: 6px;
+}
+
+body.body-wrapper .pagination .page-link {
+    border-radius: 10px !important;
+    border-color: var(--gl-border);
+    color: var(--gl-ink);
+    font-weight: 700;
+    padding: 8px 14px;
+}
+
+body.body-wrapper .pagination .page-item.active .page-link {
+    background: var(--gl-green);
+    border-color: var(--gl-green);
+    color: #ffffff;
+}
+
+body.body-wrapper .pagination .page-link:hover {
+    background: var(--gl-sage);
+    border-color: var(--gl-green-mid);
+    color: var(--gl-green);
+}
+
+body.body-wrapper .mr-cart-reminder {
+    border-radius: 18px;
+    border: 1px solid var(--gl-border);
+    box-shadow: 0 20px 50px rgba(13, 46, 25, 0.2);
+}
+
+.mobile-nav__contact li i {
+    color: var(--gl-gold);
+}
+
+.mobile-nav__social a i:hover {
+    background: var(--gl-green);
+    color: #ffffff;
+}
+
+/* --- 14. Responsive refinements for inner pages --- */
+@media (max-width: 767.98px) {
+    #page > .content.section-padding,
+    .content.section-padding.blog-wrapper {
+        padding-top: 36px;
+        padding-bottom: 56px;
+    }
+
+    .blog-post-details.border-wrap,
+    .privacy-policy .privacy-policy__text,
+    #login-block,
+    #signup-block,
+    #reset-password-block,
+    #forgot-password-block,
+    form:has(> input[name="form_type"][value="signup"]),
+    form:has(> input[name="form_type"][value="reset_password"]) {
+        padding: 24px 20px;
+        border-radius: 18px;
+    }
+
+    body.body-wrapper .mr-account__head {
+        padding: 20px;
+        border-radius: 16px;
+    }
+}
