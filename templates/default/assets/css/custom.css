@@ -2303,15 +2303,32 @@ footer.footer-2 .footer-bottom p a:hover {
  * Auth/Signup, Privacy/Legal, Generic Pages, 404, Alerts, Pagination & Popups.
  * ============================================================================ */
 
-/* --- 1. Soft global page canvas for inner content bands --- */
+/* --- 1. Soft global page canvas for inner content bands (zero white gap under banner or above footer) --- */
+#page > .content {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
 #page > .content.section-padding,
 .content.section-padding.blog-wrapper {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
     background:
         radial-gradient(ellipse 760px 320px at 94% 0%, rgba(21, 74, 40, 0.04), transparent 62%),
         radial-gradient(ellipse 640px 280px at 4% 96%, rgba(200, 155, 60, 0.045), transparent 64%),
         #f7f9f8;
-    padding-top: 56px;
-    padding-bottom: 84px;
+    padding-top: 48px;
+    padding-bottom: 64px;
+}
+
+/* Remove extra white margin above footer on pages using main_after widgets */
+#page > [data-widget-slot="main_after"]:empty,
+#page > [data-widget-slot="main_before"]:empty {
+    display: none;
+}
+
+body.body-wrapper {
+    background-color: #f7f9f8;
 }
 
 /* --- 2. Flatpickr Date Picker Calendar (replaces navy/blue/Urbanist) --- */
