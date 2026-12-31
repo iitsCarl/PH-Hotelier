@@ -74,13 +74,9 @@ if (!empty($slides)) { ?>
                 $hasVideo = $ytId || $vimeoId || $directVideo;
                 $posterUrl = !empty($slide['path']) ? $slide['path'] : ''; ?>
                 
-                <div class="single-slide bg-cover<?php echo $hasVideo ? ' has-video' : ''; ?>"
+                <div class="single-slide bg-cover<?php echo $hasVideo ? ' has-video' : (!empty($slide['path']) ? ' has-kb' : ''); ?>"
                     <?php if ($ytId): ?>
                         data-yt="<?php echo htmlspecialchars($ytId, ENT_QUOTES, 'UTF-8'); ?>"
-                    <?php elseif (!$hasVideo && !empty($slide['path'])): ?>
-                        data-bg="<?php echo HtmlUtils::url($slide['path']); ?>"
-                        <?php if (!empty($slide['path_medium'])): ?>data-bg-medium="<?php echo HtmlUtils::url($slide['path_medium']); ?>"<?php endif; ?>
-                        <?php if (!empty($slide['path_small'])): ?>data-bg-small="<?php echo HtmlUtils::url($slide['path_small']); ?>"<?php endif; ?>
                     <?php endif; ?>>
                     
                     <?php if ($directVideo): ?>
@@ -123,6 +119,26 @@ if (!empty($slides)) { ?>
                                 allowfullscreen
                                 title="<?php echo HtmlUtils::escape(DevCarl\Services\SiteContext::get()->text('BACKGROUND_VIDEO', ['fr' => 'Vidéo d\'arrière-plan', 'en' => 'Background video', 'ar' => 'فيديو الخلفية'])); ?>">
                             </iframe>
+                        </div>
+
+                    <?php elseif (!empty($slide['path'])): ?>
+
+                        <div class="hero-kb-bg<?php echo ($i % 2 === 1) ? ' is-kb-alt' : ''; ?>" aria-hidden="true">
+                            <picture>
+                                <?php if (!empty($slide['path_small'])): ?>
+                                    <source media="(max-width: 768px)" srcset="<?php echo HtmlUtils::url($slide['path_small']); ?>">
+                                <?php endif; ?>
+                                <?php if (!empty($slide['path_medium'])): ?>
+                                    <source media="(min-width: 769px) and (max-width: 1600px)" srcset="<?php echo HtmlUtils::url($slide['path_medium']); ?>">
+                                <?php endif; ?>
+                                <img
+                                    class="hero-kb-bg__img"
+                                    src="<?php echo HtmlUtils::url($slide['path']); ?>"
+                                    alt=""
+                                    decoding="async"
+                                    <?php if ($i === 0): ?>fetchpriority="high"<?php endif; ?>
+                                >
+                            </picture>
                         </div>
 
                     <?php endif; ?>
@@ -209,13 +225,31 @@ if (!empty($slides)) { ?>
                 // Pause any inactive videos so they never compete or fire ended off-screen
                 var activeItem = isCarousel ? sliderEl.querySelector('.owl-item.active') : sliderEl;
                 var activeVideo = activeItem ? activeItem.querySelector('.hero-video__el') : null;
+                var activeKb = activeItem ? activeItem.querySelector('.hero-kb-bg') : null;
 
+                // Pause inactive videos and restart Ken Burns cleanly on the active image slide
                 sliderEl.querySelectorAll('.hero-video__el').forEach(function (v) {
                     if (v !== activeVideo) {
                         prepVideo(v, false);
                         try { v.pause(); } catch (e) {}
                     }
                 });
+
+                sliderEl.querySelectorAll('.hero-kb-bg').forEach(function (kb) {
+                    if (kb !== activeKb) {
+                        var parentItem = kb.closest('.owl-item');
+                        if (!parentItem || !parentItem.classList.contains('owl-animated-out')) {
+                            kb.classList.remove('is-kb-active');
+                        }
+                    }
+                });
+
+                if (activeKb) {
+                    // Restart GPU animation cleanly every time this slide becomes active
+                    activeKb.classList.remove('is-kb-active');
+                    void activeKb.offsetWidth;
+                    activeKb.classList.add('is-kb-active');
+                }
 
                 if (activeVideo) {
                     prepVideo(activeVideo, !hasMany);
