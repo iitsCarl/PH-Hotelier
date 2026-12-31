@@ -2746,6 +2746,85 @@ body.body-wrapper .mr-selection .mr-room-card:has(.mr-offers__scarcity) .mr-room
     }
 }
 
+/* --- Selected Room Card & Offer Highlight (supports 1 or multiple rooms simultaneously!) --- */
+body.body-wrapper .mr-selection .mr-room-card:has(.mr-unit),
+body.body-wrapper .mr-selection .mr-room-card:has(.mr-stepper--qty[data-active="1"]) {
+    border: 2px solid var(--gl-green) !important;
+    box-shadow:
+        0 0 0 4px rgba(21, 74, 40, 0.11),
+        0 -4px 18px rgba(13, 46, 25, 0.08),
+        0 18px 42px rgba(21, 74, 40, 0.16) !important;
+}
+
+body.body-wrapper .mr-selection .mr-room-card:has(.mr-unit) .mr-room-card__head,
+body.body-wrapper .mr-selection .mr-room-card:has(.mr-stepper--qty[data-active="1"]) .mr-room-card__head {
+    background: linear-gradient(96deg, #e7f3ec 0%, #f4faf6 62%, #ffffff 100%);
+    border-bottom: 1px solid #cce3d4;
+    border-radius: 18px 18px 0 0;
+}
+
+body.body-wrapper .mr-selection .mr-room-card:has(.mr-unit) .mr-room-card__info::before,
+body.body-wrapper .mr-selection .mr-room-card:has(.mr-stepper--qty[data-active="1"]) .mr-room-card__info::before {
+    content: "✓ Selected";
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+    margin-bottom: 6px;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: var(--gl-green);
+    color: #ffffff;
+    font-family: var(--font-lato);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    box-shadow: 0 3px 10px rgba(21, 74, 40, 0.24);
+}
+
+body.body-wrapper .mr-selection .mr-room-card:has(.mr-unit) .mr-room-card__title,
+body.body-wrapper .mr-selection .mr-room-card:has(.mr-stepper--qty[data-active="1"]) .mr-room-card__title {
+    color: var(--gl-green) !important;
+}
+
+/* Highlight each active selected offer row inside the card */
+body.body-wrapper .mr-selection .mr-offer:has(.mr-unit),
+body.body-wrapper .mr-selection .mr-offer:has(.mr-stepper--qty[data-active="1"]) {
+    background: #f1f8f3;
+    box-shadow: inset 4px 0 0 var(--gl-green);
+}
+
+body.body-wrapper .mr-selection .mr-offer:has(.mr-unit) .mr-offer__title,
+body.body-wrapper .mr-selection .mr-offer:has(.mr-stepper--qty[data-active="1"]) .mr-offer__title {
+    color: var(--gl-green);
+}
+
+body.body-wrapper .mr-selection .mr-stepper--qty[data-active="1"] {
+    border-color: var(--gl-green) !important;
+    background: #eef6f1;
+    box-shadow: 0 0 0 3px rgba(21, 74, 40, 0.12);
+}
+
+body.body-wrapper .mr-selection .mr-stepper--qty[data-active="1"] .mr-stepper__value {
+    color: var(--gl-green);
+    font-weight: 900;
+}
+
+/* Clean breathing room inside selected Room 1 / Room 2 guest strips */
+body.body-wrapper .mr-selection .mr-unit {
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: #e9f4ed;
+    border: 1px solid #c9e1d2;
+}
+
+body.body-wrapper .mr-selection .mr-unit__label {
+    padding-inline-start: 2px;
+    color: var(--gl-green);
+    font-weight: 800;
+}
+
 body.body-wrapper .mr-rooms-grid > .mr-room-card {
     background: #ffffff;
     border: 1px solid var(--gl-border);
