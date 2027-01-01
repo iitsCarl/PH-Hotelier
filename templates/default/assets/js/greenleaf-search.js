@@ -591,10 +591,123 @@
         syncQuote();
     }
 
+    function enhanceMobileRooms(selectionForm) {
+        if (!selectionForm || selectionForm.dataset.glRoomsMobile === '1') return;
+        var cards = Array.prototype.slice.call(selectionForm.querySelectorAll('.mr-room-card'));
+        if (cards.length === 0) return;
+        selectionForm.dataset.glRoomsMobile = '1';
+
+        function esc(s) {
+            return String(s || '').replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        function cardHasSelection(card) {
+            if (card.querySelector('.mr-unit')) return true;
+            var activeStepper = card.querySelector('.mr-stepper--qty[data-active="1"]');
+            if (activeStepper) return true;
+            var selects = card.querySelectorAll('select[data-mr-qty]');
+            for (var i = 0; i < selects.length; i++) {
+                if ((parseInt(selects[i].value, 10) || 0) > 0) return true;
+            }
+            return false;
+        }
+
+        function setExpanded(card, open) {
+            card.classList.toggle('gl-is-expanded', open);
+            var btn = card.querySelector('.gl-room-toggle__btn');
+            if (btn) {
+                var count = parseInt(btn.getAttribute('data-offer-count') || '0', 10);
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                var label = btn.querySelector('.gl-room-toggle__label');
+                if (label) {
+                    label.textContent = open ? 'Hide rates' : (count > 1 ? 'See ' + count + ' rates' : 'See rate');
+                }
+            }
+        }
+
+        // Build sleek horizontal Jump-to-Room chip strip for mobile when 2+ rooms exist
+        var navItems = [];
+        cards.forEach(function (card) {
+            var titleEl = card.querySelector('.mr-room-card__title');
+            var offersWrap = card.querySelector('.mr-offers');
+            var title = titleEl ? titleEl.textContent.trim() : '';
+            if (title && card.id) {
+                navItems.push({ id: card.id, title: title, card: card });
+            }
+            if (!offersWrap || card.querySelector('.gl-room-toggle')) return;
+
+            var offerEls = offersWrap.querySelectorAll('.mr-offer');
+            if (offerEls.length === 0) return;
+
+            var firstPriceEl = offerEls[0].querySelector('.mr-offer__price strong');
+            var fromPrice = firstPriceEl ? firstPriceEl.textContent.trim() : '';
+            var isSelected = cardHasSelection(card);
+
+            var toggleBar = document.createElement('div');
+            toggleBar.className = 'gl-room-toggle';
+
+            var priceHtml = fromPrice
+                ? '<div class="gl-room-toggle__price"><small>From</small><strong>' + esc(fromPrice) + '</strong><span>total</span></div>'
+                : '<div class="gl-room-toggle__price"><span>' + offerEls.length + ' rate' + (offerEls.length > 1 ? 's' : '') + ' available</span></div>';
+
+            toggleBar.innerHTML =
+                priceHtml +
+                '<button type="button" class="gl-room-toggle__btn" data-offer-count="' + offerEls.length + '" aria-expanded="' + (isSelected ? 'true' : 'false') + '">' +
+                    '<span class="gl-room-toggle__label">' + (isSelected ? 'Hide rates' : (offerEls.length > 1 ? 'See ' + offerEls.length + ' rates' : 'See rate')) + '</span>' +
+                    '<i class="fa-light fa-chevron-down gl-room-toggle__ico" aria-hidden="true"></i>' +
+                '</button>';
+
+            offersWrap.parentNode.insertBefore(toggleBar, offersWrap);
+            if (isSelected) {
+                card.classList.add('gl-is-expanded');
+            }
+
+            var btn = toggleBar.querySelector('.gl-room-toggle__btn');
+            btn.addEventListener('click', function () {
+                setExpanded(card, !card.classList.contains('gl-is-expanded'));
+            });
+        });
+
+        if (navItems.length >= 2) {
+            var nav = document.createElement('div');
+            nav.className = 'gl-room-nav';
+            nav.setAttribute('aria-label', 'Jump to room type');
+            navItems.forEach(function (item, idx) {
+                var chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'gl-room-nav__chip' + (idx === 0 ? ' is-active' : '');
+                chip.textContent = item.title;
+                chip.addEventListener('click', function () {
+                    nav.querySelectorAll('.gl-room-nav__chip').forEach(function (c) { c.classList.remove('is-active'); });
+                    chip.classList.add('is-active');
+                    if (item.card.querySelector('.mr-offers')) {
+                        setExpanded(item.card, true);
+                    }
+                    item.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+                nav.appendChild(chip);
+            });
+            cards[0].parentNode.insertBefore(nav, cards[0]);
+        }
+
+        // Keep any room automatically expanded if user picks a unit/qty inside it
+        selectionForm.addEventListener('change', function (e) {
+            var card = e.target && e.target.closest ? e.target.closest('.mr-room-card') : null;
+            if (card && cardHasSelection(card)) {
+                setExpanded(card, true);
+            }
+        });
+    }
+
     function boot() {
         setTimeout(function () {
             document.querySelectorAll('form.mr-search').forEach(enhanceSearch);
-            document.querySelectorAll('form[data-mr-selection]').forEach(enhanceQuoteSummary);
+            document.querySelectorAll('form[data-mr-selection]').forEach(function (form) {
+                enhanceQuoteSummary(form);
+                enhanceMobileRooms(form);
+            });
         }, 120);
     }
 
