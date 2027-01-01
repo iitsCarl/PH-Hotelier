@@ -153,8 +153,17 @@
             }
         }
 
+        function syncCalendarMonths(fp) {
+            if (!fp || typeof fp.set !== 'function') return;
+            var wantMonths = window.innerWidth >= 720 ? 2 : 1;
+            if (fp.config.showMonths !== wantMonths) {
+                fp.set('showMonths', wantMonths);
+            }
+        }
+
         function positionCalendar(fp) {
             if (!fp || !fp.calendarContainer) return;
+            syncCalendarMonths(fp);
             var cal = fp.calendarContainer;
             var rect = splitBtn.getBoundingClientRect();
             cal.style.setProperty('position', 'fixed', 'important');
@@ -162,9 +171,9 @@
             cal.style.setProperty('margin', '0', 'important');
             cal.style.setProperty('right', 'auto', 'important');
 
-            var calW = cal.offsetWidth || 660;
+            var calW = Math.min(cal.offsetWidth || (window.innerWidth >= 720 ? 660 : 352), window.innerWidth - 24);
             var calH = cal.offsetHeight || 360;
-            var left = rect.left;
+            var left = window.innerWidth < 720 ? Math.round((window.innerWidth - calW) / 2) : rect.left;
             if (left + calW > window.innerWidth - 12) {
                 left = Math.max(12, window.innerWidth - calW - 12);
             }
@@ -192,11 +201,15 @@
                 }
             };
             fp.config.onOpen.push(function () {
+                syncCalendarMonths(fp);
                 setTimeout(function () { positionCalendar(fp); }, 0);
             });
             fp.config.onMonthChange.push(reposition);
             fp.config.onYearChange.push(reposition);
-            window.addEventListener('resize', reposition);
+            window.addEventListener('resize', function () {
+                syncCalendarMonths(fp);
+                reposition();
+            });
             window.addEventListener('scroll', reposition, { passive: true });
         }
 

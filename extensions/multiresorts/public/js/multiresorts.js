@@ -172,10 +172,17 @@
                     legend.appendChild(note);
                     instance.calendarContainer.appendChild(legend);
                 }
+                var syncMonths = function () {
+                    var want = window.innerWidth >= 720 ? 2 : 1;
+                    if (instance.config.showMonths !== want) {
+                        instance.set('showMonths', want);
+                    }
+                };
+                window.addEventListener('resize', syncMonths);
             },
             minDate: isYmd(arrival.min) ? arrival.min : 'today',
             defaultDate: current(),
-            showMonths: window.matchMedia('(min-width: 768px)').matches ? 2 : 1,
+            showMonths: window.innerWidth >= 720 ? 2 : 1,
             locale: window.flatpickr.l10ns && window.flatpickr.l10ns[language] ? language : 'default',
             disableMobile: true,
             onValueUpdate: function (dates) {
