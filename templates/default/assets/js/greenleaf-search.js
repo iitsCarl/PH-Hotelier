@@ -380,18 +380,26 @@
 
             popover.style.left = Math.round(left) + 'px';
 
-            var popH = popover.offsetHeight || 280;
-            var spaceBelow = window.innerHeight - rect.bottom - 14;
-            if (spaceBelow < 210 && rect.top > spaceBelow + 80) {
+            var spaceBelow = Math.max(0, window.innerHeight - rect.bottom - 18);
+            var spaceAbove = Math.max(0, rect.top - 18);
+            var popH = popover.scrollHeight || popover.offsetHeight || 280;
+
+            if (spaceBelow < Math.min(popH, 260) && spaceAbove > spaceBelow + 40) {
                 popover.classList.add('is-above');
                 popover.style.top = 'auto';
-                popover.style.bottom = Math.round(window.innerHeight - rect.top + 10) + 'px';
+                popover.style.bottom = Math.round(window.innerHeight - rect.top + 8) + 'px';
+                popover.style.maxHeight = Math.max(180, spaceAbove) + 'px';
             } else {
                 popover.classList.remove('is-above');
                 popover.style.bottom = 'auto';
-                popover.style.top = Math.round(rect.bottom + 10) + 'px';
+                popover.style.top = Math.round(rect.bottom + 8) + 'px';
+                popover.style.maxHeight = Math.max(180, spaceBelow) + 'px';
             }
         }
+
+        var onViewportChange = function () {
+            if (isOpen && popover) positionPopover();
+        };
 
         function openPopover() {
             closeActive();
@@ -403,8 +411,13 @@
             renderPopoverContent();
             document.body.appendChild(popover);
             positionPopover();
+            window.addEventListener('resize', onViewportChange);
+            window.addEventListener('scroll', onViewportChange, { passive: true });
             requestAnimationFrame(function () {
-                if (popover) popover.classList.add('is-open');
+                if (popover) {
+                    positionPopover();
+                    popover.classList.add('is-open');
+                }
             });
             isOpen = true;
             guestsWrap.classList.add('is-open');
@@ -418,6 +431,8 @@
         function closePopover() {
             if (!isOpen) return;
             isOpen = false;
+            window.removeEventListener('resize', onViewportChange);
+            window.removeEventListener('scroll', onViewportChange);
             guestsWrap.classList.remove('is-open');
             guestsBtn.setAttribute('aria-expanded', 'false');
             if (popover && popover.parentNode) popover.parentNode.removeChild(popover);
