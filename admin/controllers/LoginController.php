@@ -34,6 +34,9 @@ class LoginController extends Controller
         }
 
         // Action to perform
+        if ($action === 'download_apk') {
+            $this->downloadApk();
+        }
         if ($action == 'login' && isset($_POST['login'])) $this->login();
         if ($action == 'reset' && isset($_POST['email'])) $this->reset();
         if ($action == 'reset_password' && isset($_POST['reset_password'])) {
@@ -85,6 +88,51 @@ class LoginController extends Controller
         }
 
         $this->render('login', 'system');
+    }
+
+    /**
+     * Streams the uploaded Android demo APK safely from config/demo/
+     * (or redirects to the configured HTTPS URL) while Demo Mode is active.
+     */
+    private function downloadApk(): void
+    {
+        $info = \DevCarl\Common\Services\DemoMode::apkInfo(false);
+        if (!$info['available']) {
+            http_response_code(404);
+            exit('Demo APK is not available.');
+        }
+
+        if ($info['source'] === 'url') {
+            header('Location: ' . $info['url'], true, 302);
+            exit;
+        }
+
+        $baseDir = realpath(\DevCarl\Common\Services\DemoMode::dir());
+        $filePath = realpath(\DevCarl\Common\Services\DemoMode::apkPath());
+        if ($baseDir === false || $filePath === false || !str_starts_with($filePath, $baseDir . DIRECTORY_SEPARATOR) || !is_file($filePath)) {
+            http_response_code(404);
+            exit('Demo APK file not found.');
+        }
+
+        $safeName = preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) ($info['filename'] ?? 'greenleaf-hotel-demo.apk'));
+        $safeName = trim((string) $safeName, '.-_') ?: 'greenleaf-hotel-demo.apk';
+        if (strtolower(pathinfo($safeName, PATHINFO_EXTENSION)) !== 'apk') {
+            $safeName .= '.apk';
+        }
+        $size = (int) @filesize($filePath);
+
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
+        }
+        header('Content-Type: application/vnd.android.package-archive');
+        header('Content-Disposition: attachment; filename="' . $safeName . '"');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store');
+        if ($size > 0) {
+            header('Content-Length: ' . $size);
+        }
+        readfile($filePath);
+        exit;
     }
 
     /**

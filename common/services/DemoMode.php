@@ -19,6 +19,7 @@ final class DemoMode
     private const SETTINGS_FILE = 'settings.json';
     private const SNAPSHOT_FILE = 'snapshot.json.gz';
     private const LOCK_FILE = 'reset.lock';
+    private const APK_FILE = 'android-demo.apk';
 
     public const DEFAULT_INTERVAL_MINUTES = 60;
     public const MIN_INTERVAL_MINUTES = 5;
@@ -65,6 +66,11 @@ final class DemoMode
         return self::dir() . self::LOCK_FILE;
     }
 
+    public static function apkPath(): string
+    {
+        return self::dir() . self::APK_FILE;
+    }
+
     public static function defaults(): array
     {
         return [
@@ -84,6 +90,11 @@ final class DemoMode
             'reset_count' => 0,
             'demo_user_ids' => [],
             'demo_users' => [],
+            'apk_filename' => '',
+            'apk_size_bytes' => 0,
+            'apk_uploaded_at' => 0,
+            'apk_version' => '',
+            'apk_external_url' => '',
         ];
     }
 
@@ -115,6 +126,11 @@ final class DemoMode
         );
         $merged['demo_user_ids'] = array_values(array_unique(array_map('intval', is_array($merged['demo_user_ids']) ? $merged['demo_user_ids'] : [])));
         $merged['demo_users'] = is_array($merged['demo_users']) ? array_values($merged['demo_users']) : [];
+        $merged['apk_filename'] = trim((string) ($merged['apk_filename'] ?? ''));
+        $merged['apk_size_bytes'] = max(0, (int) ($merged['apk_size_bytes'] ?? 0));
+        $merged['apk_uploaded_at'] = max(0, (int) ($merged['apk_uploaded_at'] ?? 0));
+        $merged['apk_version'] = trim((string) ($merged['apk_version'] ?? ''));
+        $merged['apk_external_url'] = trim((string) ($merged['apk_external_url'] ?? ''));
         self::$settingsCache = $merged;
         return $merged;
     }
@@ -151,6 +167,11 @@ final class DemoMode
         );
         $clean['demo_user_ids'] = array_values(array_unique(array_filter(array_map('intval', is_array($clean['demo_user_ids']) ? $clean['demo_user_ids'] : []), static fn(int $id): bool => $id > 0)));
         $clean['demo_users'] = is_array($clean['demo_users']) ? array_values($clean['demo_users']) : [];
+        $clean['apk_filename'] = trim((string) ($clean['apk_filename'] ?? ''));
+        $clean['apk_size_bytes'] = max(0, (int) ($clean['apk_size_bytes'] ?? 0));
+        $clean['apk_uploaded_at'] = max(0, (int) ($clean['apk_uploaded_at'] ?? 0));
+        $clean['apk_version'] = trim((string) ($clean['apk_version'] ?? ''));
+        $clean['apk_external_url'] = trim((string) ($clean['apk_external_url'] ?? ''));
 
         $json = json_encode($clean, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         if (!is_string($json)) {
@@ -717,5 +738,192 @@ final class DemoMode
             $out .= $alphabet[random_int(0, $len - 1)];
         }
         return $out;
+    }
+
+    /**
+     * Metadata about the configured Android demo APK (local upload or HTTPS URL).
+     *
+     * @return array{available:bool,source:string,url:string,filename:string,size_bytes:int,uploaded_at:int,version:string,external_url:string}
+     */
+    public static function apkInfo(bool $ignoreEnabled = false): array
+    {
+        $s = self::settings();
+        $empty = [
+            'available' => false,
+            'source' => 'none',
+            'url' => '',
+            'filename' => '',
+            'size_bytes' => 0,
+            'uploaded_at' => 0,
+            'version' => (string) ($s['apk_version'] ?? ''),
+            'external_url' => (string) ($s['apk_external_url'] ?? ''),
+        ];
+        if (!$ignoreEnabled && empty($s['enabled'])) {
+            return $empty;
+        }
+
+        $localPath = self::apkPath();
+        if (is_file($localPath) && is_readable($localPath)) {
+            $size = (int) @filesize($localPath);
+            $filename = (string) ($s['apk_filename'] !== '' ? $s['apk_filename'] : 'greenleaf-hotel-demo.apk');
+            return [
+                'available' => true,
+                'source' => 'local',
+                'url' => 'module=login&action=download_apk',
+                'filename' => $filename,
+                'size_bytes' => $size > 0 ? $size : (int) ($s['apk_size_bytes'] ?? 0),
+                'uploaded_at' => (int) ($s['apk_uploaded_at'] ?: @filemtime($localPath)),
+                'version' => (string) ($s['apk_version'] ?? ''),
+                'external_url' => (string) ($s['apk_external_url'] ?? ''),
+            ];
+        }
+
+        $extUrl = trim((string) ($s['apk_external_url'] ?? ''));
+        if ($extUrl !== '' && self::isValidApkUrl($extUrl)) {
+            return [
+                'available' => true,
+                'source' => 'url',
+                'url' => $extUrl,
+                'filename' => (string) ($s['apk_filename'] !== '' ? $s['apk_filename'] : 'greenleaf-hotel-demo.apk'),
+                'size_bytes' => 0,
+                'uploaded_at' => (int) ($s['apk_uploaded_at'] ?? 0),
+                'version' => (string) ($s['apk_version'] ?? ''),
+                'external_url' => $extUrl,
+            ];
+        }
+
+        return $empty;
+    }
+
+    public static function isValidApkUrl(string $url): bool
+    {
+        $url = trim($url);
+        if ($url === '' || !filter_var($url, FILTER_VALIDATE_URL)) {
+            return false;
+        }
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+        return $scheme === 'https' || $scheme === 'http';
+    }
+
+    /**
+     * Validates and stores an uploaded Android APK inside config/demo/.
+     * Checks extension (.apk) and ZIP/APK magic header (PK\x03\x04).
+     *
+     * @return array{ok:bool,error?:string,filename?:string,size_bytes?:int}
+     */
+    public static function saveUploadedApk(array $file, string $version = ''): array
+    {
+        self::ensureStorageDir();
+        if (!is_dir(self::dir()) || !is_writable(self::dir())) {
+            return ['ok' => false, 'error' => 'Storage folder ' . self::dir() . ' is not writable.'];
+        }
+
+        $err = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+        if ($err !== UPLOAD_ERR_OK) {
+            $map = [
+                UPLOAD_ERR_INI_SIZE => 'APK exceeds PHP upload_max_filesize (' . ini_get('upload_max_filesize') . '). Increase upload_max_filesize/post_max_size or paste an external download URL.',
+                UPLOAD_ERR_FORM_SIZE => 'APK exceeds the maximum allowed upload size.',
+                UPLOAD_ERR_PARTIAL => 'Upload was interrupted. Please try again.',
+                UPLOAD_ERR_NO_FILE => 'Please choose an .apk file to upload.',
+                UPLOAD_ERR_NO_TMP_DIR => 'Server temporary upload folder is missing.',
+                UPLOAD_ERR_CANT_WRITE => 'Server could not write the uploaded file to disk.',
+            ];
+            return ['ok' => false, 'error' => $map[$err] ?? ('Upload failed (error code ' . $err . ').')];
+        }
+
+        $tmp = (string) ($file['tmp_name'] ?? '');
+        if ($tmp === '' || !is_uploaded_file($tmp)) {
+            return ['ok' => false, 'error' => 'Invalid uploaded file.'];
+        }
+
+        $origName = basename((string) ($file['name'] ?? 'greenleaf-hotel-demo.apk'));
+        $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+        if ($ext !== 'apk') {
+            return ['ok' => false, 'error' => 'Only Android .apk files are allowed.'];
+        }
+
+        $size = (int) @filesize($tmp);
+        if ($size < 1024) {
+            return ['ok' => false, 'error' => 'The uploaded file is too small to be a valid APK.'];
+        }
+
+        $fh = @fopen($tmp, 'rb');
+        $magic = $fh ? @fread($fh, 4) : '';
+        if ($fh) {
+            @fclose($fh);
+        }
+        if ($magic !== "PK\x03\x04") {
+            return ['ok' => false, 'error' => 'Invalid APK package format (missing ZIP/APK archive header).'];
+        }
+
+        $safeBase = preg_replace('/[^A-Za-z0-9._-]+/', '-', pathinfo($origName, PATHINFO_FILENAME));
+        $safeBase = trim((string) $safeBase, '.-_');
+        if ($safeBase === '') {
+            $safeBase = 'greenleaf-hotel-demo';
+        }
+        $safeFilename = $safeBase . '.apk';
+
+        $dest = self::apkPath();
+        $destTmp = $dest . '.tmp.' . getmypid();
+        if (!@move_uploaded_file($tmp, $destTmp)) {
+            return ['ok' => false, 'error' => 'Could not save APK into ' . self::dir() . '. Check folder permissions.'];
+        }
+        @chmod($destTmp, 0644);
+        if (!@rename($destTmp, $dest)) {
+            @unlink($destTmp);
+            return ['ok' => false, 'error' => 'Could not finalize APK file in ' . self::dir() . '.'];
+        }
+
+        $cleanVersion = trim((string) preg_replace('/[^A-Za-z0-9._+ -]+/', '', $version));
+        $s = self::settings(true);
+        $s['apk_filename'] = $safeFilename;
+        $s['apk_size_bytes'] = $size;
+        $s['apk_uploaded_at'] = time();
+        $s['apk_version'] = substr($cleanVersion, 0, 32);
+        $s['apk_external_url'] = '';
+        if (!self::saveSettings($s)) {
+            return ['ok' => false, 'error' => 'APK file saved, but could not update settings.json.'];
+        }
+
+        return ['ok' => true, 'filename' => $safeFilename, 'size_bytes' => $size];
+    }
+
+    public static function saveApkExternalUrl(string $url, string $version = ''): array
+    {
+        $url = trim($url);
+        if ($url !== '' && !self::isValidApkUrl($url)) {
+            return ['ok' => false, 'error' => 'Please enter a valid http:// or https:// download URL.'];
+        }
+        $cleanVersion = trim((string) preg_replace('/[^A-Za-z0-9._+ -]+/', '', $version));
+        $s = self::settings(true);
+        $s['apk_external_url'] = $url;
+        $s['apk_version'] = substr($cleanVersion, 0, 32);
+        if ($url !== '' && !is_file(self::apkPath())) {
+            $s['apk_uploaded_at'] = time();
+            $pathPart = (string) parse_url($url, PHP_URL_PATH);
+            $base = basename($pathPart);
+            if ($base !== '' && strtolower(pathinfo($base, PATHINFO_EXTENSION)) === 'apk') {
+                $s['apk_filename'] = preg_replace('/[^A-Za-z0-9._-]+/', '-', $base);
+            }
+        }
+        if (!self::saveSettings($s)) {
+            return ['ok' => false, 'error' => 'Could not save config/demo/settings.json.'];
+        }
+        return ['ok' => true];
+    }
+
+    public static function removeApk(): bool
+    {
+        $path = self::apkPath();
+        if (is_file($path)) {
+            @unlink($path);
+        }
+        $s = self::settings(true);
+        $s['apk_filename'] = '';
+        $s['apk_size_bytes'] = 0;
+        $s['apk_uploaded_at'] = 0;
+        $s['apk_version'] = '';
+        $s['apk_external_url'] = '';
+        return self::saveSettings($s);
     }
 }

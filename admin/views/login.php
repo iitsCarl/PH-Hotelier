@@ -10,6 +10,19 @@ foreach ($demoCreds as $_dc) {
     }
 }
 $demoSettingsHint = $demoCreds !== [] ? \DevCarl\Common\Services\DemoMode::settings() : [];
+$demoApkInfo = ($display === 'login') ? \DevCarl\Common\Services\DemoMode::apkInfo(false) : ['available' => false];
+$demoApkMeta = '';
+if (!empty($demoApkInfo['available'])) {
+    $_apkParts = [];
+    if (!empty($demoApkInfo['version'])) {
+        $_apkParts[] = (string) $demoApkInfo['version'];
+    }
+    if (!empty($demoApkInfo['size_bytes'])) {
+        $_b = (int) $demoApkInfo['size_bytes'];
+        $_apkParts[] = $_b >= 1048576 ? number_format($_b / 1048576, 1) . ' MB' : number_format($_b / 1024, 0) . ' KB';
+    }
+    $demoApkMeta = implode(' · ', $_apkParts);
+}
 $demoIntervalLabel = '';
 if (!empty($demoSettingsHint['reset_interval_minutes'])) {
     $_dm = (int) $demoSettingsHint['reset_interval_minutes'];
@@ -123,6 +136,49 @@ $adminLogoSrc = 'assets/images/logo-admin.png' . ($adminLogoVer > 0 ? '?v=' . $a
         html.dark .gl-demo-row:hover {
             background: rgba(255, 255, 255, 0.08);
         }
+        .gl-apk-box {
+            margin-top: 0.9rem;
+            padding: 0.85rem 0.95rem;
+            border-radius: 0.95rem;
+            border: 1px solid rgba(21, 74, 40, 0.18);
+            background: linear-gradient(135deg, #eef6f1 0%, #f7fbf8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        html.dark .gl-apk-box {
+            background: rgba(31, 106, 59, 0.18);
+            border-color: rgba(116, 198, 148, 0.28);
+        }
+        .gl-apk-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.48rem 0.95rem;
+            border-radius: 999px;
+            background: #154A28;
+            color: #ffffff !important;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background-color 160ms ease, transform 160ms ease;
+        }
+        .gl-apk-btn:hover {
+            background: #1f6a3b;
+            transform: translateY(-1px);
+            color: #ffffff !important;
+        }
+        html.dark .gl-apk-btn {
+            background: #C89B3C;
+            color: #102418 !important;
+        }
+        html.dark .gl-apk-btn:hover {
+            background: #d9ae52;
+            color: #102418 !important;
+        }
         .gl-login-footer {
             margin-top: 1.5rem;
             text-align: center;
@@ -212,6 +268,25 @@ $adminLogoSrc = 'assets/images/logo-admin.png' . ($adminLogoVer > 0 ? '?v=' . $a
                             <div class="text-center mt-2">
                                 <a href="module=login&display=reset" class="small text-decoration-none"><i class="fa-light fa-lock fa-fw me-1"></i><?php echo $adminContext->texts['FORGOTTEN_PASSWORD']; ?></a>
                             </div>
+                            <?php if (!$hasDemoCard && !empty($demoApkInfo['available'])): ?>
+                                <div class="gl-apk-box mt-4">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="d-inline-flex align-items-center justify-content-center rounded-3" style="width:36px;height:36px;background:rgba(21,74,40,.12);color:#154A28;font-size:1.15rem">
+                                            <i class="fa-brands fa-android" aria-hidden="true"></i>
+                                        </span>
+                                        <div class="lh-sm">
+                                            <div class="fw-bold small">Try the Android App</div>
+                                            <div class="text-muted" style="font-size:0.75rem">
+                                                Install APK<?php echo $demoApkMeta !== '' ? ' · ' . htmlspecialchars($demoApkMeta, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : ''; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <a href="<?php echo htmlspecialchars((string) $demoApkInfo['url'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="gl-apk-btn"<?php echo ($demoApkInfo['source'] ?? '') === 'url' ? ' target="_blank" rel="noopener"' : ' download'; ?>>
+                                        <i class="fa-light fa-download" aria-hidden="true"></i>
+                                        <span>Download APK</span>
+                                    </a>
+                                </div>
+                            <?php endif; ?>
                         <?php } ?>
                     </div>
                 </form>
@@ -260,6 +335,25 @@ $adminLogoSrc = 'assets/images/logo-admin.png' . ($adminLogoVer > 0 ? '?v=' . $a
                                 <?php if ($_dg['password'] !== ''): ?>
                                     · <span class="font-monospace user-select-all"><?php echo htmlspecialchars($_dg['password'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?></span>
                                 <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                        <?php if (!empty($demoApkInfo['available'])): ?>
+                            <div class="gl-apk-box">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="d-inline-flex align-items-center justify-content-center rounded-3" style="width:36px;height:36px;background:rgba(21,74,40,.12);color:#154A28;font-size:1.15rem">
+                                        <i class="fa-brands fa-android" aria-hidden="true"></i>
+                                    </span>
+                                    <div class="lh-sm">
+                                        <div class="fw-bold small">Try the Android App</div>
+                                        <div class="text-muted" style="font-size:0.75rem">
+                                            Install APK to test on mobile<?php echo $demoApkMeta !== '' ? ' · ' . htmlspecialchars($demoApkMeta, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : ''; ?>
+                                        </div>
+                                    </div>
+                                </div>
+                                <a href="<?php echo htmlspecialchars((string) $demoApkInfo['url'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>" class="gl-apk-btn"<?php echo ($demoApkInfo['source'] ?? '') === 'url' ? ' target="_blank" rel="noopener"' : ' download'; ?>>
+                                    <i class="fa-light fa-download" aria-hidden="true"></i>
+                                    <span>Download APK</span>
+                                </a>
                             </div>
                         <?php endif; ?>
                     </div>

@@ -21,7 +21,13 @@ class DemoController extends Controller
         }
 
         if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) === 'POST') {
-            if (!Csrf::verifyToken('post')) {
+            $contentLen = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+            if ($contentLen > 0 && empty($_POST) && empty($_FILES)) {
+                $_SESSION['msg_error'][] = sprintf(
+                    'Upload exceeded server post_max_size (%s). Increase upload_max_filesize and post_max_size in PHP, or paste an external APK download URL below.',
+                    (string) ini_get('post_max_size')
+                );
+            } elseif (!Csrf::verifyToken('post')) {
                 $_SESSION['msg_error'][] = 'Invalid security token. Please try again.';
             } else {
                 $this->handlePost((string) ($_POST['demo_action'] ?? ''));
@@ -70,6 +76,9 @@ class DemoController extends Controller
             'newCredentials' => is_array($newCredentials) ? $newCredentials : [],
             'hasDemoSeeder' => $hasSeeder,
             'demoDataCount' => $demoDataCount,
+            'apkInfo' => DemoMode::apkInfo(true),
+            'uploadMaxLabel' => (string) ini_get('upload_max_filesize'),
+            'postMaxLabel' => (string) ini_get('post_max_size'),
             'liveXenditWarning' => $this->pms_db instanceof \PDO ? DemoMode::hasLiveXendit($this->pms_db) : false,
             'cronCommand' => '*/5 * * * * ' . PHP_BINARY . ' ' . SYSBASE . 'bin/demo-reset.php >/dev/null 2>&1',
             'csrf_token' => Csrf::generateToken(),
@@ -274,6 +283,45 @@ class DemoController extends Controller
                 DemoMode::takeSnapshot($this->pms_db);
             }
             $_SESSION['msg_success'][] = sprintf('Removed %d DEMO-* booking(s) and TR-DEMO group.', $res['removed']);
+            return;
+        }
+
+        if ($demoAction === 'upload_apk') {
+            $version = trim((string) ($_POST['apk_version'] ?? ''));
+            $file = is_array($_FILES['demo_apk'] ?? null) ? $_FILES['demo_apk'] : [];
+            $res = DemoMode::saveUploadedApk($file, $version);
+            if (!$res['ok']) {
+                $_SESSION['msg_error'][] = (string) ($res['error'] ?? 'Failed to upload APK.');
+                return;
+            }
+            $_SESSION['msg_success'][] = sprintf(
+                'Android demo APK uploaded: %s (%s). It now appears on the demo login page while Demo Mode is active.',
+                $res['filename'] ?? 'android-demo.apk',
+                $this->formatBytes((int) ($res['size_bytes'] ?? 0))
+            );
+            return;
+        }
+
+        if ($demoAction === 'save_apk_url') {
+            $url = trim((string) ($_POST['apk_external_url'] ?? ''));
+            $version = trim((string) ($_POST['apk_version'] ?? ''));
+            $res = DemoMode::saveApkExternalUrl($url, $version);
+            if (!$res['ok']) {
+                $_SESSION['msg_error'][] = (string) ($res['error'] ?? 'Could not save APK link.');
+                return;
+            }
+            $_SESSION['msg_success'][] = $url !== ''
+                ? 'External APK download link saved for the demo login page.'
+                : 'External APK download link cleared.';
+            return;
+        }
+
+        if ($demoAction === 'remove_apk') {
+            if (DemoMode::removeApk()) {
+                $_SESSION['msg_success'][] = 'Android demo APK removed.';
+            } else {
+                $_SESSION['msg_error'][] = 'Could not update config/demo/settings.json.';
+            }
         }
     }
 

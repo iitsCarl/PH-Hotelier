@@ -313,6 +313,92 @@ html.dark .demo-shell .demo-kpi__icon { background: rgba(245, 158, 45, .16); col
                 </div>
             <?php endif; ?>
 
+            <?php
+            $apk = is_array($apkInfo ?? null) ? $apkInfo : ['available' => false, 'source' => 'none', 'filename' => '', 'size_bytes' => 0, 'uploaded_at' => 0, 'version' => '', 'external_url' => '', 'url' => ''];
+            $apkSizeBytes = (int) ($apk['size_bytes'] ?? 0);
+            $apkSizeLabel = $apkSizeBytes >= 1048576
+                ? number_format($apkSizeBytes / 1048576, 2) . ' MB'
+                : ($apkSizeBytes >= 1024 ? number_format($apkSizeBytes / 1024, 1) . ' KB' : '');
+            ?>
+            <div class="card demo-card mb-4" id="demo-apk-card">
+                <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2 fw-bold">
+                    <span><i class="fa-brands fa-android text-success me-2"></i>Android Demo App (APK Download)</span>
+                    <?php if (!empty($apk['available'])): ?>
+                        <span class="badge bg-success text-white">Published on Login Page<?php echo !empty($apk['version']) ? ' · ' . $e($apk['version']) : ''; ?></span>
+                    <?php else: ?>
+                        <span class="badge bg-light text-muted border">Not uploaded</span>
+                    <?php endif; ?>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted mb-3">
+                        Upload your built Android <code>.apk</code> (or paste an external download link) so clients can install and test the mobile app directly from the demo admin login page.
+                        Only shown while <strong>Demo Mode</strong> is active.
+                    </p>
+
+                    <?php if (!empty($apk['available'])): ?>
+                        <div class="alert alert-success d-flex flex-wrap align-items-center justify-content-between gap-2 py-2 px-3 mb-3">
+                            <div class="small">
+                                <i class="fa-light fa-mobile-screen-button me-1"></i>
+                                <strong><?php echo $e($apk['source'] === 'local' ? $apk['filename'] : 'External APK link'); ?></strong>
+                                <?php if (!empty($apk['version'])): ?> · <span class="badge bg-dark-subtle text-dark"><?php echo $e($apk['version']); ?></span><?php endif; ?>
+                                <?php if ($apkSizeLabel !== ''): ?> · <?php echo $e($apkSizeLabel); ?><?php endif; ?>
+                                <?php if (!empty($apk['uploaded_at'])): ?> · Updated <?php echo $e(date('M j, g:i A', (int) $apk['uploaded_at'])); ?><?php endif; ?>
+                                <?php if ($apk['source'] === 'url'): ?>
+                                    <div class="demo-mono text-break mt-1"><?php echo $e($apk['external_url']); ?></div>
+                                <?php endif; ?>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-sm btn-success" href="<?php echo $e($apk['url']); ?>"<?php echo $apk['source'] === 'url' ? ' target="_blank" rel="noopener"' : ' download'; ?>>
+                                    <i class="fa-light fa-download me-1"></i>Test Download
+                                </a>
+                                <form method="post" action="module=demo" data-gogo-confirm="Remove the Android demo APK from the login page?">
+                                    <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                    <input type="hidden" name="demo_action" value="remove_apk">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-light fa-trash me-1"></i>Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <div class="row g-3">
+                        <div class="col-lg-6">
+                            <form method="post" action="module=demo" enctype="multipart/form-data" class="border rounded-3 p-3 h-100">
+                                <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                <input type="hidden" name="demo_action" value="upload_apk">
+                                <div class="fw-semibold small mb-2"><i class="fa-light fa-upload me-1"></i>Upload APK File</div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1" for="demo-apk-file">Android APK (<code>.apk</code>)</label>
+                                    <input type="file" class="form-control form-control-sm" id="demo-apk-file" name="demo_apk" accept=".apk,application/vnd.android.package-archive" required>
+                                    <div class="form-text">Server PHP limits: <code>upload_max_filesize=<?php echo $e($uploadMaxLabel ?? ''); ?></code>, <code>post_max_size=<?php echo $e($postMaxLabel ?? ''); ?></code>.</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold mb-1" for="demo-apk-ver">Version Label (optional)</label>
+                                    <input type="text" class="form-control form-control-sm" id="demo-apk-ver" name="apk_version" value="<?php echo $e($apk['version'] ?? ''); ?>" placeholder="e.g. v1.0.0" maxlength="32">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm w-100"><i class="fa-light fa-cloud-arrow-up me-1"></i>Upload &amp; Publish APK</button>
+                            </form>
+                        </div>
+                        <div class="col-lg-6">
+                            <form method="post" action="module=demo" class="border rounded-3 p-3 h-100">
+                                <input type="hidden" name="csrf_token" value="<?php echo $e($csrf_token); ?>">
+                                <input type="hidden" name="demo_action" value="save_apk_url">
+                                <div class="fw-semibold small mb-2"><i class="fa-light fa-link me-1"></i>Or Use External Download URL</div>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1" for="demo-apk-url">Direct HTTPS Link (fallback for large APKs)</label>
+                                    <input type="url" class="form-control form-control-sm demo-mono" id="demo-apk-url" name="apk_external_url" value="<?php echo $e($apk['external_url'] ?? ''); ?>" placeholder="https://example.com/greenleaf-demo.apk">
+                                    <div class="form-text">Used automatically if no local APK file is uploaded (e.g., GitHub Releases / cloud storage).</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold mb-1" for="demo-apk-ver2">Version Label (optional)</label>
+                                    <input type="text" class="form-control form-control-sm" id="demo-apk-ver2" name="apk_version" value="<?php echo $e($apk['version'] ?? ''); ?>" placeholder="e.g. v1.0.0" maxlength="32">
+                                </div>
+                                <button type="submit" class="btn btn-outline-primary btn-sm w-100"><i class="fa-light fa-floppy-disk me-1"></i>Save External APK Link</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="card demo-card mb-4">
                 <div class="card-header fw-bold"><i class="fa-light fa-terminal me-2"></i>Optional Cron Job (Recommended for Exact Timing)</div>
                 <div class="card-body">
