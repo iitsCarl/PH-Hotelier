@@ -1435,7 +1435,7 @@ a.mr-contact-item__value:hover {
 
 .hero-1 .single-slide.has-video {
     position: relative;
-    overflow: hidden;
+    overflow: hidden !important;
     background-color: #0d1612;
 }
 
@@ -1455,13 +1455,17 @@ a.mr-contact-item__value:hover {
 }
 
 .hero-video.hero-video--direct {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    margin: 0;
-    overflow: hidden;
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
     z-index: 0;
     background: #0d1612;
     pointer-events: none;
@@ -1471,30 +1475,54 @@ a.mr-contact-item__value:hover {
     display: none;
 }
 
+/* Slight scale crops baked-in top/bottom letterbox bars in the hero .webm video
+   so video fills edge-to-edge on mobile, tablet, and desktop. */
 .hero-video.hero-video--direct video,
 .hero-video.hero-video--direct .hero-video__el {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 100% !important;
+    min-height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    transform: scale(1.18);
+    transform-origin: center center;
     display: block;
     border: 0;
-    margin: 0;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 @media (max-width: 991.98px) {
+    .hero-1,
+    .hero-1 .owl-stage-outer,
+    .hero-1 .owl-item,
+    .hero-1 .single-slide.bg-cover {
+        overflow: hidden !important;
+    }
+
+    .hero-1 .hero-slider-active:not(.owl-loaded) > .single-slide:not(:first-child) {
+        display: none !important;
+    }
+
     .hero-video.hero-video--direct {
-        height: 100%;
-        padding: 0;
+        height: 100% !important;
+        padding: 0 !important;
     }
 }
 
 @media (max-width: 575.98px) {
     .hero-video.hero-video--direct {
-        height: 100%;
-        padding: 0;
+        height: 100% !important;
+        padding: 0 !important;
     }
 }
 
@@ -6319,10 +6347,45 @@ body.body-wrapper .side-info .mobile-nav__social a i:hover {
     color: #13281b !important;
 }
 
-/* Mobile Layout, Hero Alignment, Section Rhythm & Bottom Bar Polish */
-@media (max-width: 767.98px) {
+/* Match tablet hero height cleanly (768.02px - 991.98px) so containers & video never mismatch */
+@media (min-width: 768.02px) and (max-width: 991.98px) {
+    .hero-1,
+    .hero-1 .hero-slider-active,
+    .hero-1 .owl-stage-outer,
+    .hero-1 .owl-stage,
+    .hero-1 .owl-item,
+    .hero-1 .single-slide.bg-cover {
+        height: 540px !important;
+        min-height: 540px !important;
+        max-height: 540px !important;
+        overflow: hidden !important;
+    }
+
+    body:has(.widget-hero) .mr-search--widget {
+        margin-top: -32px !important;
+        position: relative;
+        z-index: 20;
+    }
+}
+
+/* Mobile Layout, Hero Alignment, Section Rhythm & Bottom Bar Polish
+   Uses 768px to match main.js (isMobileWidth <= 768) and style.min.css. */
+@media (max-width: 768px) {
     :root {
         --section-space: clamp(2rem, 6vw, 2.75rem);
+    }
+
+    /* Match slimmer mobile preheader height across 768px breakpoint */
+    .preheader {
+        height: 46px;
+        line-height: 46px;
+        font-size: 0.78rem;
+    }
+
+    .preheader .btn.btn-primary {
+        height: 46px;
+        padding: 0 14px !important;
+        font-size: 0.7rem;
     }
 
     /* Eliminate dark gap between preheader and hero image on mobile */
