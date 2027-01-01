@@ -6380,13 +6380,31 @@ body.body-wrapper .side-info .mobile-nav__social a i:hover {
         color: var(--gl-green) !important;
     }
 
-    /* Balanced mobile hero height & crisp text */
-    .hero-1,
+    /* Balanced fixed mobile hero height & clip so no slide peeks or leaves a bar underneath */
+    .hero-1 {
+        height: 470px !important;
+        min-height: 470px !important;
+        max-height: 470px !important;
+        overflow: hidden !important;
+        background-color: #0d1612;
+    }
+
+    .hero-1 .hero-slider-active,
+    .hero-1 .owl-stage-outer,
+    .hero-1 .owl-stage,
     .hero-1 .owl-item,
     .hero-1 .single-slide.bg-cover {
-        height: auto !important;
-        min-height: 440px !important;
-        max-height: 520px !important;
+        height: 470px !important;
+        min-height: 470px !important;
+        max-height: 470px !important;
+    }
+
+    .hero-1 .owl-stage-outer {
+        overflow: hidden !important;
+    }
+
+    .hero-1 .hero-slider-active:not(.owl-loaded) > .single-slide:not(:first-child) {
+        display: none !important;
     }
 
     .hero-1 .hero-video.hero-video--direct,
@@ -6395,6 +6413,21 @@ body.body-wrapper .side-info .mobile-nav__social a i:hover {
         inset: 0 !important;
         width: 100% !important;
         height: 100% !important;
+    }
+
+    .hero-1 .hero-video.hero-video--direct video,
+    .hero-1 .hero-video.hero-video--direct .hero-video__el,
+    .hero-1 .hero-kb-bg__img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+    }
+
+    /* Pull frosted search bar cleanly onto the hero bottom edge on mobile */
+    body:has(.widget-hero) .mr-search--widget {
+        margin-top: -28px !important;
+        position: relative;
+        z-index: 20;
     }
 
     .hero-1 .hero-contents {
