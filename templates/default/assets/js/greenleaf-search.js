@@ -239,219 +239,48 @@
         if (departureInput) departureInput.addEventListener('change', syncDates);
         setInterval(syncDates, 450);
 
-        // 2. Build unified Guests trigger + 2-column Traveler Popover
-        if (adultsField) adultsField.classList.add('gl-search-hidden-field');
-        if (childrenField) childrenField.classList.add('gl-search-hidden-field');
+        // 2. Keep original inline Adults & Children steppers visible (no popup)
+        //    and hide the redundant child-ages strip in the booking search bar
+        //    while defaulting hidden ages[] values so SearchRequest validation passes.
+        var agesWrap = form.querySelector('.mr-search__ages, [data-mr-ages]');
 
-        var guestsWrap = document.createElement('div');
-        guestsWrap.className = 'gl-search-guests';
+        function syncHiddenSearchAges() {
+            if (!agesWrap) return;
+            var count = childrenSel ? (parseInt(childrenSel.value, 10) || 0) : 0;
+            agesWrap.classList.add('gl-ages-hidden');
 
-        var guestsBtn = document.createElement('button');
-        guestsBtn.type = 'button';
-        guestsBtn.className = 'gl-search-guests__btn';
-        guestsBtn.setAttribute('aria-haspopup', 'dialog');
-        guestsBtn.setAttribute('aria-expanded', 'false');
-        guestsBtn.innerHTML =
-            '<span class="gl-search-guests__ico">' + USERS_SVG + '</span>' +
-            '<span class="gl-search-guests__txt">' +
-                '<strong data-gl-guests-main>2 adults</strong>' +
-                '<small data-gl-guests-sub>No children</small>' +
-            '</span>' +
-            '<span class="gl-search-guests__chev">' + CHEV_SVG + '</span>';
-
-        guestsWrap.appendChild(guestsBtn);
-
-        if (submitBtn && submitBtn.parentNode === bar) {
-            bar.insertBefore(guestsWrap, submitBtn);
-        } else {
-            bar.appendChild(guestsWrap);
-        }
-
-        var adultBounds = getSelectBounds(adultsSel, 1, 12);
-        var childBounds = childrenSel ? getSelectBounds(childrenSel, 0, 8) : { min: 0, max: 0 };
-        var selectedPresetId = null;
-
-        function getAdults() { return parseInt(adultsSel.value, 10) || 1; }
-        function getChildren() { return childrenSel ? (parseInt(childrenSel.value, 10) || 0) : 0; }
-
-        function setValue(sel, val) {
-            if (!sel) return;
-            var str = String(val);
-            if (sel.value !== str) {
-                sel.value = str;
-                sel.dispatchEvent(new Event('input', { bubbles: true }));
-                sel.dispatchEvent(new Event('change', { bubbles: true }));
-            }
-        }
-
-        function syncGuestsSummary() {
-            var a = getAdults();
-            var c = getChildren();
-            guestsBtn.querySelector('[data-gl-guests-main]').textContent = plural(a, 'adult', 'adults');
-            guestsBtn.querySelector('[data-gl-guests-sub]').textContent = c > 0 ? plural(c, 'child', 'children') : 'No children';
-        }
-
-        var popover = null;
-        var isOpen = false;
-
-        function renderPopoverContent() {
-            if (!popover) return;
-            var a = getAdults();
-            var c = getChildren();
-
-            var presetsHtml = PRESETS.filter(function (p) {
-                return p.adults <= adultBounds.max && (!childrenSel || p.children <= childBounds.max);
-            }).map(function (p) {
-                var isMatch = (selectedPresetId === p.id) || (selectedPresetId === null && a === p.adults && c === p.children && p.id !== 'business');
-                var meta = plural(p.adults, 'adult', 'adults') + (p.children > 0 ? ', ' + plural(p.children, 'child', 'children') : '');
-                return '<button type="button" class="gl-occ-preset' + (isMatch ? ' is-active' : '') + '" data-preset="' + p.id + '" data-adults="' + p.adults + '" data-children="' + p.children + '">' +
-                    '<span class="gl-occ-preset__name">' + p.label + '</span>' +
-                    '<span class="gl-occ-preset__meta">' + meta + '</span>' +
-                '</button>';
-            }).join('');
-
-            var childrenRowHtml = childrenSel
-                ? '<div class="gl-occ-row">' +
-                    '<button type="button" class="gl-occ-step" data-step="children" data-delta="-1"' + (c <= childBounds.min ? ' disabled' : '') + ' aria-label="Decrease children">−</button>' +
-                    '<span class="gl-occ-val"><strong>' + c + '</strong> ' + (c === 1 ? 'Child' : 'Children') + '</span>' +
-                    '<button type="button" class="gl-occ-step" data-step="children" data-delta="1"' + (c >= childBounds.max ? ' disabled' : '') + ' aria-label="Increase children">+</button>' +
-                  '</div>'
-                : '';
-
-            popover.innerHTML =
-                '<div class="gl-occ-grid">' +
-                    '<div class="gl-occ-presets">' + presetsHtml + '</div>' +
-                    '<div class="gl-occ-controls">' +
-                        '<div class="gl-occ-row">' +
-                            '<button type="button" class="gl-occ-step" data-step="adults" data-delta="-1"' + (a <= adultBounds.min ? ' disabled' : '') + ' aria-label="Decrease adults">−</button>' +
-                            '<span class="gl-occ-val"><strong>' + a + '</strong> ' + (a === 1 ? 'Adult' : 'Adults') + '</span>' +
-                            '<button type="button" class="gl-occ-step" data-step="adults" data-delta="1"' + (a >= adultBounds.max ? ' disabled' : '') + ' aria-label="Increase adults">+</button>' +
-                        '</div>' +
-                        childrenRowHtml +
-                        '<div class="gl-occ-tip">' +
-                            '<div class="gl-occ-tip__txt">' +
-                                '<strong>Traveling with kids?</strong>' +
-                                '<span>Include them above for the best room options and family rates.</span>' +
-                            '</div>' +
-                            '<span class="gl-occ-tip__ico">' + KIDS_SVG + '</span>' +
-                        '</div>' +
-                    '</div>' +
-                '</div>';
-
-            popover.querySelectorAll('[data-preset]').forEach(function (btn) {
-                btn.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    selectedPresetId = btn.getAttribute('data-preset');
-                    setValue(adultsSel, parseInt(btn.getAttribute('data-adults'), 10));
-                    if (childrenSel) setValue(childrenSel, parseInt(btn.getAttribute('data-children'), 10));
-                    syncGuestsSummary();
-                    renderPopoverContent();
-                });
-            });
-
-            popover.querySelectorAll('[data-step]').forEach(function (btn) {
-                btn.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    var type = btn.getAttribute('data-step');
-                    var delta = parseInt(btn.getAttribute('data-delta'), 10);
-                    selectedPresetId = null;
-                    if (type === 'adults') {
-                        var nextA = Math.min(adultBounds.max, Math.max(adultBounds.min, getAdults() + delta));
-                        setValue(adultsSel, nextA);
-                    } else if (type === 'children' && childrenSel) {
-                        var nextC = Math.min(childBounds.max, Math.max(childBounds.min, getChildren() + delta));
-                        setValue(childrenSel, nextC);
-                    }
-                    syncGuestsSummary();
-                    renderPopoverContent();
-                });
-            });
-        }
-
-        function positionPopover() {
-            if (!popover) return;
-            var rect = guestsBtn.getBoundingClientRect();
-            var popW = Math.min(540, window.innerWidth - 24);
-            popover.style.width = popW + 'px';
-
-            var left = rect.right - popW;
-            if (left < 12) left = Math.max(12, (window.innerWidth - popW) / 2);
-            if (left + popW > window.innerWidth - 12) left = window.innerWidth - popW - 12;
-
-            popover.style.left = Math.round(left) + 'px';
-
-            var spaceBelow = Math.max(0, window.innerHeight - rect.bottom - 18);
-            var spaceAbove = Math.max(0, rect.top - 18);
-            var popH = popover.scrollHeight || popover.offsetHeight || 280;
-
-            if (spaceBelow < Math.min(popH, 260) && spaceAbove > spaceBelow + 40) {
-                popover.classList.add('is-above');
-                popover.style.top = 'auto';
-                popover.style.bottom = Math.round(window.innerHeight - rect.top + 8) + 'px';
-                popover.style.maxHeight = Math.max(180, spaceAbove) + 'px';
-            } else {
-                popover.classList.remove('is-above');
-                popover.style.bottom = 'auto';
-                popover.style.top = Math.round(rect.bottom + 8) + 'px';
-                popover.style.maxHeight = Math.max(180, spaceBelow) + 'px';
-            }
-        }
-
-        var onViewportChange = function () {
-            if (isOpen && popover) positionPopover();
-        };
-
-        function openPopover() {
-            closeActive();
-            popover = document.createElement('div');
-            popover.className = 'gl-occ-popover';
-            popover.setAttribute('role', 'dialog');
-            popover.setAttribute('aria-label', 'Guests and rooms');
-            popover.addEventListener('click', function (e) { e.stopPropagation(); });
-            renderPopoverContent();
-            document.body.appendChild(popover);
-            positionPopover();
-            window.addEventListener('resize', onViewportChange);
-            window.addEventListener('scroll', onViewportChange, { passive: true });
-            requestAnimationFrame(function () {
-                if (popover) {
-                    positionPopover();
-                    popover.classList.add('is-open');
+            var selects = agesWrap.querySelectorAll('select[name="ages[]"]');
+            selects.forEach(function (sel) {
+                sel.removeAttribute('required');
+                if (sel.value === '' || sel.value === null) {
+                    sel.value = '5';
                 }
             });
-            isOpen = true;
-            guestsWrap.classList.add('is-open');
-            guestsBtn.setAttribute('aria-expanded', 'true');
-            activePopover = {
-                close: closePopover,
-                contains: function (t) { return guestsWrap.contains(t) || (popover && popover.contains(t)); }
-            };
+
+            // Ensure there are enough ages[] inputs matching the selected children count
+            agesWrap.querySelectorAll('input[data-gl-auto-age]').forEach(function (inp) {
+                inp.remove();
+            });
+            for (var i = selects.length; i < count; i++) {
+                var hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = 'ages[]';
+                hidden.value = '5';
+                hidden.setAttribute('data-gl-auto-age', '1');
+                agesWrap.appendChild(hidden);
+            }
         }
 
-        function closePopover() {
-            if (!isOpen) return;
-            isOpen = false;
-            window.removeEventListener('resize', onViewportChange);
-            window.removeEventListener('scroll', onViewportChange);
-            guestsWrap.classList.remove('is-open');
-            guestsBtn.setAttribute('aria-expanded', 'false');
-            if (popover && popover.parentNode) popover.parentNode.removeChild(popover);
-            popover = null;
-            if (activePopover && activePopover.close === closePopover) activePopover = null;
+        if (childrenSel) {
+            childrenSel.addEventListener('change', function () {
+                syncHiddenSearchAges();
+                setTimeout(syncHiddenSearchAges, 0);
+            });
         }
-
-        guestsBtn.addEventListener('click', function (e) {
-            e.preventDefault();
-            e.stopPropagation();
-            if (isOpen) closePopover();
-            else openPopover();
-        });
-
-        adultsSel.addEventListener('change', syncGuestsSummary);
-        if (childrenSel) childrenSel.addEventListener('change', syncGuestsSummary);
+        form.addEventListener('submit', syncHiddenSearchAges);
 
         syncDates();
-        syncGuestsSummary();
+        syncHiddenSearchAges();
     }
 
     document.addEventListener('click', function (e) {

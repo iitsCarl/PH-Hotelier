@@ -7131,25 +7131,59 @@ body.body-wrapper .side-info .mobile-nav__social a i:hover {
     }
 }
 
-/* Keep child ages strip clean right beneath the segmented bar */
-body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__ages {
-    margin-top: 8px;
-    padding: 12px 16px;
-    border-radius: 12px;
+/* Hide redundant child-ages strip in booking search bar (asked per room when selecting) */
+body.body-wrapper form.mr-search .mr-search__ages,
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__ages,
+body.body-wrapper .mr-search__ages.gl-ages-hidden {
+    display: none !important;
+}
+
+/* Keep inline Adults & Children steppers clean & balanced inside the segmented search bar */
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--small {
+    flex: 0 0 auto;
+    min-width: 132px;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+}
+
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--small > label {
+    font-family: var(--font-lato);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gl-muted);
+    margin: 0 0 3px 2px;
+    line-height: 1;
+}
+
+body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--small .mr-stepper {
+    height: 46px;
     background: #ffffff;
     border: 1px solid var(--gl-border);
+    border-radius: 12px;
 }
 
 /* Responsive stacking on tablet & mobile */
 @media (max-width: 991.98px) {
     body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__bar {
         flex-wrap: wrap;
+        gap: 10px;
     }
 
     body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--destination,
-    body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--dates,
-    body.body-wrapper form.mr-search.gl-search-enhanced .gl-search-guests {
+    body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--dates {
         flex: 1 1 100%;
+    }
+
+    body.body-wrapper form.mr-search.gl-search-enhanced .mr-field--small {
+        flex: 1 1 calc(50% - 5px);
+        min-width: 0;
     }
 
     body.body-wrapper form.mr-search.gl-search-enhanced .mr-search__submit.btn {
