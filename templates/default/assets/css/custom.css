@@ -2801,6 +2801,42 @@ body.body-wrapper .mr-hotel .mr-facility-icons li:hover {
     color: #ffffff;
 }
 
+/* Compact, zero-overflow wrapping amenity pills on mobile (slashes scroll height) */
+@media (max-width: 767.98px) {
+    body.body-wrapper .mr-hotel__facilities .mr-facilities {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 7px !important;
+    }
+
+    body.body-wrapper .mr-hotel__facilities .mr-facility-card {
+        flex: 0 1 auto !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        gap: 6px !important;
+        padding: 5px 11px 5px 6px !important;
+        border-radius: 9999px !important;
+        box-shadow: none !important;
+    }
+
+    body.body-wrapper .mr-hotel__facilities .mr-facility-card:hover {
+        transform: none !important;
+    }
+
+    body.body-wrapper .mr-facility-card__icon {
+        width: 26px !important;
+        height: 26px !important;
+        border-radius: 50% !important;
+        font-size: 0.78rem !important;
+    }
+
+    body.body-wrapper .mr-facility-card__label {
+        font-size: 0.8rem !important;
+        line-height: 1.2 !important;
+        white-space: normal !important;
+    }
+}
+
 body.body-wrapper .mr-time-badge {
     background: #ffffff;
     border: 1px solid var(--gl-border);
