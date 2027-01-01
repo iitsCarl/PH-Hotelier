@@ -2496,19 +2496,97 @@ body.body-wrapper .flatpickr-months .flatpickr-next-month:hover {
     transform: translateY(-50%) scale(1.06) !important;
 }
 
+body.body-wrapper .flatpickr-innerContainer {
+    width: 100% !important;
+    display: block !important;
+}
+
+body.body-wrapper .flatpickr-rContainer {
+    width: 100% !important;
+    display: block !important;
+}
+
+body.body-wrapper .flatpickr-weekdays {
+    display: flex !important;
+    width: 100% !important;
+    overflow: visible !important;
+}
+
+body.body-wrapper .flatpickr-weekdays .flatpickr-weekdaycontainer {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 0 10px !important;
+    box-sizing: border-box !important;
+}
+
+body.body-wrapper .flatpickr-weekdays .flatpickr-weekdaycontainer + .flatpickr-weekdaycontainer {
+    border-left: 1px solid transparent;
+}
+
 body.body-wrapper span.flatpickr-weekday {
     font-family: var(--font-lato);
     color: var(--gl-muted);
+    width: 100% !important;
+    max-width: none !important;
+    flex: none !important;
+    display: block !important;
+    text-align: center !important;
+    line-height: 30px !important;
+}
+
+body.body-wrapper .flatpickr-days {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+}
+
+body.body-wrapper .flatpickr-days .dayContainer {
+    display: grid !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    flex: 1 1 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 10px !important;
+    gap: 2px 0 !important;
+    box-sizing: border-box !important;
 }
 
 body.body-wrapper .dayContainer + .dayContainer {
-    border-left-color: var(--gl-line);
+    border-left: 1px solid var(--gl-line);
+    box-shadow: none;
+}
+
+body.body-wrapper .flatpickr-calendar.multiMonth {
+    width: min(688px, calc(100vw - 24px)) !important;
+}
+
+body.body-wrapper .flatpickr-calendar:not(.multiMonth) {
+    width: min(356px, calc(100vw - 24px)) !important;
+}
+
+body.body-wrapper .flatpickr-days .flatpickr-day {
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    flex-basis: auto !important;
+    justify-self: stretch !important;
+    height: 42px;
+    line-height: 40px;
+    margin: 0 !important;
+    box-sizing: border-box !important;
 }
 
 /* Single-month responsive layout on mobile/narrow viewports (also protects desktop→mobile resize) */
 @media (max-width: 719.98px) {
-    body.body-wrapper .flatpickr-calendar {
-        width: min(352px, calc(100vw - 24px)) !important;
+    body.body-wrapper .flatpickr-calendar,
+    body.body-wrapper .flatpickr-calendar.multiMonth,
+    body.body-wrapper .flatpickr-calendar:not(.multiMonth) {
+        width: min(356px, calc(100vw - 24px)) !important;
         max-width: calc(100vw - 24px) !important;
         padding: 14px 12px 16px !important;
         border-radius: 1.15rem !important;
@@ -2525,45 +2603,19 @@ body.body-wrapper .dayContainer + .dayContainer {
         font-size: 1rem !important;
     }
 
-    body.body-wrapper .flatpickr-rContainer,
-    body.body-wrapper .flatpickr-days,
-    body.body-wrapper .flatpickr-days .dayContainer,
-    body.body-wrapper .flatpickr-weekdays,
-    body.body-wrapper .flatpickr-weekdays .flatpickr-weekdaycontainer {
-        width: 100% !important;
-        min-width: 0 !important;
-        max-width: 100% !important;
-    }
-
-    body.body-wrapper .flatpickr-weekdays .flatpickr-weekdaycontainer {
-        display: grid !important;
-        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-        flex: 1 1 100% !important;
+    body.body-wrapper .flatpickr-weekdays .flatpickr-weekdaycontainer,
+    body.body-wrapper .flatpickr-days .dayContainer {
+        padding: 0 2px !important;
     }
 
     body.body-wrapper span.flatpickr-weekday {
-        width: auto !important;
-        flex: none !important;
         font-size: 0.68rem !important;
         letter-spacing: 0.02em !important;
-        text-align: center;
-    }
-
-    body.body-wrapper .flatpickr-days .dayContainer {
-        display: grid !important;
-        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-        gap: 3px 2px !important;
-        padding: 0 !important;
-        flex: 1 1 100% !important;
     }
 
     body.body-wrapper .flatpickr-days .flatpickr-day {
-        width: 100% !important;
-        max-width: none !important;
-        flex-basis: auto !important;
         height: 40px !important;
         line-height: 38px !important;
-        margin: 0 !important;
     }
 
     body.body-wrapper .flatpickr-day.inRange,
