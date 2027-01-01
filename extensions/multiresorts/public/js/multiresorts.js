@@ -517,7 +517,8 @@
             ages.appendChild(select);
         }
         for (var extra = selects.length - 1; extra >= count; extra--) {
-            selects[extra].remove();
+            var ageWrapper = selects[extra].closest ? selects[extra].closest('.mr-age-picker') : null;
+            (ageWrapper || selects[extra]).remove();
         }
         this.renumber();
         if (window.mrSyncAgePickers) {
@@ -1580,6 +1581,11 @@
 
     function syncAgePickers(root) {
         var scope = root && root.querySelectorAll ? root : document;
+        scope.querySelectorAll('.mr-age-picker').forEach(function (wrap) {
+            if (!wrap.querySelector('select')) {
+                wrap.remove();
+            }
+        });
         scope.querySelectorAll(AGE_SELECTOR).forEach(enhanceAgePicker);
     }
 
