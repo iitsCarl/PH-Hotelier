@@ -3233,18 +3233,159 @@ body.body-wrapper .mr-selection .mr-stepper--qty[data-active="1"] .mr-stepper__v
     font-weight: 900;
 }
 
-/* Clean breathing room inside selected Room 1 / Room 2 guest strips */
+/* Clean, readable structured card for selected Room 1 / Room 2 guest strips */
 body.body-wrapper .mr-selection .mr-unit {
-    padding: 10px 16px;
-    border-radius: 12px;
-    background: #e9f4ed;
-    border: 1px solid #c9e1d2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "label price"
+        "adults adults"
+        "children children"
+        "ages ages"
+        "error error";
+    align-items: center;
+    gap: 8px 14px;
+    padding: 13px 15px;
+    border-radius: 14px;
+    background: #f1f8f3;
+    border: 1px solid #c6dfd0;
+    border-inline-start: 4px solid var(--gl-green);
+    box-shadow: 0 4px 12px rgba(21, 74, 40, 0.06);
 }
 
 body.body-wrapper .mr-selection .mr-unit__label {
-    padding-inline-start: 2px;
+    grid-area: label;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
     color: var(--gl-green);
+    font-family: var(--font-lato);
+    font-size: 0.94rem;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+}
+
+body.body-wrapper .mr-selection .mr-unit__label i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #dceee2;
+    color: var(--gl-green);
+    font-size: 0.85rem;
+    flex: 0 0 28px;
+}
+
+body.body-wrapper .mr-selection .mr-unit__price {
+    grid-area: price;
+    margin: 0;
+    color: var(--gl-green);
+    font-family: var(--font-lato);
+    font-size: 1.08rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+body.body-wrapper .mr-selection .mr-unit__field {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin: 0;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #dce9e1;
+    color: var(--gl-ink);
+    font-family: var(--font-lato);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+body.body-wrapper .mr-selection .mr-unit__field:has([data-mr-adults]) {
+    grid-area: adults;
+}
+
+body.body-wrapper .mr-selection .mr-unit__field:has([data-mr-children]) {
+    grid-area: children;
+}
+
+body.body-wrapper .mr-selection .mr-unit__field .mr-stepper {
+    background: #f6faf7;
+    border-color: #d2e3d8;
+    border-radius: 10px;
+    height: 36px;
+}
+
+body.body-wrapper .mr-selection .mr-unit__field .mr-stepper__btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+body.body-wrapper .mr-selection .mr-unit__ages {
+    grid-area: ages;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed #c6dfd0;
+}
+
+body.body-wrapper .mr-selection .mr-unit__ages:empty {
+    display: none;
+}
+
+body.body-wrapper .mr-selection .mr-unit__ages::before {
+    content: "Ages:";
+    font-family: var(--font-lato);
+    font-size: 0.76rem;
     font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--gl-muted);
+    margin-inline-end: 2px;
+}
+
+body.body-wrapper .mr-selection .mr-unit__ages .mr-age-picker__btn {
+    background: #ffffff;
+    border-color: #d2e3d8;
+    border-radius: 10px;
+    min-height: 36px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--gl-ink);
+}
+
+body.body-wrapper .mr-selection .mr-unit__error {
+    grid-area: error;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: #fdf2f2;
+    border: 1px solid #f2c9c9;
+    color: #b42318;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+/* On wider screens, place Adults and Children cleanly side by side */
+@media (min-width: 640px) {
+    body.body-wrapper .mr-selection .mr-unit {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas:
+            "label price"
+            "adults children"
+            "ages ages"
+            "error error";
+    }
 }
 
 /* Live Itemized Rooms & Services Breakdown inside YOUR SELECTION quote card */
